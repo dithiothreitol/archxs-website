@@ -1,15 +1,19 @@
 ---
 title: "A coach that cites its sources and refuses to invent the rest"
-summary: "How to build a domain engine whose every recommendation is traceable to published research, and which declines to compute the three numbers the market most wants, because the evidence does not support them."
+summary: "The trainctl running coach is a domain engine that links every recommendation to a published source and declines to compute the three metrics the market most wants, because the evidence does not support them."
+seoTitle: "A terminal running coach with plan as code and MCP"
+seoDescription: "I describe a running coach with a YAML plan and MCP tools that grounds every rule in a source and declines to compute injury risk or readiness."
 sector: "Own products, open source"
 period: "2026"
+date: "2026-08-08"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Traceability"
-    value: "Every rule carries a source ID, ~60 sources"
+    value: "Every rule carries a source identifier, about 60 sources"
   - label: "Interfaces"
     value: "CLI, 19 MCP tools, Claude Code and Codex plugin over one handler set"
-  - label: "Evidence"
+  - label: "Verification"
     value: "641 tests, backtest against 50 real plans"
 capabilities:
   - "Applied AI"
@@ -29,94 +33,87 @@ order: 26
 
 ## Context
 
-trainctl is a running coach that lives in a terminal. A training plan is a YAML
-file in a git repository, every session can be asked why it exists, and the same
-engine is exposed to an agent as MCP tools. There is no account, no database and
-no backend: the files in the working directory are the whole system, so the
-history of someone's training is their git history. It is published on npm under the MIT licence.
+The trainctl running coach works in the terminal, where a training plan is a YAML file kept in a git
+repository. Every training session can be asked why it exists, and the same engine is exposed to an agent
+as a set of MCP tools. The system has no accounts, no database and no backend, because the files in the
+working directory make up the whole system, so the history of someone's training is also their git
+history. The package is published on npm under the MIT licence.
 
 ## Problem
 
-Training advice is a domain with an unusual property: the recommendations are
-confident, widely repeated, and frequently not supported by the literature they
-are attributed to. Acute-to-chronic workload ratios, the ten percent rule,
-readiness scores computed from overnight heart rate variability, all of these are
-sold as measurement. Building a coach means deciding, for each of them, whether
-to ship a number that users expect or to say plainly that it cannot be computed.
+Training advice is a domain with an unusual property, because its recommendations are stated with great
+confidence, widely repeated and often unsupported by the literature they cite. Acute-to-chronic workload
+ratios, the ten per cent rule and readiness scores computed from overnight heart rate variability are all
+sold as measurement. Building a coach therefore requires deciding, for each of these metrics, whether to
+supply the number that users expect or to state openly that it cannot be computed reliably.
 
-The second problem is what happens when a language model is added to a domain
-like this. A model asked about a training week will produce paces, volumes and
-justifications with complete fluency, and no way for the reader to tell which of
-them came from anywhere. The result sounds like a coaching product without doing the work of one.
+The second problem arises once a language model is added to such a domain. A model asked about a training
+week will produce paces, volumes and justifications with complete fluency, and the reader has no way of
+checking which of them have any source at all. The result gives the impression of a coaching product
+without doing the work of one.
 
 ## Approach
 
-The engine is deterministic and the rules are attributed. Every rule carries an
-identifier pointing into a foundations document of roughly sixty sources, and a
-`why` command quotes them back at the user for any given session. Where a value
-has no source, it is labelled in the code as an engineering choice rather than
-dressed as science. Where the evidence is genuinely weak, `why` says so: strength
-work is justified by running economy, not by injury prevention, because the
-meta-analysis in runners came out non-significant.
+The engine is deterministic, and every rule carries an identifier pointing to an entry in a foundations
+document that covers about sixty sources. The `why` command quotes these sources for any training session.
+A value without a source is marked in the code as an engineering decision and is not presented as a
+scientific finding. Where the evidence is weak, the `why` command says so: I justify strength training by
+running economy without invoking injury prevention, because the meta-analysis conducted on runners
+produced a statistically non-significant result.
 
-Three things are refused outright, each with a documented reason. Injury risk is
-not computed, because the load metrics used for it do not survive the
-literature. Readiness from heart rate variability is not computed, because the
-effect size is small and its confidence interval crosses zero; zones come from
-race results instead. And the engine never silently rewrites its own plan:
-`adapt` returns proposals, applying one shows the exact changes first, and the
-result is a diff its owner approved. It also refuses rather than guesses at the
-edges, below four weeks of history it will not infer a profile, and with no race
-result it will not calibrate zones from watch estimates.
+The engine openly refuses to perform three operations and gives a documented reason for each. It does not
+compute injury risk, because the load metrics used for that purpose do not withstand scrutiny against the
+literature. It does not compute readiness from heart rate variability, because the effect size is small
+and the confidence interval includes zero, so it derives training zones from race results instead. Nor
+does it ever change the plan on its own: the `adapt` command returns proposals, applying any of them first
+shows the exact changes, and the result is a diff approved by the plan's owner. In borderline situations
+the engine likewise prefers refusing to guessing, so with less than four weeks of history it will not
+infer a profile, and without a race result it will not calibrate zones from watch readings.
 
-A corpus of fifty real coaching plans, about thirteen hundred days from one
-coach, sits beside the research as a separate source and is used for house style
-rather than for physiology. It earned its place by refuting assumptions: the
-coach never scheduled a time trial in twelve hundred days, which changed how
-calibration works, and measuring actual long runs removed a solver penalty that
-had been pushing generated plans away from what a coach really does. The corpus
-holds personal data and is not distributed.
+A corpus of fifty real coaching plans, covering about thirteen hundred days of one coach's work, sits
+alongside the research as a separate source and serves only to reproduce coaching style, since the
+physiological foundations come from the research. The corpus justified its place by refuting several
+assumptions: in twelve hundred days the coach never once scheduled a time trial, which changed the way
+calibration works, and measuring actual long runs made it possible to remove a solver penalty that had
+been pushing generated plans away from the coach's actual practice. The corpus contains personal data and
+is not distributed.
 
-The agent integration follows from the same split. Nineteen MCP tools sit over the
-same handlers the CLI calls, so the terminal and the agent cannot disagree, and
-the instruction file written at setup tells the agent to ask before regenerating
-a plan and never to invent numbers. The same engine ships as a plugin for Claude
-Code and Codex, with coach skills generated from that instruction text and a hook
-that lints the plan after every edit. The model contributes conversation and
-context, what the calendar says, why a week was missed; the engine contributes
-every figure.
+The agent integration rests on the same division of roles, because the nineteen MCP tools use the same
+handlers that the CLI calls. The terminal and the agent therefore cannot return inconsistent results, and
+the instruction file created during initialisation tells the agent to ask before regenerating a plan and
+never to invent numbers. The same engine is also available as a plugin for Claude Code and Codex, with
+coaching skills generated from the same instruction text and a hook that lints the plan after every edit.
+The model contributes conversation and context, for example information from the calendar or the reason a
+week was missed, and the engine supplies every figure.
 
-The promise of no silent rewrites turned out to have a hole, and finding it took
-running every command on a fresh directory. Regenerating a plan, the documented
-step after adding a new race result, quietly discarded pinned days, hand edits
-and approved adaptations. Since version 0.4 regeneration touches only the
-future, keeps everything its owner decided, and refuses to overwrite a plan file
-it cannot read, while `diff` shows exactly what a regeneration would change.
+The assurance that a plan never changes without its owner's knowledge turned out to be incomplete, and
+finding the gap required running every command in a fresh directory. Regenerating a plan, which is the
+documented step after adding a new race result, discarded pinned days, manual edits and approved
+adaptations without warning. Since version 0.4, regeneration covers only future sessions, preserves every
+decision made by the plan's owner and refuses to overwrite a file it cannot read, while the `diff`
+command shows exactly what a regeneration would change.
 
 ## Outcome
 
-The product is public on npm and MIT-licensed, with over six hundred tests and a
-backtest against the coaching corpus. It runs as a CLI, as an MCP server for any
-agent client and as an agent plugin. It plans around a weekly time budget, the
-weeks after a race and training without a race at all, syncs with a training
-platform or reads exported watch files without any account, and exports to
-watches, calendars and paper.
-Repository: [github.com/dithiothreitol/trainctl](https://github.com/dithiothreitol/trainctl).
+The product is publicly available on npm under the MIT licence and has more than six hundred tests and a
+backtest against the coaching corpus. It runs as a CLI, as an MCP server for any agent client and as an
+agent plugin. It plans around a weekly time budget, the weeks after a race and training without a target
+race, syncs with a training platform or reads files exported from a watch without requiring an account,
+and exports the plan to watches, to a calendar and to print. The tool's source code is publicly
+available at [github.com/dithiothreitol/trainctl](https://github.com/dithiothreitol/trainctl).
 
-The cost of the refusals is honest to state: a competitor that ships an injury
-risk score and a readiness percentage will look more capable in a feature
-comparison. The position taken here is that a number nobody can defend is worse
-than an absence, and the absence is documented so a user can disagree with the
-reasoning rather than with the omission.
+The refusals have a cost, because a competitor that supplies an injury risk score and a readiness
+percentage will look better in a feature comparison. I took the position that a number nobody can defend
+is worse than its absence, and that absence is documented, so a user can argue with the reasoning instead
+of with a bare omission.
 
 ## What it taught me
 
-This is the same pattern I apply in regulated systems, arriving from the
-opposite direction. The model handles intent and context; anything a reader might
-act on is produced by deterministic code and carries a citation. That the domain
-here is a training week rather than a tax filing changes the consequences, not
-the architecture.
+The project applies the same pattern that I use in regulated systems, although it arrives at it from the
+opposite direction. The model handles intent and context, and everything a reader might act on is produced
+by deterministic code and accompanied by a citation. The domain, here a training week instead of a tax
+return, changes the consequences of errors but not the architecture.
 
-The second lesson is that refusing to compute is a design output, not a gap. The
-list of things a system declines to produce, with reasons attached, tells a user
-more about its judgement than the feature list does.
+Refusing to compute a value is a deliberate design outcome, and a list of things a system will not
+produce, with the reasons given, tells a user more about the quality of the system's judgement than a
+feature list does.

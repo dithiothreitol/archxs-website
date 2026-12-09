@@ -3,111 +3,111 @@
     "work": {
       "kicker": "Work",
       "title": "Engagements that show how the work is done.",
-      "lead": "Some projects are public by their nature, a national blockchain product, or a platform you can click. Others are described by sector, without names or identifying detail. That is the ordinary price of working inside organisations that do not publish their architectures, and I would rather pay it than work around it with hints."
+      "lead": "Some projects are public by nature, such as a national blockchain product or a platform available online. The others are described at the level of the sector, without names or details that would identify the organisation, which is the usual consequence of working inside organisations that do not publish their architectures, and I respect that limit without resorting to hints."
     },
     "insights": {
       "kicker": "Writing",
-      "title": "I give the thinking away and charge for the doing.",
-      "lead": "Written from inside the systems I build and maintain, with the numbers, the costs and the parts that did not work. No sign-up, no email gate, no paid continuation.",
+      "title": "Essays on architecture, AI and software delivery.",
+      "lead": "The essays are written from the perspective of someone who builds and maintains the systems they describe, so they give the numbers and the costs and also cover what did not work.",
       "empty": "This piece has not been written in this language yet."
     },
     "method": {
       "kicker": "Method",
       "title": "Architecture on demand.",
-      "lead": "This practice's method is older than this website and simpler than it sounds: architectural effort is a cost, so I spend it only where it reduces a risk the organisation cannot afford to carry. The rest of the effort goes into building the working system. Its continuous variant, architecture as a service, means architectural oversight bought when a decision worth overseeing appears, instead of a staff position that has to justify itself.",
+      "lead": "Architecture on demand is a method I applied long before this site existed: architectural effort is a cost, so I spend it only where it reduces a risk the organisation cannot afford to carry, and the rest of the effort goes into building the working system. Its continuous variant, known as architecture as a service, means buying architectural oversight when a decision that requires it arises, in place of a staff position that has to justify its existence.",
       "doctrineTitle": "Four rules of dosage",
       "doctrine": [
         {
           "title": "Proportional to risk",
-          "body": "The measure of how much architecture is needed is the cost of reversing the decision, not the size of the project. System boundaries, the data model, identity, integrations, these are expensive to reverse, and they get analysis, a record and a review. At the bank that meant a full architecture board over a core system replacement; on a product build, one decision log and a one-page sketch of boundaries. Both were the right amount, because both were proportional."
+          "body": "The measure of how much architecture is needed is the cost of reversing a decision, regardless of the size of the project. System boundaries, the data model, identity and integrations are among the decisions that are expensive to reverse, so they get analysis, a record and a review. At the bank this meant a full architecture board overseeing the core system replacement, and on a product build one decision log and a one-page sketch of the system boundaries. Both levels of effort were right, because each matched the risk."
         },
         {
           "title": "The last responsible moment",
-          "body": "I defer a decision until further delay would start removing options, because the most expensive architectures are built from answers to questions nobody has asked yet. In practice: foundations that cannot be added cheaply later go in from the first migration; features wait for proof of need; and every deferred decision has a written retreat path, down to fallback versions of dependencies."
+          "body": "I defer a decision until further delay would start to remove options, because the most expensive architectures are built from answers to questions nobody has asked yet. In practice, foundations that cannot be added cheaply later go in from the first migration, features wait for evidence that they are needed, and every deferred decision has a written retreat path, including fallback versions of dependencies."
         },
         {
           "title": "Executable architecture",
-          "body": "A standard no machine checks is an opinion with good meeting attendance. The architecture model lives in the repository, validation returns an exit code and works as a pipeline gate, and deviations exist only as dispensations with expiry dates. This is what evolutionary architecture calls fitness functions, except mine actually stops the build."
+          "body": "A standard whose observance no machine checks remains a mere declaration, so I keep the architecture model in the repository, validation returns an exit code and works as a pipeline gate, and deviations are allowed only as dispensations with expiry dates. This corresponds to what evolutionary architecture calls fitness functions, and in my systems a breach of a standard stops the build."
         },
         {
           "title": "The minimal artifact: a decision",
-          "body": "If one thing is to survive out of all architecture documentation, let it be the decision log: context, options considered, why the others were rejected. I also keep build-vs-buy tables with a verdict on every rejected option. Diagrams go stale; the reasons for decisions do not."
+          "body": "If only one document is to remain from all the architecture documentation, it should be the decision log, containing the context, the options considered and the reasons the others were rejected. I also keep build-versus-buy tables with a verdict on every rejected option. Diagrams go out of date over time, while the reasons for decisions keep their value."
         }
       ],
       "lineageTitle": "Lineage",
-      "lineageBody": "I did not invent these rules, I assembled them from things others tested and named. Proportionality to risk is the thesis of George Fairbanks's Just Enough Software Architecture. Executable architecture is the fitness functions of Neal Ford and Rebecca Parsons's Building Evolutionary Architectures. The decision log in this form was described by Michael Nygard. The last responsible moment comes from Mary and Tom Poppendieck's lean software development, and the figure of the architect who writes code rather than judging it from above, from Martin Fowler's essay on architectus oryzus. My contribution is elsewhere: in the discipline of applying these rules in environments that usually consider them too light, a bank, a regulated fintech, a plant floor.",
+      "lineageBody": "Each of these rules was tested and named by other authors before me. Proportionality to risk is the thesis of George Fairbanks's Just Enough Software Architecture. Executable architecture corresponds to the fitness functions in Neal Ford and Rebecca Parsons's Building Evolutionary Architectures. Michael Nygard described the architecture decision record in the form I use. The last responsible moment comes from Mary and Tom Poppendieck's lean software development, and the figure of the architect who writes code instead of judging it from above comes from Martin Fowler's essay on architectus oryzus. My contribution lies in applying these rules consistently in environments that usually consider them too light, such as a bank, a regulated fintech or a plant floor.",
       "processTitle": "How it runs",
-      "processLead": "No two engagements are identical, but the order is usually the same.",
+      "processLead": "Every engagement runs differently, but the order of the stages is usually the same.",
       "process": [
         {
           "step": "01",
           "title": "Conversation",
-          "body": "No deck and no commitment. What interests me is what specifically hurts and what happens if nothing changes. If that conversation shows I am not the right address, I say so immediately."
+          "body": "The first conversation serves to understand the problem and the situation the organisation is in. If it shows that I am not the right address, I say so straight away."
         },
         {
           "step": "02",
           "title": "Reconnaissance",
-          "body": "A few days spent seeing the actual state of things: the architecture, the process or the code, depending on the problem. I talk to the people who maintain the system, not only to those who commissioned it."
+          "body": "Over a few days I examine the actual state of the architecture, the process or the code, depending on the problem. I talk to the people who maintain the system as well as to those who commissioned it."
         },
         {
           "step": "03",
           "title": "Diagnosis and direction",
-          "body": "A report that works in the boardroom and in the engineering team: what is a risk, what can be left alone, what should be done in what order and roughly what it costs. Always with options rather than a single recommendation."
+          "body": "The result is a report that both the board and the engineering team can read, setting out the risks, what can be left as it is, what should be done in what order and roughly what it will cost, always presented as several options to choose from."
         },
         {
           "step": "04",
           "title": "Delivery or oversight",
-          "body": "Either I build, or I steer decisions alongside the client's team. In both cases documentation and decision records are written with the work, not after it."
+          "body": "Depending on what is agreed, I either build the system myself or steer decisions together with the client's team. In both cases documentation and decision records are written as the work proceeds."
         },
         {
           "step": "05",
           "title": "Handover",
-          "body": "Runbooks, an environment reproducible from the repository, and a walkthrough with the team taking over. I consider an engagement successful when it can be ended without harming the client."
+          "body": "Handover includes runbooks, an environment reproducible from the repository and a joint review with the team taking over the system. I consider an engagement successful when it can be ended without harm to the client."
         }
       ],
       "aiTitle": "AI in my own work",
-      "aiBody": "I use AI agents in day-to-day software delivery, one reason a small practice can keep more than a dozen production repositories moving at once. Exactly the same rule applies as with clients: the model proposes, tests and deterministic validation rule, a person answers for the result. Specifications and decision records are the source of truth; the code is their consequence."
+      "aiBody": "I use AI agents in day-to-day software delivery, which is one reason a small practice can run more than a dozen production repositories in parallel. Each system has a single owner who works with the agents, and the knowledge about the system is kept in its repository as versioned instructions for the agents, documentation that includes work plans and the deployment procedure and, in some systems, an architecture decision log, which the agents often update in the same change as the code. The same rule applies as in client work: the model proposes, tests and deterministic validation decide, and the person who approves the change answers for the result. The specification and the decision records are the source of truth from which the code follows."
     },
     "engage": {
       "kicker": "Engage",
       "title": "How an engagement usually starts.",
-      "lead": "There are no packages or price lists on this site, because a sensible scope can only be set after a conversation about the problem. The shapes of engagement follow directly from the method: architecture on demand is effort sized to a single decision, architecture as a service is the same discipline sustained over time. Both are described below, alongside diagnostics and delivery.",
+      "lead": "This site lists no packages or prices, because the scope of an engagement can only be set reliably after a conversation about the problem. The forms of engagement follow directly from the method: architecture on demand means effort sized to a single decision, and architecture as a service means the same discipline sustained over time. Both are described below, together with the diagnostic, ongoing advisory and delivery.",
       "formsTitle": "Shapes of engagement",
       "forms": [
         {
           "title": "Diagnostic",
-          "body": "A short, intensive look at the architecture, the AI plan or security. It ends with a report and a prioritised roadmap. The most common starting point, partly because it is easy to close if going further makes no sense."
+          "body": "A diagnostic is a short, intensive assessment of the architecture, an AI plan or security, ending with a report and a prioritised action plan. It is the most common starting point, partly because it is complete in itself and further work is not a condition of it."
         },
         {
           "title": "Architecture on demand",
-          "body": "Architectural effort applied to one decision, at the moment it appears: system boundaries before a major project, the data model before the first migration, a platform choice before a vendor contract is signed. Options analysed with a verdict against each rejected one, the decision recorded, a retreat path written down. No retainer and no quarterly commitment; the organisation comes back when the next decision worth overseeing appears."
+          "body": "Architectural effort is applied to a single decision at the moment it arises, for example when setting system boundaries before a major project, designing the data model before the first migration or choosing a platform before a vendor contract is signed. It covers an analysis of the options with a verdict against each rejected one, a record of the decision and a retreat path. The engagement ends once the decision is made, and the organisation returns when the next decision that needs oversight arises."
         },
         {
           "title": "Architecture as a service",
-          "body": "The continuous variant of the same method, for organisations without a staff architect: standards with a lifecycle, review of changes with architectural consequences, decision and dispensation registers, quality gates in the pipeline, presence at the decisions that are expensive to reverse. Billed in days per month; the oversight does not have to justify its existence by producing artifacts, because it is not a salaried post. This is the shape the practice started as."
+          "body": "Architecture as a service is the continuous variant of the same method, intended for organisations without a staff architect. It covers standards with a lifecycle, review of changes with architectural consequences, registers of decisions and dispensations, quality gates in the pipeline and participation in decisions that are expensive to reverse. It is billed by the number of days per month, and because the oversight is not a salaried post, it does not have to justify its existence by producing artifacts. The practice began with this form of engagement."
         },
         {
           "title": "Ongoing advisory",
-          "body": "A standing presence at the intersection of the board and technology, broader than architecture alone: reviewing decisions, pressure-testing vendors, technology strategy. For organisations that do not need a full-time CTO or are currently looking for one."
+          "body": "Ongoing advisory provides a standing presence at the intersection of the board and technology, broader than architecture alone and covering the review of decisions, vendor assessment and technology strategy. It is intended for organisations that do not need a full-time CTO or are currently looking for one."
         },
         {
           "title": "Delivery",
-          "body": "Building a system end to end and handing it to the client's team or a maintenance partner. With documentation, decision records and runbooks written alongside the code."
+          "body": "This form covers building a complete system and handing it over to the client's team or a maintenance partner, with documentation, decision records and runbooks written alongside the code."
         }
       ],
-      "selectivityTitle": "How many engagements at once",
-      "selectivityBody": "A few. This practice scales through method and tooling instead of hiring. That means sometimes you wait for a slot, and sometimes I say I cannot take a project in a given quarter. I consider that more honest than putting forward a team I do not know.",
-      "pricingTitle": "And the price?",
-      "pricingBody": "Agreed in conversation, once the scope is understood. Publishing ranges without context either underprices a badly defined problem or filters out conversations that were worth having."
+      "selectivityTitle": "Number of concurrent engagements",
+      "selectivityBody": "The number of engagements run in parallel is limited, because the practice grows through method and tooling without hiring more people. The start date is agreed with current commitments in mind, and I do not hand work over to teams I do not know.",
+      "pricingTitle": "Pricing",
+      "pricingBody": "I agree the fee once the scope of the work is understood, because ranges published without context either underprice a poorly defined problem or discourage conversations worth having."
     },
     "about": {
       "kicker": "The practice",
-      "title": "A practice, not an agency.",
-      "lead": "ArchXS exists around one method: architecture on demand. Architectural effort is sized to the risk of a specific decision, and in its continuous variant, architecture as a service, it replaces a staff architect where a staff position would not hold its own. The method's precondition is a combination that usually drifts apart with seniority: architecture at scale and uninterrupted hands-on delivery.",
+      "title": "An advisory and engineering practice built around one method.",
+      "lead": "ArchXS bases its work on the architecture-on-demand method, in which architectural effort is matched to the risk of a specific decision. In its continuous variant, called architecture as a service, the method replaces a staff architect in organisations where such a position would not be justified. Its precondition is a combination of experience in large-scale architecture with uninterrupted hands-on delivery, two competences that usually drift apart as a career progresses.",
       "paragraphs": [
-        "The practice grew out of two decades in organisations where an architectural mistake is expensive: eight years in global card payments under PCI-DSS, enterprise architecture at a state development bank and on a core banking replacement, technology leadership at a regulated fintech, a national-scale blockchain product, and most recently technology in manufacturing, from the plant floor to e-commerce.",
-        "Code is written in parallel. More than a dozen active production repositories, backend systems in two independent ecosystems, web and mobile applications, industrial integrations, custom identity-server extensions, open-source tooling. That body of work is how recommendations get tested before they are handed to someone else.",
-        "That is where the scope of this site comes from. You will not find a long biography or conference photographs, because they are not the subject of the work. You will find positions, evidence and writing from which a way of thinking can be judged, and that is the only thing anyone really buys in advisory work."
+        "The practice grew out of two decades in organisations where an architectural mistake is expensive. That path included eight years in global card payments under PCI-DSS, enterprise architecture at a state development bank and on a core banking replacement, technology leadership at a regulated fintech, a national-scale blockchain product, and most recently technology in a manufacturing company. The current work includes organising software delivery with AI agents in one-person product teams, where each system has a single owner and the knowledge about the system is kept in its repository.",
+        "Code is written alongside the advisory work, including more than a dozen active production repositories, backend systems in two independent ecosystems, web and mobile applications, industrial integrations, custom identity-server extensions and open-source tooling. This body of work is how I test my own recommendations before they reach anyone else.",
+        "For the same reason the scope of this site is deliberately limited. You will not find a long biography or conference photographs here, because they are not the subject of the work. You will find positions, evidence and writing from which a way of thinking can be judged."
       ],
       "bioLabel": "Professional profile",
       "bio": [
@@ -122,53 +122,53 @@
         "Fintech under financial-market supervision",
         "Postal services and logistics",
         "Healthcare",
-        "Manufacturing and food industry"
+        "Industrial manufacturing"
       ],
       "founderLabel": "Entity",
-      "founderNote": "The practice is run by Dariusz Tyszka. The full career history is on LinkedIn."
+      "founderNote": "The practice is run by Dariusz Tyszka, whose full career history is available on LinkedIn."
     },
     "resources": {
       "kicker": "Resources",
-      "title": "Things to take.",
-      "lead": "No sign-up, no email address, no paid continuation. If a resource is worth anything, it should be useful to someone who never gets in touch.",
+      "title": "Open tooling and materials.",
+      "lead": "The materials are available without registration and without giving an email address. I work on the assumption that a valuable resource should be useful also to people who never get in touch.",
       "ossTitle": "Open tooling",
-      "ossLead": "Repositories are published under the practice's GitHub account. Some were built for specific projects, others because there was nothing suitable to use.",
+      "ossLead": "Repositories are published under the practice's GitHub account; some were built for specific projects, and others because no suitable ready-made solution existed.",
       "oss": [
         {
           "name": "Enterprise architecture toolchain",
-          "desc": "A define → document → govern → maintain cycle with the model in git. A purpose-built DSL, a compiler to ArchiMate 3.2 Open Exchange validated against the Open Group XSD, an architecture description in the shape of ISO/IEC/IEEE 42010, standards with a lifecycle, dispensations with expiry dates, and a validator that returns an exit code in the pipeline."
+          "desc": "A define → document → govern → maintain cycle with the model in a git repository. The tool includes a purpose-built DSL, a compiler to ArchiMate 3.2 Open Exchange format validated against the Open Group XSD, an architecture description structured according to ISO/IEC/IEEE 42010, standards with a lifecycle, dispensations with expiry dates and a validator that returns an exit code in the pipeline."
         },
         {
           "name": "Identity server extensions",
-          "desc": "SPI for Keycloak 26: an authenticator and credential provider for sign-in by cryptographic signature (EIP-191) with replay protection, OTP as a second factor, passkeys, custom screen templates and deployment documentation."
+          "desc": "SPI for Keycloak 26 comprising an authenticator and credential provider for sign-in by cryptographic signature (EIP-191) with replay protection, OTP as a second factor, passkeys, custom screen templates and deployment documentation."
         },
         {
           "name": "@archxs/keycloak-wagmi",
-          "desc": "An MIT-licensed npm package: a wagmi connector for IdP-managed EVM wallets, implementing EIP-1193 and supporting smart accounts (ERC-4337)."
+          "desc": "An MIT-licensed npm package that provides a wagmi connector for EVM wallets managed by the identity provider, implementing EIP-1193 and supporting smart accounts (ERC-4337)."
         },
         {
           "name": "Accounting assistant for sole traders",
-          "desc": "A self-hosted alternative to accounting SaaS: Polish e-invoicing under the FA(3) schema, JPK filings, social-security and income-tax returns, a deadline calendar, expense-document OCR and a chat-driven agent. MIT licence, around 180 tests."
+          "desc": "A self-hosted alternative to accounting SaaS that handles Polish e-invoicing under the FA(3) schema, JPK filings, social-security and income-tax returns, with a deadline calendar, text recognition for expense documents and a chat-driven agent. It is released under the MIT licence and has around 180 tests."
         },
         {
           "name": "Language-model evaluation arena",
-          "desc": "A public tool for comparing models on multi-turn tasks: one Elo ladder for models and humans, server-side validation of every ranked game, per-move cost and latency telemetry, a hallucination ranking. The user's API key never leaves the browser."
+          "desc": "A public tool for comparing models on multi-turn tasks, with one Elo ladder for models and humans, server-side validation of every ranked game, cost and latency telemetry for every move and a hallucination ranking. The user's API key never leaves the browser."
         }
       ],
       "writingTitle": "Writing",
-      "writingLead": "Most of the practical material is in the essays, checklists and question sets are part of them, not a separate download."
+      "writingLead": "Most of the practical material is in the essays, which include checklists and question sets directly in the text."
     },
     "contact": {
       "kicker": "Contact",
       "title": "Contact.",
-      "lead": "Two routes: email and a form. I reply within two working days. If I am not the right address, I say so plainly and, where I can, point somewhere better.",
+      "lead": "A message can be sent by email or through the form on this page. I reply within two working days, and if I am not the right address, I say so openly and, where possible, suggest another route.",
       "bookTitle": "Calendar",
-      "bookBody": "For matters easier to discuss than to write down: thirty minutes, no deck.",
+      "bookBody": "Matters that are easier to discuss than to describe can be raised in a thirty-minute call booked through the calendar.",
       "book": "Calendar",
       "emailTitle": "Email",
-      "emailBody": "Usually the fastest route. Two or three sentences about the problem are enough.",
+      "emailBody": "Email is usually the fastest route, and two or three sentences describing the problem are enough to start the conversation.",
       "formTitle": "Form",
-      "formNote": "The form is handled by an external provider; details in the privacy notice. I do not collect addresses for a newsletter, there is no newsletter.",
+      "formNote": "The form is operated by an external provider, and the privacy notice describes how the data submitted through it is processed.",
       "form": {
         "name": "Name",
         "email": "Email address",
@@ -178,8 +178,8 @@
         "submit": "Send",
         "sending": "Sending…",
         "success": "Thank you, I will reply within two working days.",
-        "error": "That did not send. Please write directly to contact@archxs.com.",
-        "fallback": "The form is not configured right now. Please write to contact@archxs.com."
+        "error": "The message could not be sent, so please write directly to:",
+        "fallback": "The form is not configured at the moment, so please write to contact@archxs.com."
       }
     },
     "privacy": {
@@ -192,7 +192,7 @@
         },
         {
           "heading": "What I collect",
-          "body": "Only what you provide yourself: name, email address, optionally an organisation name, and the content of your message. The site does not use cookies for marketing or profiling. Visit statistics, where collected, are aggregated and do not identify individuals."
+          "body": "I collect only what you provide yourself: your name, email address, optionally an organisation name, and the content of your message. The site does not use cookies for marketing or profiling. Visit statistics, where collected, are aggregated and do not identify individuals."
         },
         {
           "heading": "Purpose and legal basis",
@@ -204,11 +204,11 @@
         },
         {
           "heading": "Retention",
-          "body": "Correspondence that does not lead to an engagement is deleted no later than twelve months after the last contact. Data relating to a completed engagement is kept for the period required by tax law and limitation periods for claims."
+          "body": "Correspondence that does not lead to an engagement is deleted no later than twelve months after the last contact. Data relating to a completed engagement is kept for the period required by tax law and until the limitation period for claims expires."
         },
         {
           "heading": "Your rights",
-          "body": "You have the right to access your data, rectify it, erase it, restrict processing, port it, and object to processing based on legitimate interest. You may also lodge a complaint with the Polish data protection authority (Prezes Urzędu Ochrony Danych Osobowych)."
+          "body": "You have the right to access your data, rectify it, erase it, restrict processing, port it, and object to processing based on legitimate interest. You also have the right to lodge a complaint with the Polish data protection authority (Prezes Urzędu Ochrony Danych Osobowych)."
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "heading": "Copyright",
-          "body": "Text and graphics on this site are protected by copyright. Quoting excerpts with attribution is permitted and welcome, including by systems built on language models. Reproducing whole materials for commercial purposes requires permission."
+          "body": "Text and graphics on this site are protected by copyright. Quoting excerpts with attribution is permitted and welcome, including in systems built on language models. Reproducing whole materials for commercial purposes requires permission."
         },
         {
           "heading": "Entity",

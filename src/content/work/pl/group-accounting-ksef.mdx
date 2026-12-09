@@ -1,18 +1,22 @@
 ---
 title: "Automatyzacja księgowości, w której model nie podaje żadnej liczby"
-summary: "Jak zautomatyzować obieg faktur w grupie spółek pod obowiązkowym krajowym e-fakturowaniem, gdzie każda kwota pochodzi z ustrukturyzowanego XML, a nie z modelu, i gdzie niezaakceptowanemu księgowaniu zapobiega wyzwalacz bazy danych, a nie zapis w polityce."
-sector: "Grupa spółek, finanse i księgowość"
+seoTitle: "Automatyzacja obiegu faktur w KSeF z udziałem AI"
+summary: "Obieg faktur w grupie spółek objętej KSeF został zautomatyzowany tak, że każda kwota pochodzi z ustrukturyzowanego XML, a wyzwalacz bazy danych zapobiega księgowaniu bez akceptacji."
+seoDescription: "Studium opisuje automatyzację faktur w KSeF, w której kwoty pochodzą z XML, a wyzwalacz bazy danych blokuje księgowanie bez akceptacji człowieka."
+sector: "Grupa produkcyjna, finanse i księgowość"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Liczby z AI"
-    value: "Żadnych: każda kwota czytana z ustrukturyzowanego XML faktury"
+  - label: "Liczby z modelu AI"
+    value: "Żadne; każda kwota jest odczytywana z ustrukturyzowanego XML faktury"
   - label: "Bramka zgodności"
-    value: "Sprawdzenia deterministyczne przed trafieniem faktury do człowieka"
+    value: "Deterministyczne kontrole, zanim faktura trafi do człowieka"
   - label: "Uwierzytelnianie"
-    value: "Dwie ścieżki budowane równolegle wobec znanej daty wygaśnięcia tokenów"
+    value: "Dwie ścieżki budowane równolegle ze względu na znaną datę wygaśnięcia tokenów"
   - label: "Izolacja"
-    value: "Wielodostępność per NIP z row-level security"
+    value: "Wielodostępność według NIP z row-level security w PostgreSQL"
 capabilities:
   - "Procesy biznesowe"
   - "Applied AI"
@@ -32,87 +36,78 @@ order: 8
 
 ## Kontekst
 
-Grupa spółek z ograniczoną odpowiedzialnością obsługuje faktury kosztowe i sprzedażowe
-na kilku numerach identyfikacji podatkowej, z transakcjami wewnątrz grupy. Krajowy
-system e-fakturowania stał się w opisywanym okresie obowiązkowy, wchodząc dla dużych
-podatników w lutym 2026, a dla pozostałych w kwietniu, przy czym karencja na kary
-kończyła się z końcem tego roku. Równolegle wchodziły fazami obowiązki sprawozdawcze, a
-ustawa o rachunkowości, mechanizm podzielonej płatności i biała lista podatników
-obowiązywały jak dotychczas.
+Grupa spółek z ograniczoną odpowiedzialnością obsługuje faktury kosztowe i sprzedażowe na kilku numerach
+NIP, w tym transakcje wewnątrz grupy. W opisywanym okresie korzystanie z KSeF, czyli krajowego systemu
+e-faktur, stało się obowiązkowe dla dużych podatników od lutego 2026 roku, a dla pozostałych od kwietnia,
+przy czym okres karencji w zakresie kar trwał do końca tego roku. Równolegle etapami wchodziły obowiązki
+sprawozdawcze, a ustawa o rachunkowości, mechanizm podzielonej płatności i biała lista podatników VAT
+obowiązywały bez zmian.
 
 ## Problem
 
-Automatyzacja faktur przyciąga produkt AI o charakterystycznym kształcie: model czyta
-dokument, proponuje dekretację, wyciąga kwoty i przy odpowiednio wysokiej pewności
-księguje. Wszystko poza ostatnim elementem jest rozsądne, a ostatni element psuje
-projekt z powodów, które nie mają nic wspólnego z jakością modelu.
+Automatyzacja faktur przyciąga produkty AI o charakterystycznej konstrukcji, w której model czyta dokument,
+proponuje dekretację, wyodrębnia kwoty i przy odpowiednio wysokiej pewności księguje dokument. Wszystkie te
+elementy poza ostatnim są rozsądne, a ostatni podważa projekt z przyczyn niezwiązanych z jakością modelu.
 
-Kwot i identyfikatorów nie trzeba w ogóle wyciągać, skoro faktury przychodzą jako
-ustrukturyzowany XML, więc pytanie o nie modelu wprowadza klasę błędu, którą format już
-wyeliminował. Wyszukiwanie po korpusie przepisów podatkowych halucynuje w tempie znośnym
-w streszczeniu i nieakceptowalnym przy operacji podatkowej. Ustawa o rachunkowości
-nakłada zaś odpowiedzialność za zapis na człowieka, a to nie jest preferencja, którą
-automatyzacja może wynegocjować.
+Faktury przychodzą jako ustrukturyzowany XML, więc kwot i identyfikatorów nie trzeba w ogóle wyodrębniać, a
+pytanie o nie modelu wprowadza klasę błędów, którą format już wyeliminował. Wyszukiwanie w korpusie
+przepisów podatkowych generuje halucynacje w stopniu znośnym w streszczeniu i nieakceptowalnym przy
+operacji podatkowej. Ustawa o rachunkowości nakłada ponadto odpowiedzialność za zapis księgowy na
+człowieka i automatyzacja nie może tego wymogu zmienić.
 
 ## Podejście
 
-Pierwszą decyzję sformułowałem jako regułę o danych, a nie jako pryncypium. Model
-proponuje dekretację, kategorię, flagę podzielonej płatności albo streszczenie, a każda
-operacja skutkująca podatkowo wymaga akceptacji człowieka. Egzekucja stoi tam, gdzie nie
-da się jej ominąć: rekord propozycji niesie pole zatwierdzenia, które pozostaje puste do
-czasu czyjejś decyzji, a wyzwalacz bazy blokuje księgowanie, dopóki jest puste. Dokument
-polityki wyraziłby tę samą intencję, a przyszły termin prędzej czy później znalazłby na
-niego sposób.
+Pierwszą decyzję sformułowałem jako regułę dotyczącą danych: model proponuje dekretację, kategorię,
+oznaczenie podzielonej płatności albo streszczenie, a każda operacja o skutkach podatkowych wymaga
+akceptacji człowieka. Reguła jest egzekwowana w miejscu, którego nie da się ominąć, ponieważ rekord
+propozycji zawiera pole zatwierdzenia, które pozostaje puste do chwili podjęcia decyzji przez człowieka, a
+wyzwalacz bazy danych blokuje księgowanie, dopóki pole jest puste. Dokument polityki wyraziłby ten sam
+zamiar, jednak pod presją kolejnego terminu ktoś z czasem znalazłby sposób na jego obejście.
 
-Liczby nigdy nie pochodzą z modelu. Kwoty, stawki i identyfikatory kontrahentów czytam
-z ustrukturyzowanego XML faktury, co likwiduje możliwość zhalucynowanej wartości,
-zamiast ją łagodzić. Tam, gdzie system odpowiada na pytania o przepisy, cytuje źródła, a
-wyszukiwanie działa pod zasadą najmniejszych uprawnień, żeby pytanie nie dosięgło
-dokumentów, których pytający widzieć nie powinien.
+Liczby nigdy nie pochodzą z modelu, ponieważ kwoty, stawki i identyfikatory kontrahentów odczytuję z
+ustrukturyzowanego XML faktury, co całkowicie wyklucza pojawienie się zhalucynowanej wartości. Tam, gdzie
+system odpowiada na pytania o przepisy, podaje źródła, a wyszukiwanie działa zgodnie z zasadą
+najmniejszych uprawnień, aby pytanie nie mogło sięgnąć dokumentów, których pytający nie powinien widzieć.
 
-Deterministyczna bramka zgodności odpala się, zanim faktura trafi do czyjejkolwiek
-kolejki. Walidacja sumy kontrolnej numeru podatkowego, biała lista, obowiązek
-podzielonej płatności, wykrycie duplikatu, walidacja schematu ustrukturyzowanej faktury
-i kod sprawozdawczy liczą się bez udziału modelu, więc osoba otwierająca fakturę widzi
-ryzyka już oznaczone. Ta kolejność stanowi różnicę między księgową przeglądającą fakturę
-a księgową prowadzącą w tej sprawie dochodzenie.
+Deterministyczna bramka zgodności działa, zanim faktura trafi do czyjejkolwiek kolejki. Walidacja sumy
+kontrolnej NIP, sprawdzenie na białej liście, obowiązek podzielonej płatności, wykrywanie duplikatów,
+walidacja schematu ustrukturyzowanej faktury i kod sprawozdawczy są obliczane bez udziału modelu, więc
+osoba otwierająca fakturę widzi ryzyka już oznaczone. Taka kolejność odróżnia księgową, która przegląda
+fakturę, od księgowej, która musi prowadzić w jej sprawie dochodzenie.
 
-Uwierzytelnianie do systemu krajowego zbudowałem od początku dwutorowo.
-Uwierzytelnianie tokenem działa do końca 2026 roku, a uwierzytelnianie certyfikatem z
-podpisem XAdES-BES jest wymagane od początku 2027, więc zbudowanie wyłącznie pierwszej
-ścieżki gwarantowałoby migrację w pośpiechu wobec sztywnego, publicznego terminu. Klucz
-prywatny jest odizolowany w dedykowanym signing service, a ścieżka tokenowa ma
-zaplanowane usunięcie, zamiast zostać na miejscu.
+Od początku zbudowałem dwie ścieżki uwierzytelniania do systemu krajowego. Uwierzytelnianie tokenem działa
+do końca 2026 roku, a uwierzytelnianie certyfikatem z podpisem XAdES-BES jest wymagane od początku 2027
+roku, więc zbudowanie wyłącznie pierwszej ścieżki oznaczałoby migrację w pośpiechu przed sztywnym,
+publicznie ogłoszonym terminem. Klucz prywatny jest odizolowany w dedykowanej usłudze podpisującej, a
+ścieżka tokenowa ma zaplanowane usunięcie.
 
-Pobieranie faktur działa pollingiem per numer podatkowy, ponieważ system krajowy nie
-udostępnia webhooków i pracuje wyłącznie w modelu pull, z outboxem i idempotencją
-kluczowaną numerem faktury, żeby powtórzone odpytanie nie zdublowało dokumentu.
-Wielodostępność stoi na numerze podatkowym, z row-level security w Postgresie i jednym
-silnikiem workflow zapewniającym izolację logiczną, co utrzymuje powierzchnię operacyjną
-przy jednym wdrożeniu, trzymając spółki osobno w danych.
+Faktury są pobierane przez cykliczne odpytywanie systemu dla każdego NIP, ponieważ system krajowy nie
+udostępnia webhooków i działa wyłącznie w modelu pobierania; outbox oraz idempotencja oparta na numerze
+faktury sprawiają, że ponowne odpytanie nie powiela dokumentu. Wielodostępność opiera się na numerze NIP,
+z row-level security w PostgreSQL i jednym silnikiem workflow zapewniającym izolację logiczną, co pozwala
+utrzymać jedno wdrożenie przy zachowaniu rozdzielenia danych poszczególnych spółek.
 
-Pozycjonowanie wobec aktu o sztucznej inteligencji było wyborem świadomym, a nie
-refleksją po fakcie. Utrzymanie modelu poza decyzjami trzyma system w klasie
-ograniczonego ryzyka, poza załącznikiem III, więc obowiązki sprowadzają się do
-transparentności i zwykłych powinności deployera. System zarządzania sztuczną
-inteligencją przyjąłem ponad to dobrowolnie, jako dowód należytej staranności.
+Klasyfikację systemu na gruncie aktu o sztucznej inteligencji ustaliłem świadomie na etapie
+projektowania. Ponieważ model nie podejmuje decyzji, system mieści się w kategorii ograniczonego ryzyka,
+poza załącznikiem III, a obowiązki sprowadzają się do przejrzystości i standardowych obowiązków podmiotu
+stosującego. Ponadto dobrowolnie przyjąłem system zarządzania sztuczną inteligencją jako dowód należytej
+staranności.
 
 ## Rezultat
 
-Automatyzacja powstaje jako moduły wewnątrz istniejącej platformy obiegu dokumentów, a
-nie jako nowy system, reużywając jej repozytorium, silnika workflow, usługi podpisu,
-dostawcy tożsamości i bramy modelowej, przy czym signing service jest jedynym naprawdę
-nowym komponentem. Faktury kosztowe, faktury sprzedażowe, propozycje dekretacji,
-sprawozdawczość i proces windykacyjny idą tą samą, audytowaną ścieżką.
+Automatyzacja powstaje jako zestaw modułów wewnątrz istniejącej platformy obiegu dokumentów i wykorzystuje
+ponownie jej repozytorium, silnik workflow, usługę podpisu elektronicznego, dostawcę tożsamości i bramę
+modelową, a jedynym nowym komponentem jest dedykowana usługa podpisująca, która przechowuje klucz prywatny.
+Faktury kosztowe, faktury sprzedażowe, propozycje dekretacji, sprawozdawczość i proces windykacyjny
+przechodzą tą samą audytowaną ścieżką.
 
 ## Wnioski
 
-Najcenniejszym ograniczeniem w tym projekcie była odmowa pozwolenia modelowi na
-wyprodukowanie liczby, którą ustrukturyzowany format już zawierał. O halucynacji mówi
-się jako o własności modeli, a w praktyce bywa ona własnością architektury, która
-zapytała model o coś, o co nie musiała pytać.
+Najcenniejszym ograniczeniem w tym projekcie była odmowa przyznania modelowi prawa do podania liczby, którą
+ustrukturyzowany format już zawierał. O halucynacji mówi się jako o własności modeli, a w praktyce bywa ona
+własnością architektury, która zapytała model o coś, o co nie musiała pytać.
 
-Drugi wniosek dotyczy terminów należących do kogoś innego. Dwie ścieżki uwierzytelniania
-kosztują więcej niż jedna, a alternatywą była migracja wyznaczona przez organ publiczny
-na datę, której projekt nie mógł przesunąć. Budowanie pod późniejszy wymóg od samego
-początku zamieniło przyszłą awarię w zwykłą pracę.
+Osobna obserwacja dotyczy terminów wyznaczanych przez podmioty zewnętrzne. Dwie ścieżki uwierzytelniania
+kosztują więcej niż jedna, a alternatywą była migracja w terminie, który wyznaczył organ publiczny i którego
+projekt nie mógł przesunąć. Budowanie pod późniejszy wymóg od samego początku zamieniło przyszłą sytuację
+kryzysową w zwykłą pracę.

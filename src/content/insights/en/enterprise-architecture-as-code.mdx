@@ -1,111 +1,123 @@
 ---
-title: "Architecture governance needs proof, not meetings"
-description: "Enterprise architecture documentation is out of date on the day it is published; the remedy is a model living in a git repository and validation that runs as a CI gate."
+title: "Enterprise architecture as code: governance built on evidence"
+seoTitle: "Enterprise architecture as code with CI validation"
+description: "Enterprise architecture documentation goes stale on the day it is published, so the model should be code in a git repository and validation a CI gate."
+seoDescription: "The essay shows how to keep an architecture model as code in git, validate it in CI and give every waiver from a standard an expiry date."
 takeaways:
-  - "Architecture documentation goes stale on the day it is published, because it is a copy of the state rather than its source."
-  - "Governance with no mechanism able to refuse is a record of preferences: only validation that returns exit code 1 turns a principle into a gate."
-  - "A waiver with no expiry date is not a waiver but a quiet amendment to the standard."
-  - "Once an architect works with agents, deterministic validation stops being a convenience and becomes a precondition, because content is now produced faster than anyone can read it."
+  - "Architecture documentation goes stale on the day it is published, because it is a copy of the systems' state recorded in another format."
+  - "Governance with no mechanism able to refuse is a record of preferences, and only validation that returns exit code 1 turns a principle into a gate."
+  - "A waiver from a standard with no expiry date amounts to a quiet amendment of the standard."
+  - "When an architect works with agents, deterministic validation becomes a precondition, because content is produced faster than anyone can read it."
 date: "2026-04-22"
+updated: "2026-12-09"
 topic: "Architecture"
+practice:
+  - "enterprise-architecture"
+  - "software-delivery"
+  - "applied-ai"
 readingMinutes: 6
 ---
 
-Enterprise architecture documentation is out of date on the day it is published, because it is a copy of
-the state rather than its source. Governance with no mechanism capable of refusing comes down to meetings
-and goodwill. The only way I know out of both problems at once is dull: the architecture model lives in
-a git repository, and its rules are executable and run in CI.
+Enterprise architecture documentation is out of date on publication day, because it is a copy of the
+systems' state rather than its source. Governance without a mechanism able to refuse comes down to meetings
+and goodwill. The only remedy I know for both is an architecture model kept in a git repository, with
+executable rules run in CI.
 
 ## Why documentation drifts from reality
 
-The cause is not team discipline. A document describing an architecture is produced by reading the state
-of the systems and recording it in a different format, and from the moment of recording, two copies of
-the truth change independently. A diagram has no way of learning that a service was decommissioned
-yesterday. A slide cannot object when a new component connects to a database it should have no access to.
-The drift is built into the construction, and no update procedure removes it, because the procedure
-competes with project deadlines and always loses.
+The cause lies in the way a document is produced and does not depend on team discipline. A document
+describing an architecture is produced by reading the state of the systems and recording it in a different
+format, and from that moment two copies of the truth change independently. A diagram cannot learn that a
+service was decommissioned yesterday, and a slide will not object when a new component connects to a
+database it should have no access to. The divergence is built into the construction, and no update procedure
+will remove it, because the procedure competes with project deadlines and always loses.
 
-The same thing holds for governance. An Architecture Review Board without an artefact that can be checked by
-machine rules on the basis of whatever was presented at the meeting, and the conclusions go into minutes that have no contact whatsoever with the pipeline in which the system is built. A year later the
-organisation holds a collection of sound decisions nobody can tell were carried out, and the cause is usually the want of a place where non-execution would be visible.
+Architecture governance suffers in the same way: an Architecture Review Board that has no artefact a machine
+can check rules on whatever was presented at the meeting, and its conclusions go into minutes that are not
+connected to the CI pipeline in which the system is built. A year later the organisation holds a collection
+of sound decisions about which nobody knows whether they were carried out, because there is usually no place
+where non-execution would be visible.
 
 ## A model in the repository instead of a document
 
-The open toolchain I built rests on a single assumption: the model is code, so it is subject to the same
-rigours as code. I keep it in git, in a textual DSL that has pull requests, history, blame and review.
-The core is deterministic throughout, a three-layer validator, a compiler to ArchiMate 3.2 Open Exchange
-XML validated against the Open Group XSD, and an SVG view generator. It comprises 19 skills spanning the
-define → document → govern → maintain cycle, including the part drawing tools are silent about: what
-happens to a model once it stops being new.
+The open toolchain I built rests on the assumption that the model is code and is subject to the same rigour
+as code. The model is stored in a git repository as a textual domain-specific language (DSL), which gives it
+pull requests, change history, line-by-line attribution and code review. The core is entirely deterministic
+and consists of a three-layer validator, a compiler to ArchiMate 3.2 Open Exchange XML validated against the
+Open Group XSD, and an SVG view generator. The whole comprises 19 skills covering the define, document,
+govern and maintain cycle, and therefore also the stage that drawing tools ignore, namely maintaining the
+model once it is no longer new.
 
-Choosing ArchiMate 3.2 and validation against the official schema is not a declaration of attachment to
-standards. It has a concrete effect: the model can be exported into another tool, and it can be checked
-without my tool. A format whose correctness is confirmed only by the editor that produced it is a format
-with no way out, and enterprise architecture outlives several generations of tooling.
+Choosing ArchiMate 3.2 and validation against the official schema has a concrete practical effect: the model
+can be exported into another tool and checked without mine. A format whose correctness is confirmed only by
+the editor that produced it ties the organisation to that editor for good, whereas enterprise architecture
+outlives several generations of tooling.
 
-Documentation is generated from the model in the shape of clause 6 of ISO/IEC/IEEE 42010: a stakeholder
-register together with their concerns, an application portfolio with TIME quadrants, a capability map,
-change triage. The order of those two things matters here. The document is not an artefact to be maintained but a printout of
-the model's state at a given commit. Out-of-date documentation stops being possible, because there is
-nothing left to go stale, there is only a model that either passes validation or does not.
+I generate documentation from the model in the structure defined in clause 6 of ISO/IEC/IEEE 42010, which
+covers a stakeholder register with their concerns, an application portfolio with TIME quadrants, a capability
+map and change triage. The model comes first, and the document is a printout of its state at a given commit
+that needs no separate maintenance. Out-of-date documentation therefore stops being possible, because the only
+maintained artefact is the model, which either passes validation or fails it.
 
 ## Governance that returns an exit code
 
-The most important property of this tooling is banal: `validate` exits with code 1 when the model breaks
-the rules. That is enough to run it as a step in CI, and that in turn changes the character of an
-architectural principle. A principle that lives on reminders is a preference. A principle that can stop a
-merge is a gate.
+The most important property of this tooling is simple: the `validate` command exits with code 1 when the
+model breaks the rules. That is enough to run validation as a step in CI, which changes the character of an
+architectural principle: a principle enforced only by reminders remains a preference, whereas a principle
+able to stop a merge works as a gate.
 
-I built the decision register and the compliance records on the same mechanism. ADRs sit in the
+I built the decision register and the compliance records on the same mechanism. ADRs are stored in the
 repository next to the model, so a decision and its consequence share one location and one history. A
-compliance record is not a yes/no field but a verdict on a six-point scale, because in architectural
-practice compliant and non-compliant are not enough: things turn out to be partially compliant, compliant
-with a waiver, unassessed, out of date. A scale that distinguishes those is the only one on which a
-health report says anything useful.
+compliance record takes the form of a verdict on a six-point scale, because two values, compliant and
+non-compliant, are not enough in architectural practice: compliance may be partial or covered by a waiver,
+and some elements remain unassessed or carry an assessment that has gone out of date. Only a scale that
+captures these states lets a report on the health of the architecture carry useful information.
 
-I keep the model in two zones, `staging` and `approved`, with gated promotion between them. The reason for that split is practical. Without that separation every proposed change has to pretend it is already approved, so
-either governance blocks exploration or exploration dilutes governance. Two zones allow variants to be
-modelled freely while still leaving one state that may be cited in decisions.
+I keep the model in two zones, `staging` and `approved`, and moving a change between them requires passing a
+gate. The separation has a practical justification: without it every proposed change has to pretend it is
+already approved, so either governance blocks exploration or exploration dilutes governance. Two zones make
+it possible to model variants freely while keeping one state that may be cited in decisions.
 
 ## Standards with a lifecycle, waivers with an expiry date
 
-A standards base with an enforced lifecycle solves a problem most organisations have never named:
-standards do not end. A rule is written, applies, stops making sense, and formally still applies, so
-teams learn to work around it, and lose respect for the rules that do make sense along the way. A
-standard without a status and a review date does more harm over time than no standard at all.
+A standards base with an enforced lifecycle solves a problem most organisations do not recognise: standards
+never expire. A rule is written, applies and stops making sense, yet formally it still applies, so teams learn
+to work around it and along the way lose respect for the rules that do make sense. A standard without a status
+and a review date does more harm over time than no standard at all.
 
-Waivers I treat more carefully still: each one has an expiry date and cannot be recorded without it. It
-is a single line in the data schema and one of the most consequential decisions in the whole tool. A waiver without an expiry date amounts to a quiet amendment to the standard, made without a conversation about its cost. An expiry date forces that conversation at a point when it is still cheap, and gives
-architectural debt a deadline rather than only an owner.
+Waivers require even more care, so each one has an expiry date and cannot be recorded without it. The
+requirement takes up a single line in the data schema, yet it is one of the most consequential decisions in
+the whole tool. A waiver without an expiry date amounts to a quiet amendment of the standard, made without
+any discussion of its cost. An expiry date forces that discussion at a point when it is still cheap, and
+gives architectural debt a repayment deadline in addition to an owner.
 
 ## The architect who works with agents
 
-Up to this point everything above could be justified as hygiene. Working with AI agents turns it into a
-necessity, for a reason that is not obvious.
+All the measures described so far can be justified as good working hygiene, whereas working with AI agents
+makes them necessary, for a reason that is not obvious.
 
-A language model is very good at forming a judgement about architecture: it will name a risk, propose a
-decomposition, point out a relationship that is missing. It is unreliable in verifiable claims, it will
-cite an ArchiMate relationship that does not exist in the metamodel, or attribute to a source a sentence
-the source does not contain. The second error is the more dangerous, because it sounds plausible and gets
-quoted onwards. Hence the rule in this tool: the model supplies judgement, the tooling supplies evidence.
-Every claim about ArchiMate semantics or about the content of a source passes through an oracle that
-checks it in code against vendored primary sources, with the quotation located in the document. I keep a
-fact register and measure its coverage, so what is visible is not only what has been confirmed but also
-what nobody has confirmed.
+A language model forms judgements about architecture well: it names a risk, proposes a decomposition and
+points out a missing relationship. It fails, however, at verifiable claims, because it can cite an ArchiMate
+relationship that does not exist in the metamodel or attribute to a source a sentence the source does not
+contain. The second of these errors is the more dangerous, because it sounds plausible and gets repeated in
+later citations. Hence the rule that applies in this tool: the model supplies judgement, the tooling supplies
+evidence. Every claim about ArchiMate semantics or about the content of a source passes through an oracle
+that checks it in code against primary sources stored in the repository, with the quotation located in the
+document. I keep a fact register and measure its coverage, which shows both what has been confirmed and what
+nobody has confirmed.
 
-The economics of review change as well. An agent can produce a coherent, well-formatted model larger than
-an architect can read in the same time. In manual work the slow pace of authoring was a hidden quality
-control; that mechanism has gone. Deterministic validation therefore stops being a convenience and
-becomes the only place where human attention scales with volume, not by reading everything, but by
-reading what the gate rejected.
+The economics of review change too, because in a given time an agent can produce a coherent, well-formatted
+model larger than the one an architect can read in that time. In manual work the slow pace of authoring acted
+as a hidden quality control, and work with agents lacks that mechanism. Deterministic validation therefore
+becomes the only place where human attention scales with volume: a person reads what the gate rejected and
+does not have to read everything.
 
-The costs of this approach are real and worth naming. A model in a DSL requires the architect to work in
-engineering tooling, which in some organisations moves the competence boundary. Rules written as code
-have to be maintained, and a rule that is too rigid generates waivers faster than anyone closes them. The
-initial effort is higher than for a workshop with diagrams, and the first visible result arrives later.
-The approach pays off where architectural decisions carry audit consequences, or where many teams work in
-parallel, not everywhere.
+The approach has real costs: a model in a DSL requires the architect to work in engineering tools, which in
+some organisations shifts the boundary of competence. Rules written as code have to be maintained, and a rule
+that is too rigid generates waivers faster than anyone closes them. The initial effort is higher than for
+workshops with diagrams, and the first visible result appears later. The approach therefore pays off where
+architectural decisions carry audit consequences or where many teams work in parallel.
 
-The test, though, is simple and independent of tooling: check what happens in your organisation to a
-merge that breaks an architectural principle. If the answer is that somebody will catch it at review,
-there is no principle. There is an opinion with good attendance at meetings.
+The test is simple and independent of tooling: check what happens in your organisation to a merge that breaks
+an architectural principle. If the answer is that somebody will catch it at review, the principle has no
+enforcement mechanism and remains an opinion.

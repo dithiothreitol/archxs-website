@@ -1,101 +1,115 @@
 ---
 title: "Plan AI, który przetrwa produkcję"
-description: "Sześć pytań, którymi zarząd może sprawdzić własny plan wdrożenia AI albo ofertę dostawcy, zanim podpisze umowę. Realny plan ma na nie odpowiedzi."
+seoTitle: "Plan wdrożenia AI: sześć pytań przed umową"
+description: "Sześć pytań pozwala zarządowi sprawdzić własny plan wdrożenia AI albo ofertę dostawcy przed podpisaniem umowy, a realny plan ma odpowiedź na każde z nich."
+seoDescription: "Tekst przedstawia sześć pytań o koszt jednostkowy, odpowiedzialność za błąd, bramkę jakości, dane, pomiar efektu i dostawcę, którymi można ocenić plan AI."
 takeaways:
-  - "Pilotaż zawsze wygląda tanio, bo koszt jednostkowy ujawnia się dopiero przy realnym wolumenie, policz go zanim zdecydujesz."
-  - "Najważniejsze pytanie nie brzmi, jak dobry jest model, tylko kto ponosi konsekwencję, gdy się myli."
-  - "Plan, który nie zmienia procesu, a jedynie dokłada asystenta obok niego, zwykle nie zmienia też wyniku."
-  - "Dostawca modelu zmieni cennik albo wycofa wersję w ciągu roku, plan bez ścieżki wyjścia jest planem na jeden sezon."
+  - "Pilotaż zawsze wygląda tanio, ponieważ koszt jednostkowy ujawnia się dopiero przy rzeczywistym wolumenie, więc policz go, zanim zdecydujesz."
+  - "Najważniejsze pytanie dotyczy tego, kto ponosi konsekwencję, gdy model się myli."
+  - "Plan, który nie zmienia procesu i jedynie dokłada obok niego asystenta, zwykle nie zmienia też wyniku."
+  - "Dostawca modelu w ciągu roku zmieni cennik albo wycofa wersję, dlatego plan bez ścieżki wyjścia jest planem na jeden sezon."
 date: "2026-06-24"
+updated: "2026-12-09"
 topic: "Applied AI"
+practice:
+  - "applied-ai"
+  - "business-process-automation"
 readingMinutes: 6
 ---
 
-Realny plan wdrożenia AI różni się od życzeniowego nie jakością technologii, tylko obecnością odpowiedzi
-na sześć pytań: ile kosztuje jedna operacja przy docelowym wolumenie, kto odpowiada za błąd modelu, gdzie
-stoi bramka jakości, jakie dane opuszczają organizację, jak zmierzysz efekt i co się stanie, gdy dostawca
-zmieni warunki. Plan, który milczy w którymkolwiek z tych punktów, sprowadza się do kosztorysu pilotażu.
+Realny plan wdrożenia AI różni się od życzeniowego tym, że zawiera odpowiedzi na sześć pytań: ile kosztuje
+jedna operacja przy docelowym wolumenie, kto odpowiada za błąd modelu, gdzie stoi bramka jakości, jakie dane
+opuszczają organizację, jak zmierzysz efekt i co się stanie, gdy dostawca zmieni warunki. Plan, który pomija
+którekolwiek z nich, sprowadza się do kosztorysu pilotażu.
 
-Poniższe pytania mają sens zarówno wobec własnego zespołu, jak i wobec oferty zewnętrznej. W obu przypadkach
-odpowiedzi trwają krócej niż wdrożenie i kosztują nieporównanie mniej.
+Te same pytania mają zastosowanie zarówno wobec własnego zespołu, jak i wobec dostawcy składającego ofertę,
+a uzyskanie odpowiedzi zajmuje mniej czasu i kosztuje nieporównanie mniej niż samo wdrożenie.
 
 ## Ile kosztuje jedna operacja przy docelowym wolumenie?
 
-Pilotaż jest zawsze tani, bo przetwarza kilkadziesiąt przypadków. Koszt ujawnia się dopiero, gdy pomnożę go
-przez realny miesiąc, i wtedy potrafi zmienić uzasadnienie biznesowe o rząd wielkości.
+Pilotaż zawsze wydaje się tani, ponieważ obejmuje kilkadziesiąt przypadków. Pełny koszt ujawnia się dopiero
+po przemnożeniu go przez wolumen rzeczywistego miesiąca i wtedy może zmienić uzasadnienie biznesowe o rząd
+wielkości.
 
-W jednym z moich systemów odtworzenie pojedynczego artefaktu analitycznego, przetworzenia 2 827 zdjęć w
-26 864 obserwacje produktowe, kosztowało około 16 milionów tokenów. To liczba, którą trzeba znać **przed**
-decyzją o cyklicznym uruchamianiu takiego procesu, a nie po pierwszej fakturze. Ta świadomość zmienia
-architekturę: opłaca się kaskada modeli, w której tani model klasyfikuje i odsiewa, a drogi tylko syntetyzuje
-wynik; opłaca się semantyczny cache zapytań na wektorach, bo w realnym ruchu pytania się powtarzają.
+W jednym z moich systemów odtworzenie pojedynczego artefaktu analitycznego, czyli przetworzenie zbioru zdjęć
+na obserwacje produktowe, kosztowało około 16 milionów tokenów. Ta liczba musi być znana **przed** decyzją o
+cyklicznym uruchamianiu takiego procesu. Jej znajomość zmienia architekturę, ponieważ opłacalna staje się
+kaskada modeli, w której tani model klasyfikuje i odsiewa przypadki, a drogi wyłącznie syntetyzuje wynik,
+a także semantyczna pamięć podręczna zapytań oparta na wektorach, bo w rzeczywistym ruchu pytania się
+powtarzają.
 
-Pytanie kontrolne brzmi prosto: jaki jest koszt na dokument, na zgłoszenie, na klienta, i kto w organizacji
-patrzy na ten wskaźnik co miesiąc. Jeśli nikt, koszt będzie rósł niezauważony aż do momentu, w którym ktoś
-zażąda wyłączenia całości.
+Pytanie kontrolne dotyczy kosztu w przeliczeniu na dokument, zgłoszenie albo klienta oraz osoby, która co
+miesiąc analizuje ten wskaźnik. Jeśli takiej osoby nie ma, koszt rośnie niezauważony do chwili, w której
+ktoś zażąda wyłączenia całego rozwiązania.
 
 ## Kto ponosi konsekwencję, gdy model się myli?
 
-To pytanie o odpowiedzialność, nie o dokładność. Model o skuteczności 95% brzmi znakomicie, dopóki nie zapytam,
-co dzieje się w pozostałych pięciu przypadkach na sto i kto je zauważy.
+To pytanie dotyczy odpowiedzialności za skutki błędu, którą trzeba przypisać niezależnie od dokładności
+modelu. Model o skuteczności 95% wygląda znakomicie, dopóki nie zapytam, co dzieje się w pozostałych pięciu
+przypadkach na sto i kto je zauważy.
 
-Odpowiedź „człowiek zweryfikuje" jest niewystarczająca, jeśli nie towarzyszy jej projekt tej weryfikacji.
-Weryfikacja, która wymaga tyle samo pracy co wykonanie zadania od zera, jest fikcją, ludzie po dwóch tygodniach
-zaczynają klikać „zatwierdź". Sensowna weryfikacja jest tańsza od zadania: model pokazuje, skąd wziął każdą
-wartość, zaznacza miejsca niepewne i sam eskaluje przypadki poniżej progu, zamiast oddawać wszystko w tym samym
-formacie.
+Odpowiedź „człowiek zweryfikuje” nie wystarcza, jeśli nie towarzyszy jej projekt tej weryfikacji.
+Weryfikacja wymagająca tyle samo pracy co wykonanie zadania od początku jest fikcją, ponieważ po dwóch
+tygodniach ludzie zaczynają zatwierdzać wyniki odruchowo. Sensowna weryfikacja jest tańsza od samego
+zadania: model pokazuje, skąd wziął każdą wartość, oznacza miejsca niepewne i sam eskaluje przypadki poniżej
+progu, zamiast zwracać wszystkie wyniki w jednakowej postaci.
 
 W systemie weryfikującym zgodność etykiet z wymogami branżowymi zbudowałem pięć warstw: ocenę pewności,
-niezależny drugi odczyt liczb i porównanie krzyżowe, progi liczone deterministycznie w kodzie, automatyczną
-eskalację do człowieka i stały zestaw testowy na ręcznie zweryfikowanych przykładach. Cztery z tych pięciu
-warstw nie są modelem, i to jest istota rzeczy.
+niezależny drugi odczyt liczb z porównaniem krzyżowym, progi liczone deterministycznie w kodzie, automatyczną
+eskalację do człowieka i stały zestaw testowy złożony z ręcznie zweryfikowanych przykładów. Cztery z pięciu
+warstw działają bez udziału modelu i na tym polega istota tej konstrukcji.
 
 ## Gdzie stoi bramka jakości i czy jest deterministyczna?
 
-Jeżeli jedynym sprawdzeniem wyniku modelu jest inny model, cała konstrukcja stoi na tym samym rodzaju
-niepewności. Bramka, która ma coś gwarantować, musi być kodem: walidacją schematu, regułą liczbową, testem
-na znanym zbiorze, sprawdzeniem sumy kontrolnej.
+Jeżeli jedynym sprawdzeniem wyniku modelu jest inny model, cała konstrukcja opiera się na tym samym rodzaju
+niepewności. Bramka, która ma cokolwiek gwarantować, musi być kodem: walidacją schematu, regułą liczbową,
+testem na znanym zbiorze albo sprawdzeniem sumy kontrolnej.
 
-Dobrą praktyką jest tu odwrócenie ról między modelem a solverem. W planowaniu produkcji, które budowałem, decydentem jest solver
-optymalizacyjny, deterministyczny, powtarzalny, dający się wytłumaczyć, a model językowy pełni funkcję
-copilota: tłumaczy, o co pyta użytkownik, i objaśnia wynik. Odwrotny układ, w którym model podejmuje decyzję,
-a solver ją tylko sprawdza, wygląda podobnie na schemacie i zachowuje się zupełnie inaczej pod obciążeniem.
+Dobrą praktyką jest powierzenie roli decydenta komponentowi deterministycznemu i ograniczenie modelu do roli
+pomocniczej. W systemie planowania
+produkcji, który zbudowałem, solver optymalizacyjny podejmuje decyzje, a jego wynik jest deterministyczny,
+powtarzalny i możliwy do wyjaśnienia, natomiast model językowy pełni funkcję asystenta, który interpretuje
+pytania użytkownika i objaśnia wynik. Układ odwrotny, w którym model podejmuje decyzję, a solver ją jedynie
+sprawdza, wygląda na schemacie podobnie, ale pod obciążeniem zachowuje się zupełnie inaczej.
 
 ## Jakie dane wychodzą poza organizację i co jest z nich usuwane?
 
-To pytanie zadaje się na etapie architektury, bo później odpowiedź bywa niewykonalna. Trzeba wiedzieć, które
-pola trafiają do dostawcy modelu, co jest redagowane przed wysłaniem, gdzie fizycznie są przetwarzane dane i
-czy zapytania są wykorzystywane do trenowania.
+Pytanie trzeba zadać na etapie projektowania architektury, ponieważ później wdrożenie odpowiedzi może okazać
+się niewykonalne. Trzeba wiedzieć, które pola trafiają do dostawcy modelu, co jest redagowane przed
+wysłaniem, gdzie fizycznie przetwarzane są dane i czy zapytania są wykorzystywane do trenowania.
 
-W systemach obiegu dokumentów redakcja danych osobowych następuje przed wysłaniem treści do modelu, a nie po
-otrzymaniu odpowiedzi. Różnica jest zasadnicza: w pierwszym przypadku dane nigdy nie opuszczają organizacji,
-w drugim opuściły ją i wróciły. Jeśli w grę wchodzą dane szczególnej kategorii albo tajemnica przedsiębiorstwa,
-w rachunku pojawia się też opcja modelu uruchomionego lokalnie, droższa w utrzymaniu, tańsza w ryzyku.
+W systemach obiegu dokumentów dane osobowe są usuwane z treści przed wysłaniem jej do modelu. Dzięki temu
+dane te nigdy nie opuszczają organizacji, podczas gdy redakcja wykonana dopiero po otrzymaniu odpowiedzi
+oznacza, że opuściły ją i wróciły. Jeśli chodzi o dane szczególnej kategorii albo tajemnicę
+przedsiębiorstwa, rachunek obejmuje również model uruchomiony lokalnie, który jest droższy w utrzymaniu,
+ale obniża ryzyko.
 
 ## Jak zmierzysz, że coś się poprawiło?
 
-Miara musi istnieć przed wdrożeniem, bo po wdrożeniu wszyscy pamiętają stan wyjściowy nieco lepszym, niż był.
+Miara musi istnieć przed wdrożeniem, ponieważ po wdrożeniu wszyscy pamiętają stan wyjściowy jako nieco
+lepszy, niż był w rzeczywistości.
 
-Użyteczna miara jest kompletna, to znaczy obejmuje pracę, która pozostaje po stronie człowieka. W walidacji
-ofert dostawców przetwarzanie cennika zajmowało wcześniej 8–12 godzin pracy ręcznej; po wdrożeniu zajmuje kilka
-minut maszynowych **plus 15–30 minut przeglądu**. Ta druga liczba jest równie ważna jak pierwsza, bez niej
-powstaje wskaźnik, który wygląda spektakularnie i nie odpowiada niczemu w rzeczywistości.
+Użyteczna miara jest kompletna, czyli obejmuje także pracę, która pozostaje po stronie człowieka. W
+walidacji ofert dostawców przetwarzanie maszynowe zastąpiło wielogodzinną ręczną pracę nad cennikiem,
+**ale trzeba do niego doliczyć przegląd wykonywany przez człowieka**. Czas tego przeglądu jest równie ważny
+jak czas przetwarzania, ponieważ bez niego powstaje wskaźnik, który wygląda spektakularnie, ale nie
+odpowiada rzeczywistości.
 
 ## Co się stanie, gdy dostawca zmieni warunki?
 
-W ciągu ostatniego roku modele były wycofywane, przemianowywane i przecenianie w obie strony. Plan, który
+W ciągu ostatniego roku modele były wycofywane, przemianowywane i przeceniane w obie strony. Plan, który
 zakłada jednego dostawcę i jedną wersję modelu, ma horyzont jednego sezonu.
 
-Ochrona jest prosta i tania, jeśli zastosuje się ją od początku: warstwa pośrednia zamiast bezpośrednich wywołań
-w kodzie aplikacji, prompty i schematy odpowiedzi trzymane jako artefakty w repozytorium, zestaw testowy
-pozwalający porównać nowy model ze starym w jeden wieczór. Wtedy zmiana dostawcy jest decyzją operacyjną,
-a nie projektem.
+Ochrona jest prosta i tania, jeśli zastosuje się ją od początku: warstwa pośrednia zamiast bezpośrednich
+wywołań w kodzie aplikacji, prompty i schematy odpowiedzi przechowywane jako artefakty w repozytorium oraz
+zestaw testowy, który pozwala w jeden wieczór porównać nowy model ze starym. Zmiana dostawcy staje się
+wtedy decyzją operacyjną, która nie wymaga osobnego projektu.
 
-## Jedno pytanie na koniec
+## Siódme pytanie
 
-Jest jeszcze siódme, najbardziej niewygodne: czy ten plan zmienia proces, czy tylko dokłada asystenta obok
-istniejącego procesu? Wdrożenia drugiego rodzaju są łatwiejsze do przeprowadzenia i prawie zawsze rozczarowują,
-bo oszczędność powstaje w miejscu, które nie było wąskim gardłem.
+Siódme pytanie jest najbardziej niewygodne i dotyczy tego, czy plan zmienia proces, czy jedynie dokłada
+asystenta obok procesu istniejącego. Wdrożenia drugiego rodzaju łatwiej przeprowadzić, ale prawie zawsze
+rozczarowują, ponieważ oszczędność powstaje w miejscu, które nie było wąskim gardłem.
 
-Najlepsze rezultaty widziałem tam, gdzie automatyzacja doprowadziła do skasowania kroku, nie do jego
-przyspieszenia. To wymaga zgody na zmianę procesu, a ta jest decyzją zarządu, nie zespołu technicznego.
+Najlepsze rezultaty widziałem tam, gdzie automatyzacja pozwoliła usunąć krok z procesu zamiast go
+przyspieszać. Wymaga to zgody na zmianę procesu, a taką decyzję może podjąć wyłącznie zarząd.

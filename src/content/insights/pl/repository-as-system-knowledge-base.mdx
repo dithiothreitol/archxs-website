@@ -1,0 +1,71 @@
+---
+title: "Repozytorium jako baza wiedzy systemu rozwijanego z agentami AI"
+seoTitle: "Repozytorium jako baza wiedzy dla agentów AI"
+description: "Wiedza o systemie rozwijanym z agentami AI jest utrzymywana w jego repozytorium, ponieważ agent opiera się na tym, co zapisano, a repozytorium jest wspólne dla wszystkich."
+seoDescription: "Jak utrzymywać wiedzę o systemie w repozytorium, aby agenci AI i kolejni właściciele pracowali według tych samych reguł i decyzji architektonicznych."
+takeaways:
+  - "Agent w nowej sesji opiera się wyłącznie na tym, co zostało zapisane, dlatego wiedza o systemie musi znajdować się w miejscu wspólnym dla wszystkich osób i agentów."
+  - "Repozytorium zawiera wersjonowane instrukcje projektowe dla agentów, plany prac, procedurę wdrożeniową, a w części systemów także rejestr decyzji architektonicznych."
+  - "Agent, który zna przesłanki decyzji, trafniej stosuje ją w przypadkach, których jej zapis nie obejmuje."
+  - "Dokumentacja utrzymywana w repozytorium ogranicza potrzebę koordynacji, dlatego takiej organizacji nie należy obudowywać kolejnymi rolami i szczeblami uzgodnień."
+date: "2026-12-23"
+topic: "Wytwarzanie oprogramowania"
+practice:
+  - "software-delivery"
+  - "applied-ai"
+  - "enterprise-architecture"
+readingMinutes: 5
+draft: true
+---
+
+W organizacji, w której za każdy system odpowiada jedna osoba pracująca z agentami AI, wiedza o systemie
+jest utrzymywana w jego repozytorium. Wynika to z tego, że agent w nowej sesji opiera się wyłącznie na
+tym, co zostało zapisane, a repozytorium jest miejscem wspólnym dla wszystkich osób i agentów, którzy nad
+systemem pracują, w tym dla przyszłego właściciela.
+
+## Dlaczego wiedza o systemie musi znajdować się w repozytorium?
+
+Narzędzia agentowe wczytują na początku sesji plik instrukcji projektu, na przykład AGENTS.md lub
+CLAUDE.md, a pozostałe pliki repozytorium czytają w miarę potrzeby, gdy wymaga tego zadanie. Część
+narzędzi prowadzi również lokalne notatki z wcześniejszych sesji, jednak pozostają one na komputerze
+jednej osoby i nie są dostępne dla nikogo innego. To, co ustalono w rozmowie, w komunikatorze albo
+w notatkach jednej osoby, nie istnieje więc dla agenta, z którym pracuje inny właściciel, a często także
+dla tego samego agenta w kolejnej sesji. Dobór i utrzymanie tych materiałów jest częścią tego, co
+określa się mianem inżynierii kontekstu (context engineering).
+
+## Co zawiera repozytorium systemu?
+
+Repozytorium zawiera wersjonowane instrukcje projektowe dla agentów, które definiują konwencje
+i ograniczenia obowiązujące w projekcie, oraz dokumentację obejmującą plany prac i procedurę wdrożeniową.
+Instrukcje opisują między innymi sposób nazywania elementów, zasady testowania, granice modułów
+i czynności, których agent nie wykonuje bez zgody właściciela, a ponieważ są wersjonowane razem z kodem,
+ich zmiany mają tę samą historię i podlegają tym samym zasadom akceptacji co zmiany w kodzie.
+
+W części systemów prowadzimy również rejestr decyzji architektonicznych wraz z uzasadnieniem. Agent,
+który zna przesłanki decyzji, trafniej stosuje ją w przypadkach, których jej zapis nie obejmuje, ponieważ
+może ocenić, czy nowa sytuacja spełnia te same założenia, które doprowadziły do pierwotnego rozstrzygnięcia.
+
+## Kto aktualizuje dokumentację?
+
+Agenci aktualizują dokumentację na bieżąco, często w tej samej zmianie, która modyfikuje kod, dzięki
+czemu opis systemu nie rozchodzi się z jego rzeczywistym stanem. Do właściciela należy utrwalanie
+w dokumentacji ustaleń z użytkownikami, ponieważ to on prowadzi z nimi rozmowy i to on rozstrzyga, które
+z tych ustaleń stają się regułą obowiązującą w systemie.
+
+## Jak repozytorium ułatwia przekazanie systemu?
+
+Nowy właściciel systemu korzysta z tej samej dokumentacji co agent, a agent od pierwszej sesji otrzymuje
+te same reguły projektu niezależnie od tego, kto wyznacza mu zadania. Zmniejsza to udział wiedzy
+nieudokumentowanej, którą dysponuje wyłącznie dotychczasowy właściciel, i pozwala przekazać system bez
+przerwy w jego rozwoju, co w opisywanej organizacji udało się już kilkakrotnie.
+
+## Jak w jednym systemie pracuje wiele osób?
+
+Zmiany w systemie mogą wprowadzać także inne osoby, jednak dopiero po zaakceptowaniu przez właściciela
+decyzji architektonicznej, a następnie samej zmiany przed jej scaleniem. Wkład wielu osób nie zmienia
+w ten sposób tego, kto odpowiada za system, a zaakceptowana decyzja trafia do repozytorium i od tej chwili
+obowiązuje każdego, kto nad systemem pracuje, w tym agentów.
+
+Dokumentacja utrzymywana w repozytorium pozwala ograniczyć pozostałą koordynację, dlatego nie dodaję
+kolejnych ról ani szczebli uzgodnień, a za najważniejsze w takiej organizacji uważam to, aby jej nie
+przeorganizować.

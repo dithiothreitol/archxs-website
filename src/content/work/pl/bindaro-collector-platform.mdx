@@ -1,12 +1,16 @@
 ---
-title: "Album kolekcjonerski na NFT z analityką trzymaną u siebie"
-summary: "Jak zbudować produkt konsumencki na danych z blockchaina, w którym ciekawą pracą są indeksacja, tożsamość i silnik analityczny, który nie wysyła kolekcji użytkownika do cudzego API."
+title: "Album kolekcjonerski NFT z analityką na własnej infrastrukturze"
+summary: "Bindaro to platforma konsumencka oparta na danych z blockchaina, w której zasadnicza praca inżynierska dotyczy indeksacji, tożsamości i silnika analitycznego niewysyłającego kolekcji użytkownika do zewnętrznego API."
+seoTitle: "Platforma kolekcjonerska NFT z analityką AI"
+seoDescription: "Opisuję architekturę platformy NFT z własnym modelem odczytowym, jednym kontem dla portfela i e-maila oraz analityką AI działającą na własnych serwerach."
 sector: "Produkty własne, Web3 konsumencki"
 period: "2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Backend"
-    value: "1 100+ źródeł Javy, 239 migracji schematu"
+    value: "Ponad 1 100 plików Javy, 239 migracji schematu"
   - label: "Analityka"
     value: "8 funkcji, inferencja na własnej infrastrukturze"
   - label: "Wydania"
@@ -31,78 +35,88 @@ order: 32
 
 ## Kontekst
 
-Bindaro to mój własny produkt: miejsce, w którym posiadacz NFT układa je w album, opisuje, publikuje
-wynik i daje się znaleźć innym kolekcjonerom. Pod spodem siedzi marketplace, model rzadkości i punktacji,
-silnik analityczny oraz bot na Discordzie, dostarczone jako aplikacja webowa i aplikacje mobilne na
-Androida i iOS.
+Bindaro to mój własny produkt, w którym posiadacz NFT układa swoje tokeny w album, opisuje je, publikuje
+wynik i umożliwia innym kolekcjonerom odnalezienie swojej kolekcji. Na platformę składają się
+marketplace, model rzadkości i punktacji, silnik analityczny oraz bot na Discordzie, a całość jest
+dostarczana jako aplikacja webowa i aplikacje mobilne na Androida i iOS.
 
 ## Problem
 
-Kolekcjoner ma już portfel i marketplace. Nie ma miejsca, w którym kolekcja jest obiektem kuratorowanym,
-a nie listą posiadanych tokenów posortowaną po adresie kontraktu. To problem produktowy, który niemal
-natychmiast rozpada się na trzy inżynierskie.
+Kolekcjonerzy mają już portfele i marketplace'y, brakuje im natomiast miejsca, w którym kolekcja jest
+obiektem kuratorowanym zamiast listy posiadanych tokenów posortowanej według adresu kontraktu. Ten
+problem produktowy niemal natychmiast rozpada się na trzy problemy inżynierskie.
 
-Pierwszy: blockchain jest fatalnym modelem odczytowym. Własność, metadane, ceny podłogi i historia
-aktywności mieszkają w różnych miejscach, docierają w różnym tempie i bywają ze sobą niezgodne; pytanie
-łańcucha w momencie renderowania strony daje produkt, który jest wolny, kiedy działa, i pusty, kiedy
-węzeł ma zły dzień.
+Pierwszy z nich wynika z tego, że blockchain słabo nadaje się na model odczytowy. Informacje
+o własności, metadane, ceny minimalne i historia aktywności znajdują się w różnych miejscach, docierają
+w różnym tempie i bywają ze sobą niezgodne. Odpytywanie łańcucha w chwili renderowania strony daje
+produkt, który działa wolno, gdy węzeł odpowiada, i wyświetla puste strony, gdy węzeł jest niedostępny.
 
-Drugim problemem jest tożsamość, bo odbiorcy dzielą się na tych, którzy przychodzą z portfelem, i tych, którzy przychodzą z
-adresem e-mail i bez zamiaru uczenia się, czym jest seed phrase. Obsługa wyłącznie pierwszych to produkt
-dla ludzi, którzy mają już trzy takie. Obsługa wyłącznie drugich oznacza, że platforma nie potrafi
-udowodnić, że ktokolwiek cokolwiek posiada.
+Drugi problem dotyczy tożsamości, ponieważ odbiorcy dzielą się na tych, którzy przychodzą z portfelem,
+oraz tych, którzy przychodzą z adresem e-mail i nie zamierzają uczyć się, czym jest fraza odzyskiwania
+(seed phrase). Obsługa wyłącznie pierwszej grupy zawęża produkt do osób, które korzystają już z kilku
+podobnych usług. Obsługa wyłącznie drugiej grupy oznacza, że platforma nie potrafi udowodnić, że
+ktokolwiek cokolwiek posiada.
 
-Trzecim problemem jest analityka, w której rzadkość, wycena i sygnały zakupowe są powodem, dla którego produkt otwiera się drugi
-raz. Robienie tego przez hostowane API modelu oznacza, że przy każdym zapytaniu portfel użytkownika i
-wyprowadzona z niego sytuacja finansowa opuszczają moją infrastrukturę, a koszt rośnie wraz z
-ciekawością, nie z przychodem.
+Trzeci problem dotyczy analityki, ponieważ to rzadkość, wycena i sygnały zakupowe skłaniają użytkownika
+do ponownego otwarcia produktu. Realizacja tych funkcji przez hostowane API modelu oznaczałaby, że przy
+każdym zapytaniu portfel użytkownika i wyprowadzona z niego sytuacja finansowa opuszczają moją
+infrastrukturę, a koszt rośnie wraz z aktywnością użytkowników, niezależnie od przychodu.
 
 ## Podejście
 
-Odczyt łańcucha schowałem za własnym stanem. Backend na Quarkusie, PostgreSQL jako model odczytowy z
-migracjami trzymanymi w repozytorium, Redis na to, czego nie warto liczyć ponownie, S3 na media.
-Aplikacje rozmawiają z GraphQL i REST, nigdy z węzłem. To sprawia, że strona albumu otwiera się w tempie
-strony, a nie w tempie łańcucha, i to samo powoduje, że produkt degraduje się łagodnie, zamiast padać,
-kiedy źródło zwalnia.
+Umieściłem odczyt danych z łańcucha za własnym stanem aplikacji. Backend działa na Quarkusie,
+PostgreSQL pełni rolę modelu odczytowego z migracjami utrzymywanymi w repozytorium, Redis przechowuje
+wyniki, których nie warto ponownie obliczać, a S3 przechowuje media. Aplikacje komunikują się z API
+GraphQL i REST, nigdy bezpośrednio z węzłem. Dzięki temu strona albumu otwiera się z szybkością
+zwykłej strony internetowej, a przy spowolnieniu źródła danych produkt degraduje się łagodnie, zamiast
+przestać działać.
 
-Tożsamość rozwiązałem przez rezygnację z wyboru. Z przodu stoi Keycloak, przyjmując podpis portfela, kod OTP
-na e-mail i logowanie społecznościowe jako metody uwierzytelnienia jednego konta, z portfelem osadzonym,
-tworzonym dla tych, którzy przychodzą bez własnego. Strona podpisowa to osobna praca z własnym opisem; z
-perspektywy Bindaro istotne jest, że platforma ma jeden rejestr użytkowników, jeden ślad audytowy i jedno
-miejsce odbierania dostępu.
+W kwestii tożsamości zrezygnowałem z wyboru między grupami użytkowników. Przed aplikacją działa
+Keycloak, który przyjmuje podpis portfela, kod jednorazowy wysyłany e-mailem i logowanie przez serwisy
+społecznościowe jako metody uwierzytelnienia jednego konta, a użytkownikom bez własnego portfela tworzy
+portfel osadzony. Obsługa podpisów jest osobną realizacją, opisaną w osobnym studium przypadku.
+Z perspektywy Bindaro istotne jest to, że platforma prowadzi jeden rejestr użytkowników ze wspólnym
+śladem audytowym i odbiera dostęp w jednym miejscu.
 
-Silnik analityczny, BindaroAI, działa na mojej infrastrukturze na modelach self-hosted i była to decyzja
-architektoniczna, nie optymalizacja kosztu. Osiem funkcji: rekomendacje, wgląd w rzadkość, sygnały
-cenowe, klasyfikacja, wycena, porównanie kolekcji, wykrywanie wzorców i kuratorskie ekspozycje, z których
-każda jest promptem po danych, które już mam, przy niskiej temperaturze, bo wynik ma być na tyle
-powtarzalny, żeby dało się z nim polemizować. Kolekcja użytkownika nie jest wsadem do cudzego serwisu.
+Silnik analityczny BindaroAI działa na mojej infrastrukturze z wykorzystaniem modeli uruchamianych
+lokalnie. Była to decyzja architektoniczna dotycząca tego, jakie dane opuszczają infrastrukturę, i koszt
+nie był jej kryterium. Silnik udostępnia osiem funkcji: rekomendacje, analizę rzadkości, sygnały
+cenowe, klasyfikację, wycenę, porównanie kolekcji, wykrywanie wzorców i ekspozycje kuratorskie. Każda
+z nich jest zapytaniem do modelu nad danymi, które platforma już przechowuje, wykonywanym przy niskiej
+temperaturze, ponieważ wynik musi być na tyle powtarzalny, żeby można było z nim merytorycznie
+polemizować. Kolekcja użytkownika nie trafia więc jako dane wejściowe do zewnętrznego serwisu.
 
-Mechaniki rynkowej nie wymyślałem od nowa: oferty i wystawienia działają na Seaporcie, obejmując
-ERC-721 i ERC-1155, więc powiernictwo i rozliczenie idą protokołem, który audytowali ludzie robiący to
-zawodowo.
+Nie projektowałem mechaniki rynkowej od nowa: oferty i wystawienia działają na protokole Seaport
+obsługującym standardy ERC-721 i ERC-1155, więc powiernictwo i rozliczenia przebiegają zgodnie
+z protokołem, który przeszedł profesjonalne audyty bezpieczeństwa.
 
-Strona kliencka to jedno monorepo, aplikacja webowa w Next.js i aplikacja Expo wydawana do Play Store i
-TestFlight, dzielące klienta API, auth, system projektowy i tłumaczenia jako pakiety. Aplikacja mobilna
-nie jest opakowaniem strony i nie jest drugą bazą kodu udającą zgodność z pierwszą.
+Część kliencka jest jednym monorepo, w którym aplikacja webowa w Next.js i aplikacja Expo, wydawana
+w Google Play i TestFlight, współdzielą jako pakiety klienta API, uwierzytelnianie, system projektowy
+i tłumaczenia. Aplikacja mobilna nie jest ani opakowaniem strony internetowej, ani drugą bazą kodu, którą
+trzeba ręcznie utrzymywać w zgodności z pierwszą.
 
 ## Rezultat
 
-Produkt działa produkcyjnie w wersji webowej pod adresem [bindaro.io](https://bindaro.io/en/), w
-otwartych testach na Androidzie i w zamkniętych na iOS, na backendzie liczącym ponad tysiąc sto źródeł
-Javy i dwieście trzydzieści dziewięć migracji schematu, co jest uczciwszą miarą rzeczywistej powierzchni
-platformy niż lista funkcji.
+Produkt działa produkcyjnie w wersji webowej pod adresem [bindaro.io](https://bindaro.io/en/),
+w otwartych testach na Androidzie i w zamkniętych testach na iOS. Backend liczy ponad tysiąc sto plików
+źródłowych w Javie i dwieście trzydzieści dziewięć migracji schematu, co lepiej oddaje rzeczywisty
+zakres platformy niż lista funkcji.
 
-Koszty tych decyzji są dobrze widoczne. Własny model odczytowy to własny problem uzgadniania: każde odświeżenie
-metadanych, każda cena podłogi, każda zmiana własności są czymś, co muszę utrzymywać w zgodzie z
-łańcuchem, i nie ma wersji tego zadania, która jest darmowa. Inferencja u siebie oznacza, że sprzęt,
-aktualizacje modeli i budżet opóźnień są moje, zamiast płacić komuś, żeby były jego.
+Każda z tych decyzji ma widoczny koszt, ponieważ własny model odczytowy oznacza konieczność stałego uzgadniania
+stanu z łańcuchem: każde odświeżenie metadanych, każdą cenę minimalną i każdą zmianę własności muszę
+utrzymywać w zgodzie z blockchainem, a żaden wariant tego zadania nie jest bezkosztowy. Inferencja na
+własnej infrastrukturze oznacza z kolei, że to ja odpowiadam za sprzęt, aktualizacje modeli i budżet
+opóźnień, zamiast płacić za to zewnętrznemu dostawcy.
 
 ## Wnioski
 
-W produkcie stojącym na danych publicznych pytaniem architektonicznym jest, gdzie mieszka autorytatywny
-model odczytowy. Odpowiedź wczesna sprawia, że wszystko dalej jest cachem ze znaną historią odświeżania.
-Odpowiedź późna, przez dokładanie cache'ów tam, gdzie strona wydawała się wolna, daje system, w którym
-nikt nie potrafi powiedzieć, co jest prawdą.
+W produkcie opartym na danych publicznych podstawowe pytanie architektoniczne dotyczy tego, gdzie
+znajduje się autorytatywny model odczytowy. Wczesna odpowiedź sprawia, że wszystkie dalsze warstwy są
+pamięcią podręczną o znanym sposobie odświeżania. Odpowiedź udzielona późno, przez dokładanie pamięci
+podręcznej tam, gdzie strona wydawała się wolna, prowadzi do systemu, w którym nikt nie potrafi
+wskazać, które dane są prawdziwe.
 
-Drugi wniosek dotyczy funkcji AI w produkcie konsumenckim. Ciekawa decyzja prawie zawsze dotyczy tego, co wychodzi poza budynek. Kiedy w żądaniu są posiadane aktywa i wyprowadzona z nich
-zamożność, wybór dostawcy przestaje być pytaniem zakupowym, a staje się architektonicznym.
+Funkcje AI w produkcie konsumenckim wymagają podobnej decyzji, ponieważ najważniejszy wybór prawie
+zawsze dotyczy tego, jakie dane opuszczają infrastrukturę. Gdy żądanie zawiera posiadane aktywa
+i wyprowadzoną z nich zamożność użytkownika, wybór dostawcy modelu przestaje być kwestią zakupową
+i staje się decyzją architektoniczną.

@@ -1,16 +1,20 @@
 ---
-title: "An export engine assembled almost entirely from systems that already existed"
-summary: "How to build market expansion tooling that reuses the model clients, the document storage, the signature service and the correspondence register belonging to three other internal systems, and adds only the part that was genuinely new."
-sector: "Pet food manufacturing, export and market expansion"
+title: "Export tooling assembled almost entirely from existing systems"
+seoTitle: "Export expansion tooling on existing systems"
+summary: "Tooling for expansion into foreign markets uses the model clients, document storage, signature service and correspondence register of three existing systems, and its new code covers only what was new."
+seoDescription: "I show how to build export expansion tooling with no infrastructure of its own by reusing a model gateway, a document workflow and a signature service."
+sector: "Manufacturing company, export and market expansion"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "New infrastructure"
-    value: "None: three existing systems supply the capabilities"
+    value: "None, because three existing systems supply the required capabilities"
   - label: "Operator interface"
     value: "A messaging conversation with an explicit dialogue state machine"
-  - label: "Human gate"
-    value: "No correspondence to authorities or distributors leaves unapproved"
+  - label: "Human approval"
+    value: "No correspondence to authorities or distributors leaves without approval"
   - label: "Analytical access"
     value: "Read-only role restricted to published views"
 capabilities:
@@ -30,80 +34,76 @@ order: 22
 
 ## Context
 
-A pet food manufacturer expanding into foreign markets needs a repeatable operational
-process rather than a series of one-off efforts: identifying target regions, researching
-regulatory and registration requirements, building a picture of distributors and retail
-structures, preparing and sending correspondence, tracking what was sent to whom and
-what came back, and keeping the whole thing in a state somebody can pick up after a gap.
+A manufacturing company entering foreign markets needs a repeatable operational process in place of a
+series of one-off efforts. The process covers identifying target regions, researching regulatory and
+registration requirements, building a picture of distributors and retail structures, preparing and
+sending correspondence, tracking what was sent to whom and what came back, and keeping the whole in a
+state that allows the work to be resumed after a break.
 
-Alongside it, an inbound research system already covered product and market research for
-the R&D side, and this is the outbound counterpart.
+A research system already supported product and market research for the development department, and this
+project is its outward-facing counterpart.
 
 ## Problem
 
-A project of this shape ordinarily acquires its own everything. It needs model access,
-so it configures a provider. It needs web research, so it takes out subscriptions. It
-needs somewhere to keep documents, a way to send and receive mail, a way to have things
-signed, a record of correspondence, a database, an identity provider and a channel to
-reach the operator. By the time it is running it has quietly become a tenth internal
-platform, and the cost of maintaining it arrives twelve months later when whoever built
-it has moved on.
+Projects of this kind usually build all the infrastructure they need on their own: they configure their
+own model provider, take out subscriptions to web research tools and set up a document repository,
+inbound and outbound mail handling, signing, a correspondence register, a database, an identity provider
+and a channel for reaching the operator. By the time it is running, such a project has become yet another
+internal platform, and the cost of maintaining it becomes apparent twelve months later, when the person
+who built it has moved on to other work.
 
-Every one of those capabilities already existed somewhere in the estate, held by systems
-built for other purposes and maintained by the same small team.
+Every one of those capabilities was already available in internal systems built for other purposes and
+maintained by the same small team.
 
 ## Approach
 
-The project deploys no infrastructure of its own, and that was decided before the first
-module. Model clients, embeddings, web research connectors and tracing come from the
-research system through a bridge module rather than being reimplemented. Storage,
-inbound and outbound mail, electronic signature, the audit trail and the correspondence
-case entity come from the document workflow platform through its API and a webhook for
-case events. The database schema, the cache, the identity provider, the observability
-layer and the messaging gateway come from the shared assistant platform on the common
-network.
+The decision that the project deploys no infrastructure of its own was taken before the first module was
+written. Model clients, embeddings, web research connectors and tracing come from the research system
+through a bridge module and are not reimplemented. The document workflow platform provides document
+storage, inbound and outbound mail, electronic signature, the audit trail and the correspondence case
+entity through its API and a webhook for case events. The database schema, the cache, the identity
+provider, the observability layer and the messaging gateway are supplied by the shared assistant platform
+running on the common network.
 
-What this project actually contains is the part that is genuinely its own: the region
-definitions, the pillar modules that carry the expansion process, the schema and the
-views, the prompts, and the operator layer.
+The project itself contains only the elements that are its own: the region definitions, the pillar
+modules that carry the expansion process, the database schema and views, the prompts and the operator
+layer.
 
-The operator layer is a conversation. Someone running an expansion works through a
-messaging channel with an explicit dialogue state machine and a session store behind it,
-rather than through a web application they would have to remember to open. That decision
-follows the same reasoning as the event ordering system beside it, and it reuses the
-same gateway.
+The operator layer takes the form of a conversation, because the person running an expansion works in a
+messaging channel backed by an explicit dialogue state machine and a session store, instead of in a web
+application they would have to remember to open. This decision follows the same reasoning as the event
+ordering system running alongside, and it uses the same gateway.
 
-A human gate sits on everything that leaves. The AI researches, synthesises, classifies
-and drafts, and it does not send correspondence to authorities or distributors on its
-own. Given that the outputs here are letters to regulators and first approaches to
-potential partners, an autonomous send is a category of mistake with no clean recovery.
+Everything that leaves the system requires approval by a person. The AI researches, synthesises,
+classifies and drafts, but it does not send correspondence to authorities or distributors on its own.
+Since the outputs here are letters to public authorities and first approaches to potential partners, an
+autonomous send would belong to a category of mistake that cannot be cleanly undone.
 
-Model selection is explicit rather than incidental, with a capable model for synthesis
-and drafting, a small fast one for classification, and a separate embedding model for
-vector search, which keeps the cost profile of a research run predictable.
+Model selection is explicit and deliberate: a capable model handles synthesis and drafting, a small and
+fast one handles classification, and a separate embedding model serves vector search, which keeps the
+cost of a single research run within predictable limits.
 
-Analytical access follows least privilege in a concrete way. The agent layer used for
-exploration holds a read-only role with select permission on published views only, so an
-exploratory query cannot reach the underlying tables.
+Analytical access applies least privilege in a concrete way: the agent layer used for data exploration
+holds a read-only role with SELECT permission on published views only, so an exploratory query cannot
+reach the underlying tables.
 
 ## Outcome
 
-All the pillars of the expansion process are implemented and deployed, running as a
-service on the shared network beside the systems it borrows from, with migrations
-written to be idempotent and applied through a script rather than by hand. The genuinely
-new code is a fraction of what an equivalent standalone system would have required, and
-the capabilities it borrows are maintained once for the whole estate.
+All the pillars of the expansion process are implemented and deployed as a service running on the shared
+network beside the systems it draws on. Migrations are written to be idempotent and are applied by a
+script, with no manual steps. The new code is a fraction of what an equivalent standalone system would
+have required, and the borrowed capabilities are maintained once for all the internal systems.
 
 ## What it taught me
 
-The cost of an internal system is dominated by the infrastructure it decides to own.
-Reusing a model gateway, a document store and a signature service across several
-applications takes a deliberate boundary and an internal API, and the return appears
-every time a new project starts and finds those already solved.
+The cost of an internal system depends above all on the infrastructure that the system maintains on its
+own account. Sharing a model gateway, a document repository and a signature service across several
+applications requires a deliberately drawn boundary and an internal API, and the benefit appears every
+time a new project finds those elements already in place.
 
-The second lesson concerns where reuse stops being sensible. The bridge to the research
-system is a code-level dependency, which is convenient and creates coupling that has to
-be watched, while the document platform is reached through its API and a webhook, which
-costs more to write and leaves the two free to change independently. Choosing
-differently for the two was the right answer here, and it was a judgement about how each
-relationship was likely to age rather than a rule applied uniformly.
+Where sensible reuse ends depends on the kind of dependency involved. The bridge to the research system is
+a code-level dependency, which is convenient and at the same time creates coupling that has to be watched
+continuously. The document platform is reached through its API and a webhook, which takes more code to
+write and also leaves both sides free to change independently. Choosing differently for each relationship
+was correct here, and the choice came from a judgement about how each of them would change over time, not
+from a rule applied uniformly.

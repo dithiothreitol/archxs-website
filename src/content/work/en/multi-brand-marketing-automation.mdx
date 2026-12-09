@@ -1,18 +1,22 @@
 ---
-title: "One marketing automation for several brands, without a copy per brand"
-summary: "How to run content and campaign automation across multiple e-commerce brands from a single set of workflows parameterised by tenant, with an agent container per brand isolated behind a controlled interface."
-sector: "E-commerce, multi-brand marketing"
+title: "Marketing automation for several brands from one set of workflows"
+seoTitle: "Multi-brand marketing automation with AI agents"
+summary: "Content and campaign automation for several e-commerce brands runs on one set of workflows parameterised by brand, and each brand's agent works in its own isolated container."
+seoDescription: "This case study shows how to run marketing automation for several brands from one set of workflows while isolating AI agents in separate containers."
+sector: "Manufacturing group, multi-brand e-commerce marketing"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Workflows"
-    value: "19 automations parameterised by brand, not duplicated per brand"
+    value: "19 automations parameterised by brand, with no separate copy per brand"
   - label: "Isolation"
-    value: "Brand identifier as the data isolation key throughout"
+    value: "Brand identifier as the data isolation key throughout the system"
   - label: "Agent layer"
-    value: "One sandboxed container per brand behind an API airlock"
+    value: "One sandboxed container per brand behind a controlled API"
   - label: "Model access"
-    value: "Single gateway with caching and full cost tracing"
+    value: "Single gateway with caching and full cost tracking"
 capabilities:
   - "Applied AI"
   - "Business processes"
@@ -30,71 +34,63 @@ order: 23
 
 ## Context
 
-A group operates several e-commerce brands selling to different audiences, each with its
-own brand book, personas, tone and channels. The marketing work is the same shape across
-all of them: producing content, adapting it per channel, scheduling it, reacting to what
-performs, and keeping the writing recognisably that brand rather than recognisably
-generated.
+A group of companies sells online under several brands aimed at different audiences, each with its own
+brand book, personas, tone of voice and channels. Marketing work has the same structure across all of them:
+it consists of producing content, adapting it to each channel, scheduling it, responding to results and
+keeping the writing recognisable as the voice of that particular brand, with no sign that it was generated.
 
 ## Problem
 
-Multi-brand marketing automation fails in a predictable way. The first brand gets a set
-of workflows that work. The second brand gets a copy of them with the prompts edited,
-because copying is faster than parameterising on the day. By the fourth brand there are
-four divergent copies of every workflow, a fix applied to one of them, and nobody who
-can say with confidence what the others do.
+Marketing automation for several brands degrades in a predictable way. The first brand receives a set of
+workflows that work, and the next one receives a copy with the prompts edited, because on that day copying
+is faster than parameterising. After a few such steps there are several divergent copies of every workflow,
+a fix applied to only one of them, and nobody who can say with confidence what the others do.
 
-The second problem is what an agent with tool access is permitted to reach. An assistant
-useful enough to draft, schedule and analyse for a brand needs credentials and data, and
-an assistant that holds the credentials of every brand at once is one prompt away from
-writing for the wrong one.
+A further difficulty concerns the data and tools an agent is permitted to reach. An assistant useful enough
+to draft, schedule and analyse for a brand needs credentials and data, and an assistant holding the
+credentials of every brand at once is one prompt away from writing for the wrong one.
 
 ## Approach
 
-A brand identifier is the isolation key throughout, and there is one set of workflows in
-one folder in the orchestrator, parameterised by that identifier rather than duplicated.
-Brand material lives as files per brand outside the workflow definitions, so the brand
-book, the personas and the reference content that gives a brand its voice are data that
-a marketer can edit, while the automation that consumes them stays single.
+The brand identifier is the isolation key throughout the system, and the orchestrator holds a single set of
+workflows in one folder, parameterised by that identifier. Brand material is stored as separate files for
+each brand outside the workflow definitions, so the brand book, the personas and the reference content that
+give a brand its voice are data a member of the marketing team can edit, while the automation that consumes
+them exists in a single copy.
 
-Model access runs through one gateway for the whole estate, with response caching and
-full cost tracing, so a change of model or a rate limit is handled in one place and the
-cost of a campaign is attributable rather than estimated. The tracing layer carries the
-calls for observability, and the prompts are held as templates with placeholders rather
-than embedded in workflow nodes, which keeps them reviewable and versioned as text.
+Model access runs through one gateway for all the internal systems, with response caching and full cost
+tracking, so a change of model or a rate limit is handled in one place and the cost of each campaign can be
+attributed to it. The tracing layer records calls for observability, and prompts are stored as templates
+with placeholders outside the workflow nodes, which makes it possible to review and version them as text.
 
-Retrieval uses vector embeddings held in the shared database with a schema of its own,
-so a brand's past content informs new content without the corpora of different brands
-mixing.
+Retrieval uses vector embeddings held in the shared database in a schema of their own, so a brand's earlier
+content informs new content while the corpora of different brands remain separate.
 
-The agent layer is where the isolation becomes physical. Each brand gets its own
-container holding its own memory, sessions and credentials, running in a sandbox and
-reaching the outside world through a controlled interface rather than directly. An agent
-therefore cannot reach another brand's credentials because it does not have them, which
-is a stronger guarantee than instructing it not to. Published views prefixed for the
-purpose give the agent read-only access to the data it needs, and nothing beyond them.
+The agent layer is where the isolation between brands becomes physical. Each brand receives its own container with its own
+memory, sessions and credentials, which runs in a sandbox and communicates with the outside world only
+through a controlled interface. An agent therefore cannot reach another brand's credentials because it does
+not hold them, and that guarantee is stronger than an instruction telling it not to. Published views with a
+prefix reserved for the purpose give the agent read-only access to the data it needs and to nothing else.
 
-The infrastructure position is the same as everywhere else in this estate. Nothing here
-runs its own database, cache, orchestrator, gateway or observability stack; all of those
-are shared with the other internal systems, and this project holds only what is specific
-to it, which is the prompts, the workflows, the brand data, the analytical service and
-the agent configuration.
+The project uses infrastructure on the same terms as the other internal systems: it runs no database,
+cache, orchestrator, gateway or observability stack of its own, because all of those are shared, and it
+holds only what is specific to it, namely the prompts, the workflows, the brand data, the analytical
+service and the agent configuration.
 
 ## Outcome
 
-Nineteen automations run across the brands from one definition each, with the brand
-supplied as a parameter. Adding a brand means adding its files, its identifier and its
-agent container, rather than forking a set of workflows and inheriting the maintenance.
+Nineteen automations run for all the brands, each from a single definition to which the brand is passed as
+a parameter. Adding a brand means adding its files, its identifier and its agent container, without forking
+the set of workflows or taking on the cost of maintaining a fork.
 
 ## What it taught me
 
-The decision that determines whether multi-tenant automation stays maintainable is taken
-on the day the second tenant arrives, and the pressure at that moment is always toward
-copying. Parameterising costs a day then and saves the divergence that otherwise becomes
-permanent, because nobody ever merges four copies of a workflow back together.
+The decision that determines whether multi-tenant automation stays maintainable is taken on the day the
+second brand arrives, and the pressure at that moment always points towards copying. Parameterising then
+costs a day of work and prevents a divergence that would otherwise become permanent, because nobody ever
+merges several copies of the same workflow back together.
 
-The second lesson concerns how to isolate an agent. Instructions in a prompt are the
-weakest available control and the easiest to write. Giving each brand its own container
-with only its own credentials moves the guarantee from something the model is asked to
-respect into something the environment enforces, and that distinction is the whole of
-the security posture.
+A separate observation concerns how an agent with access to tools should be isolated. Instructions in a
+prompt are the weakest form of control available and also the easiest to write. Giving each brand its own
+container that holds only its own credentials moves the guarantee from a request addressed to the model to
+a mechanism enforced by the environment, and the whole security model rests on that distinction.

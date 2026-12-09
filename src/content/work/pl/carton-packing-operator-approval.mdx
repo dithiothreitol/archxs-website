@@ -1,18 +1,22 @@
 ---
-title: "Silnik pakowania, który odmawia wykazania oszczędności, po które go zamówiono"
-summary: "Jak dobierać kartony wysyłkowe na podstawie zwalidowanego ułożenia przestrzennego zamiast porównania objętości i dlaczego raporty zatrzymują się krok przed twierdzeniem finansowym, którego wszyscy po nich oczekiwali."
-sector: "Fulfilment e-commerce, produkcja spożywcza"
+title: "Silnik doboru kartonów, który nie podaje niepotwierdzonych oszczędności"
+seoTitle: "Dobór kartonów wysyłkowych z walidacją 3D"
+summary: "Kartony wysyłkowe są dobierane wyłącznie na podstawie zwalidowanego ułożenia przestrzennego, a raporty zatrzymują się przed twierdzeniem finansowym, którego od projektu oczekiwano."
+seoDescription: "Studium pokazuje, jak dobierać kartony na podstawie zwalidowanego ułożenia 3D i dlaczego raporty nie podają oszczędności przed pomiarami."
+sector: "Przedsiębiorstwo produkcyjne, realizacja zamówień e-commerce"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Benchmark"
-    value: "386 kompletnych planów geometrycznych z 400 zamówień, 544 paczki"
+  - label: "Próba walidacyjna"
+    value: "386 kompletnych planów geometrycznych dla 400 rzeczywistych zamówień, łącznie 544 paczki"
   - label: "Walidacja"
-    value: "Niezależny walidator: kolizje, podparcie, przenoszone obciążenie, masa"
+    value: "Niezależny walidator kolizji, podparcia, przenoszonego obciążenia i masy"
   - label: "Słownik statusów"
     value: "Sześć wyników, każdy powiązany z odrębną przyczyną"
-  - label: "Bezpieczeństwo zapisów"
-    value: "Domyślnie symulacja, realny zapis za czterema warunkami"
+  - label: "Bezpieczeństwo zapisu"
+    value: "Domyślnie symulacja, a rzeczywisty zapis wymaga spełnienia czterech warunków"
 capabilities:
   - "Procesy biznesowe"
   - "Physical AI"
@@ -31,99 +35,86 @@ order: 17
 
 ## Kontekst
 
-Magazyn wysyła kilkaset zamówień dziennie, a do tego projektu o wyborze kartonu
-decydowała osoba pakująca. Postawiono mi dwa pytania: czy oprogramowanie może
-zaproponować karton i czy rzeczywiście zużyte kartony da się zaewidencjonować na tyle
-dokładnie, żeby uzgodnić zużycie ze stanem magazynowym.
+W magazynie wysyłkowym, który realizuje zamówienia e-commerce, wybór kartonu dla każdego zamówienia należał
+do osoby pakującej. Postawiono mi dwa pytania: czy oprogramowanie może zaproponować karton oraz czy kartony
+rzeczywiście zużyte można zaewidencjonować na tyle dokładnie, aby uzgodnić zużycie ze stanem magazynowym.
 
 ## Problem
 
-Kuszącym skrótem przy doborze kartonu jest objętość. Zsumować objętość towaru, porównać
-z objętością wnętrza pudła i przyjąć wszystko, co mieści się z zapasem. Pomyłka zdarza
-się wystarczająco często, żeby mieć znaczenie, a sposób, w jaki to zawodzi, jest
-nieprzyjemny: operator odkrywa błąd z towarem w rękach, w środku zmiany, z wydrukowanym
-już dokumentem.
+Dobór kartonu na podstawie samej objętości polega na zsumowaniu objętości towaru, porównaniu jej z
+objętością wnętrza pudła i przyjęciu każdego kartonu, w którym towar mieści się z zapasem. Metoda ta myli
+się na tyle często, że ma to znaczenie praktyczne, a jej błędy są szczególnie uciążliwe, ponieważ operator
+odkrywa je z towarem w rękach, w trakcie zmiany i przy wydrukowanym już dokumencie.
 
-Drugi problem ma naturę handlową, nie techniczną. Taki projekt przechodzi na obietnicy
-oszczędności, a najłatwiejszą do wyprodukowania liczbą są wyeliminowane decymetry
-sześcienne przeliczone przez nominalną taryfę kurierską. Ta liczba jest arytmetyką
-wykonaną na założeniach i staje się twierdzeniem o pieniądzach dopiero wtedy, gdy
-produkty zostaną zmierzone, kartony zmierzone, reguły operacyjne przyjęte przez magazyn,
-a taryfa potwierdzona. Każda z tych czterech rzeczy pozostawała otwarta w czasie, kiedy
-silnik powstawał.
+Kolejna trudność ma charakter handlowy, ponieważ projekt tego rodzaju uzyskuje zgodę na podstawie obietnicy
+oszczędności, a najłatwiejszą do wyliczenia liczbą są wyeliminowane decymetry sześcienne przeliczone według
+nominalnej taryfy kurierskiej. Jest to arytmetyka wykonana na założeniach, która staje się twierdzeniem o
+pieniądzach dopiero wtedy, gdy produkty i kartony zostaną zmierzone, magazyn przyjmie reguły operacyjne, a
+taryfa zostanie potwierdzona. W czasie budowy silnika żaden z tych czterech warunków nie był spełniony.
 
 ## Podejście
 
-Żadna ścieżka w systemie nie przyjmuje kartonu na podstawie objętości. Każda sztuka
-niesie tożsamość ze swojej pozycji zamówienia, występuje w wyniku dokładnie raz i wraca
-z pozycją oraz orientacją, więc wynikiem jest ułożenie, które da się narysować, a nie
-orzeczenie, że coś powinno się zmieścić.
+Żadna ścieżka w systemie nie przyjmuje kartonu na podstawie objętości. Każda sztuka ma tożsamość
+pochodzącą z jej pozycji zamówienia, występuje w wyniku dokładnie raz i wraca z położeniem oraz orientacją,
+więc wynikiem jest ułożenie, które można narysować, a nie orzeczenie, że coś powinno się zmieścić.
 
-Walidator napisany osobno od solvera sprawdza następnie to ułożenie niezależnie:
-granice, kolizje między sztukami, dopuszczalne orientacje, podparcie pod każdą sztuką,
-obciążenie przenoszone przez stos oraz masę każdej gotowej paczki razem z opakowaniem.
-Produkty miękkie nie stanowią podpory dla niczego, co leży wyżej, a tacki układają się
-płasko na cienkim boku. Jednostki prowadzę tak, żeby zaokrąglanie zawsze działało
-przeciwko przyjęciu: wejście przychodzi w centymetrach i kilogramach, model oraz
-walidator pracują na całkowitych milimetrach i gramach, wymiary i masy produktu
-zaokrąglam w górę, a wnętrze kartonu w dół.
+Walidator napisany niezależnie od solvera sprawdza następnie to ułożenie pod kątem granic, kolizji między
+sztukami, dopuszczalnych orientacji, podparcia pod każdą sztuką, obciążenia przenoszonego przez stos oraz
+masy każdej gotowej paczki razem z opakowaniem. Produkty miękkie nie stanowią podpory dla niczego, co leży
+wyżej, a tacki są układane płasko na cienkim boku. Jednostki prowadzę tak, aby zaokrąglanie zawsze działało
+na niekorzyść przyjęcia: dane wejściowe przychodzą w centymetrach i kilogramach, model i walidator pracują
+na całkowitych milimetrach i gramach, wymiary i masy produktów zaokrąglam w górę, a wymiary wnętrza kartonu
+w dół.
 
-Słownik statusów waży więcej, niż na to wygląda. Wynik oznaczony jako gotowy oznacza
-kompletny zwalidowany plan na zatwierdzonych danych i regułach, i nie mówi nic o
-optymalności. Dwa statusy opisują to, co musi dostarczyć człowiek: jeden wskazuje na
-przegląd, drugi na brakujące pomiary. Pozostałe trzy oddzielają wykazane ograniczenie
-fizyczne od wyczerpanego przeszukiwania i od przekroczenia czasu, a trzymanie ich osobno
-ma znaczenie, bo tylko jeden z tych trzech poprawia się razem z solverem. Zwinięcie ich
-w jedną porażkę ukryłoby różnicę między pudłem, które nie może zadziałać, a pudłem,
-którego przestałem szukać.
+Słownik statusów jest istotną częścią interfejsu systemu, a status gotowości oznacza kompletny, zwalidowany
+plan oparty na zatwierdzonych danych i regułach, który nie mówi nic o optymalności. Dwa statusy opisują to,
+co musi dostarczyć człowiek: jeden wskazuje potrzebę przeglądu, drugi brakujące pomiary. Pozostałe trzy
+oddzielają wykazane ograniczenie fizyczne od wyczerpanego przeszukiwania i od przekroczenia limitu czasu, a
+ich rozdzielenie ma znaczenie, ponieważ tylko jeden z tych wyników poprawia się wraz z ulepszeniem solvera.
+Połączenie ich w jedną kategorię porażki ukryłoby różnicę między kartonem, w którym ułożenie jest
+niemożliwe, a kartonem, którego przestałem szukać.
 
-Zgoda przechodzi przez WhatsApp, gdzie operator dostaje propozycję z linkiem do
-interaktywnego podglądu na telefonie, który pokazuje ułożenie w trzech wymiarach obok
-rzutów z góry, z przodu i z boku, na żądanie odsłania całe warstwy, nazywa produkty,
-liczy obejrzane już paczki i trzyma pasek decyzji na stałe na ekranie. Na stanowisku
-operator potwierdza kod kartonu osobno dla każdej paczki; zmiana kartonu albo sposobu
-podziału towaru wymaga podania powodu i nowej walidacji, a zużycie zapisuje dopiero
-zakończenie sesji. Korekty, zwroty i uszkodzenia tworzą własne zdarzenia zamiast
-edytować historię.
+Zatwierdzenie odbywa się przez WhatsApp: operator otrzymuje propozycję z odnośnikiem do interaktywnego
+podglądu na telefonie, który pokazuje ułożenie w trzech wymiarach obok rzutów z góry, z przodu i z boku, na
+żądanie odsłania całe warstwy, podaje nazwy produktów, liczy obejrzane już paczki i stale wyświetla pasek
+decyzji. Na stanowisku operator potwierdza kod kartonu osobno dla każdej paczki; zmiana kartonu albo
+sposobu podziału towaru wymaga podania powodu i ponownej walidacji, a zużycie zostaje zapisane dopiero po
+zakończeniu sesji. Korekty, zwroty i uszkodzenia są rejestrowane jako osobne zdarzenia, dzięki czemu
+historia pozostaje niezmieniona.
 
-Zapis zwrotny do platformy zamówień jest domyślnie wyłączony, a jego włączenie wymaga
-zgrania czterech rzeczy: jawnej flagi zatwierdzenia w poleceniu, ustawienia
-zezwalającego na tryb produkcyjny w konfiguracji, potwierdzonej flagi stronicowania
-dowodzącej, że odczyt widział kompletne strony, oraz poświadczenia z rolą zapisu.
-Poświadczenia odczytu i zapisu trzymam osobno, odpowiedź HTTP 200 nie jest uznawana za
-sukces, dopóki nie zostanie odczytane pole statusu w treści, a ręczne i nierozpoznane
-wpisy w polu kartonu są chronione przed nadpisaniem. Kiedy odpowiedź przepadnie, kolejna
-próba uzgadnia stan z platformą, zanim cokolwiek zapisze, ponieważ utracona odpowiedź
-nie mówi nic o tym, czy zapis doszedł. Idempotencję kluczuję sesją i paczką zamiast
-kodem kartonu, bo dwie paczki w jednym zamówieniu zupełnie zasadnie używają tego samego
-pudła. Zamknięcie sesji, zapis zużycia i zakolejkowanie zadania wychodzącego dzieją się
-w jednej transakcji bazy, więc awaria sieci nie może wymazać faktu fizycznego.
+Zapis zwrotny do platformy zamówień jest domyślnie wyłączony, a jego włączenie wymaga spełnienia czterech
+warunków: jawnej flagi zatwierdzenia w poleceniu, ustawienia zezwalającego na tryb produkcyjny w
+konfiguracji, potwierdzonej flagi stronicowania, która dowodzi, że odczyt objął kompletne strony, oraz
+poświadczenia z rolą zapisu. Poświadczenia odczytu i zapisu są przechowywane osobno, odpowiedź HTTP 200
+zostaje uznana za sukces dopiero po odczytaniu pola statusu w treści odpowiedzi, a ręczne i nierozpoznane
+wpisy w polu kartonu są chronione przed nadpisaniem. Gdy odpowiedź zostanie utracona, kolejna próba
+najpierw uzgadnia stan z platformą, ponieważ utracona odpowiedź nie mówi nic o tym, czy zapis został
+wykonany. Klucz idempotencji tworzę z identyfikatorów sesji i paczki, ponieważ dwie paczki w jednym
+zamówieniu mogą zasadnie korzystać z tego samego kartonu. Zamknięcie sesji, zapis zużycia i umieszczenie
+zadania wychodzącego w kolejce odbywają się w jednej transakcji bazy danych, więc awaria sieci nie może
+wymazać faktu fizycznego.
 
 ## Rezultat
 
-Na pierwszych czterystu realnych zamówieniach silnik wyprodukował 386 kompletnych planów
-geometrycznych, 14 wyników oznaczonych brakiem danych i łącznie 544 paczki. Wszystkie
-386 mają status wymagający przeglądu, ponieważ produkty, kartony i polityka nie zostały
-jeszcze fizycznie zmierzone i potwierdzone, a raporty mówią to wprost. Limit dwudziestu
-kilogramów na paczkę i siedemdziesięcioprocentowe podparcie są konfigurowalnymi regułami
-operacyjnymi, które magazyn musi przyjąć; oprogramowanie nie rozstrzyga za nikogo
-wymogów prawnych.
+Na próbie walidacyjnej obejmującej pierwsze czterysta rzeczywistych zamówień silnik wytworzył 386
+kompletnych planów geometrycznych, 14 wyników oznaczonych brakiem danych oraz łącznie 544 paczki. Wszystkie
+386 planów ma status wymagający przeglądu, ponieważ produkty, kartony i reguły nie zostały jeszcze fizycznie
+zmierzone i potwierdzone, co raporty stwierdzają jednoznacznie. Limit dwudziestu kilogramów na paczkę i
+wymóg siedemdziesięcioprocentowego podparcia są konfigurowalnymi regułami operacyjnymi, które magazyn musi
+przyjąć, a oprogramowanie nie rozstrzyga za nikogo wymogów prawnych.
 
-Silnik, stanowisko operatora, trasa zgody i podgląd po HTTPS pracują na serwerze, a
-integracja z katalogiem kartonów jest wdrożona i włączona za zgodą właściciela. Raporty
-podają czasy przetwarzania i rozkłady statusów, i na tym się kończą. Liczba opisująca
-zaoszczędzone pieniądze pojawi się wtedy, gdy pomiary zostaną odebrane, i ani chwili
-wcześniej.
+Silnik, stanowisko operatora, ścieżka zatwierdzania i podgląd udostępniany przez HTTPS działają na
+serwerze, a integracja z katalogiem kartonów jest wdrożona i włączona za zgodą właściciela. Raporty podają
+czasy przetwarzania i rozkłady statusów i nie zawierają szacunku oszczędności, który pojawi się dopiero po
+odebraniu pomiarów.
 
 ## Wnioski
 
-Status zwracany przez system jest częścią jego interfejsu, a słownik rozróżniający
-przyczyny daje zespołowi operacyjnemu coś, z czym można pójść dalej. Wiedza, że plan
-potrzebuje pomiaru, zamiast informacji, że się nie powiódł, zamienia wynik
-oprogramowania w zadanie, które ktoś podejmie.
+Status zwracany przez system jest częścią jego interfejsu, a słownik rozróżniający przyczyny daje zespołowi
+operacyjnemu podstawę do dalszego działania. Informacja, że plan wymaga pomiaru, zamienia wynik
+oprogramowania w konkretne zadanie, które ktoś może podjąć.
 
-Drugi wniosek dotyczy liczby, której od projektu się oczekuje. Podanie oszczędności
-opartej na niepotwierdzonych pomiarach byłoby łatwe, obronne na slajdzie i niemożliwe do
-utrzymania na przeglądzie pół roku później. Nazwanie, które liczby są dowodem, a które
-wciąż założeniem, kosztuje na starcie trochę entuzjazmu i kupuje wiarygodność każdej
-kolejnej liczby.
+Osobna lekcja dotyczy liczby, której oczekuje się od projektu. Podanie oszczędności opartych na
+niepotwierdzonych pomiarach byłoby łatwe i dobrze wyglądałoby na prezentacji, ale nie dałoby się go obronić
+podczas przeglądu pół roku później. Rozdzielenie liczb będących dowodem od liczb, które wciąż są
+założeniem, kosztuje na początku nieco entuzjazmu i buduje wiarygodność każdej kolejnej liczby.

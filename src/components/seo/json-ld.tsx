@@ -15,11 +15,23 @@ const KNOWS_ABOUT = [
   "Enterprise architecture",
   "Architecture on demand",
   "Architecture as a service",
+  "Architecture decision records",
   "IT strategy",
   "IT governance",
   "Business process automation",
   "Applied artificial intelligence",
+  "Enterprise AI adoption",
+  "AI agents",
+  "Agentic software engineering",
+  "AI-assisted software development",
+  "Human-in-the-loop AI",
+  "AI governance",
+  "EU AI Act",
   "Large language models",
+  "On-premise AI platforms",
+  "Manufacturing operations management",
+  "Advanced planning and scheduling",
+  "ISA-95",
   "Cybersecurity architecture",
   "Identity and access management",
   "Regulatory compliance",
@@ -28,59 +40,69 @@ const KNOWS_ABOUT = [
   "Systems integration",
 ];
 
-/**
- * Organization-level graph, injected once per page in the root layout.
- * ProfessionalService (not just Organization) because the entity being
- * described is an advisory practice with a service area.
- */
-export function OrganizationJsonLd({ locale }: { locale: string }) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "@id": `${SITE_CONFIG.url}/#practice`,
-        name: SITE_CONFIG.name,
-        url: localeUrl(locale),
-        email: SITE_CONFIG.email,
-        description:
-          locale === "pl"
-            ? "Zwinna praktyka doradczo-inżynierska pracująca metodą architektury na żądanie: architektura korporacyjna, procesy biznesowe, cyberbezpieczeństwo, applied AI i wytwarzanie oprogramowania, weryfikowane własnym kodem produkcyjnym."
-            : "A boutique advisory and engineering practice built on an architecture-on-demand method: enterprise architecture, business processes, cybersecurity, applied AI and software delivery, validated with my own production code.",
-        knowsAbout: KNOWS_ABOUT,
-        knowsLanguage: ["pl", "en"],
-        areaServed: [
-          { "@type": "Country", name: "Poland" },
-          { "@type": "Place", name: "European Union" },
-        ],
-        founder: { "@id": `${SITE_CONFIG.url}/#founder` },
-        sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.github],
-      }}
-    />
-  );
-}
+const PRACTICE_ID = `${SITE_CONFIG.url}/#practice`;
+const FOUNDER_ID = `${SITE_CONFIG.url}/#founder`;
+
+const DESCRIPTIONS = {
+  practice: {
+    pl: "Praktyka doradczo-inżynierska pracująca metodą architektury na żądanie, obejmująca architekturę korporacyjną, procesy biznesowe, cyberbezpieczeństwo, wdrożenia AI i wytwarzanie oprogramowania z udziałem agentów AI.",
+    en: "An advisory and engineering practice built on an architecture-on-demand method, covering enterprise architecture, business processes, cybersecurity, AI adoption and software delivery with AI agents.",
+  },
+  founder: {
+    pl: "Architekt korporacyjny i praktyk wytwarzania oprogramowania, który organizuje rozwój systemów z udziałem agentów AI i doradza w zakresie architektury, bezpieczeństwa oraz wdrożeń AI w przedsiębiorstwach.",
+    en: "Enterprise architect and software delivery practitioner who organises system development with AI agents and advises on architecture, security and AI adoption in enterprises.",
+  },
+} as const;
 
 /**
- * Minimal Person node. Kept in the data layer, not the visual layer: the site
- * is deliberately about the practice, but search and AI engines weight
- * attributable expertise (E-E-A-T), so the founder must be resolvable.
+ * Site-wide graph, injected once per page in the root layout: the practice and
+ * its founder as two nodes of one graph. The Person node is defined here, on
+ * every page, because every Article and Service node points at it by @id; a
+ * reference that only resolves on /about is a dangling reference everywhere
+ * else. It stays in the data layer, the visual layer remains about the
+ * practice (README, "minimal personal exposure").
  */
-export function FounderJsonLd({ locale }: { locale: "pl" | "en" }) {
+export function OrganizationJsonLd({ locale }: { locale: string }) {
+  const lang = locale === "pl" ? "pl" : "en";
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@type": "Person",
-        "@id": `${SITE_CONFIG.url}/#founder`,
-        name: SITE_CONFIG.founder,
-        jobTitle: SITE_CONFIG.founderRole[locale],
-        worksFor: { "@id": `${SITE_CONFIG.url}/#practice` },
-        knowsAbout: KNOWS_ABOUT,
-        hasCredential: SITE_CONFIG.credentials.map((c) => ({
-          "@type": "EducationalOccupationalCredential",
-          name: c,
-        })),
-        sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.github],
+        "@graph": [
+          {
+            "@type": "ProfessionalService",
+            "@id": PRACTICE_ID,
+            name: SITE_CONFIG.name,
+            url: localeUrl(locale),
+            email: SITE_CONFIG.email,
+            logo: `${SITE_CONFIG.url}/icon.svg`,
+            description: DESCRIPTIONS.practice[lang],
+            knowsAbout: KNOWS_ABOUT,
+            knowsLanguage: ["pl", "en"],
+            areaServed: [
+              { "@type": "Country", name: "Poland" },
+              { "@type": "Place", name: "European Union" },
+            ],
+            founder: { "@id": FOUNDER_ID },
+            sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.github],
+          },
+          {
+            "@type": "Person",
+            "@id": FOUNDER_ID,
+            name: SITE_CONFIG.founder,
+            url: localeUrl(locale, "/about"),
+            jobTitle: SITE_CONFIG.founderRole[lang],
+            description: DESCRIPTIONS.founder[lang],
+            worksFor: { "@id": PRACTICE_ID },
+            knowsAbout: KNOWS_ABOUT,
+            knowsLanguage: ["pl", "en"],
+            hasCredential: SITE_CONFIG.credentials.map((c) => ({
+              "@type": "EducationalOccupationalCredential",
+              name: c,
+            })),
+            sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.github],
+          },
+        ],
       }}
     />
   );
@@ -105,7 +127,7 @@ export function ServiceJsonLd({
         name,
         description,
         url: localeUrl(locale, path),
-        provider: { "@id": `${SITE_CONFIG.url}/#practice` },
+        provider: { "@id": PRACTICE_ID },
         areaServed: [
           { "@type": "Country", name: "Poland" },
           { "@type": "Place", name: "European Union" },
@@ -115,6 +137,11 @@ export function ServiceJsonLd({
   );
 }
 
+/**
+ * Article node for essays and case studies. The author carries name and URL
+ * inline as well as the @id, so a consumer that does not resolve the graph
+ * still gets an attributable author.
+ */
 export function ArticleJsonLd({
   locale,
   title,
@@ -123,6 +150,7 @@ export function ArticleJsonLd({
   datePublished,
   dateModified,
   image,
+  keywords,
 }: {
   locale: string;
   title: string;
@@ -131,6 +159,7 @@ export function ArticleJsonLd({
   datePublished: string;
   dateModified?: string;
   image?: string;
+  keywords?: string[];
 }) {
   return (
     <JsonLd
@@ -144,9 +173,15 @@ export function ArticleJsonLd({
         datePublished,
         dateModified: dateModified ?? datePublished,
         inLanguage: locale,
-        author: { "@id": `${SITE_CONFIG.url}/#founder` },
-        publisher: { "@id": `${SITE_CONFIG.url}/#practice` },
+        author: {
+          "@type": "Person",
+          "@id": FOUNDER_ID,
+          name: SITE_CONFIG.founder,
+          url: localeUrl(locale, "/about"),
+        },
+        publisher: { "@id": PRACTICE_ID },
         ...(image && { image: [`${SITE_CONFIG.url}${image}`] }),
+        ...(keywords?.length && { keywords: keywords.join(", ") }),
       }}
     />
   );

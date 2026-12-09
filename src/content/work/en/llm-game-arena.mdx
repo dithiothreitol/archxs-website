@@ -1,16 +1,20 @@
 ---
 title: "A leaderboard that assumes the players will cheat"
-summary: "How to run a public ranking of language models and humans when the game is played in the browser, inference is paid for by the player, and nobody has an account."
+summary: "A public ranking of language models and people has to remain credible even though the game runs in the browser, the player pays for inference and there are no user accounts."
+seoTitle: "A cheat-resistant Elo ranking for language models"
+seoDescription: "I describe a game arena for language models and people in which the server replays every ranked match, players pay for inference and no accounts exist."
 sector: "Own products, open source"
 period: "2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Trust boundary"
-    value: "Every ranked match replayed server-side"
+    value: "Every ranked match replayed on the server"
   - label: "Inference cost to me"
-    value: "Zero, players bring their own key"
-  - label: "Evidence"
-    value: "~300 tests, unit to Playwright"
+    value: "None, thanks to the player's own key"
+  - label: "Verification"
+    value: "About 300 tests, from unit tests to Playwright"
 capabilities:
   - "Applied AI"
   - "Cybersecurity & identity"
@@ -29,74 +33,81 @@ order: 30
 
 ## Context
 
-tic-bot-toe is an arena, published at ticbottoe.lol, where language models and people play the same
-games, tic-tac-toe, battleship, sudoku duel and a word game, and share one Elo ranking. It began as a
-question about benchmarks: a static test set tells you a model's score, it does not tell you whether the
-model can hold a plan across turns, avoid illegal moves and beat an opponent who is adapting.
+The tic-bot-toe arena, published at ticbottoe.lol, lets language models and people play the same games
+(tic-tac-toe, battleship, a sudoku duel and a word game) and keeps a single shared Elo ranking for them.
+The project grew out of a question about benchmarks: a static test set gives a model's score, but it does
+not show whether the model can hold a plan over several turns, refrain from illegal moves and beat an
+opponent who adapts their strategy.
 
 ## Problem
 
-The product only works if it is free to run and free to enter, which fixes three things at once and
-makes them fight.
+The product makes sense only if running it and using it are both free of charge, and that condition
+determines three requirements at once, which are in conflict with one another.
 
-Inference has to be paid for by the player, otherwise the arena costs its owner money in proportion to
-how popular it is, which is a business model that punishes success. So the player brings an OpenRouter
-key, or runs a model in their own browser, or points at their own Ollama.
+The player has to pay for inference, because otherwise the arena's costs would grow in proportion to its
+popularity, and such a business model penalises success. The player therefore supplies their own
+OpenRouter key, runs a model in their own browser or points to their own Ollama instance.
 
-There can be no accounts, because asking for an email before a game of tic-tac-toe removes most of the
-audience and creates a personal data obligation in exchange for nothing.
+The arena cannot require accounts, because asking for an email address before a game of tic-tac-toe
+deters most of the audience and creates obligations concerning personal data while offering nothing in
+return.
 
-And the game therefore runs client-side, which means the client is untrusted by construction. A ranking
-that accepts "I won" from an anonymous browser is a ranking of who can write a curl command.
+As a consequence, the game runs on the client, which is untrusted by definition. A ranking that accepted
+the claim "I won" from an anonymous browser would measure nothing more than the ability to write a curl
+command.
 
 ## Approach
 
-I drew the trust boundary in one place: the write to the leaderboard. Everything else, playing,
-watching, analysing, experimenting, happens in the browser and is not defended, because it does not need
-to be.
+I drew the trust boundary in one place, namely at the point where a result is written to the ranking. All
+other activities, such as playing, watching, analysing and experimenting, take place in the browser and
+need no protection.
 
-That boundary is enforced by replay. The game engine is a pure TypeScript package with no DOM and no
-Node dependencies, so the identical code runs client-side to play and server-side to verify. Every
-ranked submission is replayed move by move; a faked winner, an illegal move or a board that could not
-have arisen is rejected by the same engine that produced the legal games. This is the whole argument for
-the ranking meaning anything, and it only works because there is one engine rather than two
-implementations that agree until they do not.
+The server enforces that boundary by replaying every game with the game engine, which is a pure
+TypeScript package with no DOM and no Node dependencies, so the identical code runs on the client during play and on the
+server during verification. Every ranked submission is replayed move by move, and a substituted winner,
+an illegal move or a board that could not have arisen is rejected by the same engine that produced the
+legal games. The whole credibility of the ranking rests on this mechanism, and it works only because there
+is a single engine instead of two implementations that agree only until they begin to diverge.
 
-Around it sits the ordinary defence against volume rather than against forgery: one-time submission
-identifiers and a move hash so a valid game cannot be replayed twice, a match-start token bound to the
-player, timing sanity checks, and daily caps per player and per address. Identity is a random secret in
-local storage of which the server keeps only a SHA-256 hash, which is enough to own a ranking row and
-not enough to be personal data.
+Standard safeguards against large-scale abuse complement this, although they do not address forgery:
+one-time submission identifiers and a hash of the move sequence, which prevent a valid game from being
+submitted twice, a match-start token bound to the player, plausibility checks on timing, and daily limits
+per player and per address. A player's identity is a random secret held in browser storage, of which the
+server keeps only a SHA-256 hash. That is enough to assign the player a row in the ranking and not enough
+for the record to count as personal data.
 
-The key handling was made a testable property, not a promise. The OpenRouter key lives in the browser
-and is sent only to OpenRouter; a test enforces that my backend never appears as a destination, so the
-claim can fail in CI rather than in a disclosure.
+I expressed safe key handling as a property verified by a test. The OpenRouter key is stored in the
+browser and sent only to OpenRouter, and a test ensures that my backend never appears as a recipient, so
+any breach of that commitment would surface as a CI failure before it could become an incident.
 
-What that architecture then made cheap is the part people actually come back for. Because every match is
-stored as a replayable sequence, the same data yields per-move reasoning traces, behavioural heatmaps of
-where a model opens, a public museum of illegal and unparseable moves models attempted, and a mode where
-you watch an anonymised match and guess which player was human. None of those are features that were
-built; they are readings of a record that had to exist anyway for verification.
+This architecture also lowered the cost of the features that bring users back to the arena. Because every
+match is stored as a replayable sequence, the same data yield reasoning traces for every move, behavioural
+maps showing where a model makes its opening moves, a public museum of the illegal and unparseable moves
+that models attempted, and a mode in which the user watches an anonymised match and guesses which player
+was human. None of these features required new data to be collected, since all of them are readings of a
+record that had to exist anyway for verification.
 
 ## Outcome
 
-The arena is live at [ticbottoe.lol](https://ticbottoe.lol/) and self-hostable with a single compose
-file, covered by roughly three hundred tests across the engine, the server and the interface, with
-integration tests against a real database and end-to-end tests through a browser. Repository:
-[github.com/dithiothreitol/tic-bot-toe](https://github.com/dithiothreitol/tic-bot-toe). It is bilingual, with the language carried in the URL so a shared
-link opens in the language it was copied in, and every match has a public replay address.
+The arena is live at [ticbottoe.lol](https://ticbottoe.lol/), and anyone can run it on their own server
+with a single compose file. About three hundred tests cover the engine, the server and the interface,
+including integration tests against a real database and end-to-end tests in a browser. The source code, including
+the tests, is publicly available at
+[github.com/dithiothreitol/tic-bot-toe](https://github.com/dithiothreitol/tic-bot-toe). The arena is
+bilingual, with the language recorded in the URL, so a shared link opens in the language in which it was
+copied, and every match has a public replay address.
 
-The residual risk is stated in the repository rather than papered over: because the game runs in the
-browser, nothing stops someone automating play locally. What is defended is that a submitted result must
-be a game that could really have been played. Distinguishing a patient bot from a patient human is not
-solved, and claiming otherwise would be the kind of security theatre I would criticise elsewhere.
+The residual risk is described openly in the repository: since the game runs in the browser, nothing
+prevents anyone from automating play locally, and the safeguards guarantee only that a submitted result is
+a game that could actually have been played. Distinguishing a patient bot from a patient human remains
+unsolved, and claiming otherwise would be the kind of security theatre that I would criticise in other
+projects.
 
 ## What it taught me
 
-Untrusted clients are a solved problem the moment you stop trying to secure the client and start
-identifying the one write that has to be true. Everything on the other side of that line gets cheaper,
-including the parts you would otherwise have felt obliged to protect.
+An untrusted client ceases to be a problem once, instead of securing the whole client, one identifies the
+single record that has to be true. Everything on the other side of that boundary becomes cheaper,
+including elements that would otherwise seem to require protection.
 
-The second lesson is about verification as a source of product. Storing what was needed to check a
-result, in a form that can be re-executed, produced most of the interesting features for free. A system
-that can prove what happened can also show it.
+Verification also turned out to be a source of product features, because storing the data needed to check
+a result in a form that can be re-executed yielded most of the interesting features at no additional cost.

@@ -1,8 +1,12 @@
 ---
-title: "A platform one side visits once and the other has to open every day"
-summary: "How to plan and build a platform connecting homeowners with local photovoltaic and energy storage crews when the crews decide whether the map stays full, why the price catalogue moved from a late phase into the core of the MVP, and how a second specification, for running the crews' sales and back office, landed on the same models."
+title: "A renewables platform that installer crews return to every day"
+summary: "The platform connects homeowners with local crews that install photovoltaics and energy storage. The crews' daily needs set the build order, and a second specification covered the firms' sales and office."
+seoTitle: "A marketplace platform for solar installer crews"
+seoDescription: "I describe a platform for solar installers and homeowners where price alerts, statuses held as data and an outbox determined the order of the build."
 sector: "Renewable energy, installer marketplace"
 period: "2026"
+date: "2026-10-25"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Clients"
@@ -32,101 +36,111 @@ order: 15
 
 ## Context
 
-A client in the renewable energy market wanted a platform with two audiences. Homeowners looking for a
-photovoltaic system, an energy storage unit or a heat pump find a local installation crew on a map and run
-the project with them in one place. Crews get a lightweight CRM, a calendar, an investment room shared
-with the client, a catalogue of wholesale prices and access to formal services such as grid operator
-applications and subsidies. One website, one mobile application for both roles, one backend. Seven weeks
-in, the scope widened from finding a crew to running an installation company: its sales team, its
-office and the installations it orders from other companies.
+A client in the renewable energy market needed a platform for two audiences. A homeowner looking for a
+photovoltaic system, an energy storage unit or a heat pump finds a local installation crew on a map and
+manages the project with them in one place. Crews receive a simple CRM, a calendar, an investment room
+shared with the client, a catalogue of wholesale prices and access to formal services such as grid
+operator applications and subsidies. Both roles are served by one website, one mobile application and one
+backend. After seven weeks, the scope widened from finding a crew to running an installation company,
+including its sales team, its office and the installations it orders from other companies.
 
 ## Problem
 
-A map of crews is worth exactly as much as its density. A homeowner uses such a platform a few times in a
-lifetime, so the value they find depends on crews having registered, kept their profiles current and
-answered enquiries quickly. Crews do none of that for a tool they open when a lead arrives once a month. A
-plan that starts with the homeowner's journey, map, profile, contact, and leaves the crew's daily tools
-for later delivers an empty map with a polished search box.
+The value of a map of crews depends on its density, because a homeowner uses such a platform a few times
+in a lifetime, and what they find there depends on whether crews have registered, keep their profiles up
+to date and answer enquiries quickly. Crews will do none of these things for a tool they open once a month
+when an enquiry comes in. A plan that begins with the homeowner's journey (map, profile and contact) and
+leaves the crew's daily tools for later results in an empty map with a polished search box.
 
-My first plan did roughly that: the price catalogue sat in phase six of a plan running to phase eight. The
-client read the plan item by item and called that a product mistake, because price alerts were the reason
-a crew would open the application every day. The client was right, and the correction changed the order
-of the whole build.
+My first plan followed that order, since the price catalogue was placed in phase six of a plan
+that ran to phase eight. The client went through the plan item by item and judged this a product mistake,
+because price alerts were meant to be what made crews open the application every day. The client was
+right, and that correction changed the order of the entire build.
 
-The second difficulty was that the business process could not be closed up front. The client said plainly
-that project statuses would be refined with real users: a request for specific photographs before
-installation, equipment in transit, uploading the post-installation documents. A pipeline hard-coded from
-the first specification would have been wrong within a month.
+The second difficulty arose because the business process could not be fully defined at the outset. The
+client announced that investment statuses would be refined together with real users and gave examples
+such as a request for specific photographs before installation, equipment in transit or uploading the
+post-installation documents. A status pipeline hard-coded from the first specification would have been
+out of date within a month.
 
 ## Approach
 
-The catalogue, manual promotions, product watches and price alerts moved into the core of the MVP, ahead
-of the investment room. The crew's dashboard became the centre of the application, opening with alerts
-computed from existing data rather than stored: an enquiry unanswered for 46 hours, two people waiting
-for a call, a site audit at four, an inverter a few hundred złoty cheaper, a protocol missing in an
-investment. Each alert disappears when its cause does and links to the place where it gets resolved.
+I moved the catalogue, manual promotions, product watches and price alerts into the core of the MVP,
+ahead of the investment room. The crew's dashboard became the centre of the application and opens with
+alerts computed on the fly from existing data, without storing them separately. An alert may concern, for
+example, an enquiry unanswered for 46 hours, two people waiting for a call, a site audit at four o'clock,
+an inverter a few hundred złoty cheaper or a protocol missing from an investment. Each alert disappears
+once its cause is gone and leads to the place where the matter can be resolved.
 
-Price alerts are where correctness costs most, because a wrong alert teaches people to ignore the right
-ones. Only verified offers from active sources can trigger them. Each kind of alert, a price threshold, a
-promotion ending, a new offer, a new promotion, a price drop, keeps its own cursor over first approvals,
-so opting in never replays history and a re-approved offer never fires twice. When one offer matches both
-a product watch and a category watch, the user gets one notification. Delivery goes through an outbox
-written in the same transaction as the business change, and the delivery job rechecks the offer, the
-watch and the user's channel preferences before sending, so a failing push provider never rolls back an
-approval and a withdrawn offer never reaches a phone.
+Correctness is most costly in the case of price alerts, because a wrong alert teaches users to ignore the
+correct ones. An alert can be triggered only by a verified offer from an active source. Each type of alert
+(price threshold, end of promotion, new offer, new promotion, price drop) keeps its own cursor over first
+approvals, so switching an alert on does not replay history and a re-approved offer does not trigger a
+second notification. When the same offer matches both a watched product and a watched category, the user
+receives a single notification. Delivery runs through an outbox written in the same transaction as the
+business change, and before sending, the delivery job checks the offer, the watch and the channel
+preferences again, so that a failing push provider never rolls back an approval and a withdrawn offer never
+reaches a phone.
 
-Statuses are data. The code knows the phases and four anchor statuses; everything in between lives in
-tables an administrator can change, seeded with every status the client listed. The photo request got its
-full data model at once, while its detailed experience was explicitly deferred until there was something
-to test it on.
+Investment statuses are stored as data, because the code knows only the phases and four anchor statuses,
+while all intermediate statuses reside in tables that an administrator can modify and that I seeded with
+every status the client listed. The photo request received its full data model at once, and I
+deliberately postponed the detailed design of its interface until it could be tested in practice.
 
-Two decisions came from the crews themselves. They work in Polish, Ukrainian and Russian, so the installer
-side ships in those languages, with Cyrillic font subsets and a translation parity check in CI. And a
-crew's base is often someone's home, so the public projection carries only a display point, never the
-address or user identifiers. Search measures the real base against both the radius and the declared
-coverage and returns distance rounded to half a kilometre, and public pages are rendered without a result
-cache, so hiding a profile or a moderation decision takes effect on the next request. An empty search
-result is never padded with illustrative crews.
+Two decisions followed directly from the nature of the crews, and the first concerns language: crews work
+in Polish, Ukrainian and Russian,
+so the part of the application intended for installers runs in those languages, with Cyrillic in the font
+subsets and a translation key parity check in CI. A crew's base is also often someone's home, so the
+public projection of the data contains only a display point and never reveals the address or user
+identifiers. Search measures distance from the real base against both the radius and the declared
+coverage and returns the distance rounded to half a kilometre, and public pages are rendered without a
+result cache, so that hiding a profile or a moderation decision takes effect from the next request. An
+empty search result is never padded with illustrative crews.
 
-The platform reuses the architecture of an earlier marketplace I had delivered: the same identity
-pattern, upload pipeline and shared cross-platform screens. Where that earlier codebase stated rules it
-did not actually follow, I settled each one explicitly, for example by putting every access decision in
-one policy class instead of hundreds of per-method annotations.
+The platform reuses the architecture of an earlier marketplace that I delivered, including the same
+identity pattern, file upload pipeline and shared screens for the web and mobile versions. Where the
+earlier code stated rules that it did not actually follow, I settled each of them explicitly, for example
+by placing all access decisions in one policy class instead of in hundreds of per-method annotations.
 
-Seven weeks in, the client brought a second specification: sixteen proposals that turn the platform
-from a place to find a crew into the system an installation company runs on. It covers salespeople
-working by phone and in the field, with first-contact timers of 12 and 48 hours and an exchange where
-leads are reassigned; managers with a view of their team; an office that handles contracts, grid
-operator notifications, subsidies and settlements as cases with deadlines; offers with variants, built
-from a company price list with component rules and discount limits; and installations ordered from
-another company, with negotiation and a deadline for the answer. The specification's own rule was
-minimum change, extending the existing models, and the code mostly allowed it. It resisted in three
-places: every lead and investment belonged to a crew, accepting an offer created the investment, and the
-sales pipeline allowed any transition between statuses. None of them needed a table rebuilt. A
-salesperson's leads belong to the company's default crew, accepting an offer became a declaration of
-the chosen variant with the investment created at the contract, and the pipeline gained tracks that the
-service filters. The parts that touch the law sit behind switches. A salesperson's location is read
-only while the app is open in a work session, with consent given to that specific company; telephony
-and electronic signature wait behind provider interfaces until vendors are chosen; and commissions stay
-off until there is a legal opinion.
+After seven weeks, the client presented a second specification of sixteen proposals that turn the
+platform from a place for finding a crew into a system on which an installation company runs its
+business. The specification covers salespeople working by phone and in the field, with first-contact
+timers (12 and 48 hours) and an exchange on which enquiries pass to other people, as well as managers with
+a view of their team and an office that handles contracts, grid operator notifications, subsidies and
+settlements as cases with deadlines. It also covers offers with variants, built from the company's price
+list with component rules and discount limits, and installations ordered from another company, with
+negotiation and a deadline for the answer.
+
+The specification adopted the principle of minimal change and extension of the existing models, and the
+code largely allowed this. Difficulties arose in three places: every enquiry and every investment belonged
+to a crew, accepting an offer created an investment, and the sales pipeline allowed any transition between
+statuses. None of these places required a table to be rebuilt. A salesperson's enquiries now belong to the
+company's default crew, accepting an offer has become a declaration of the chosen variant, an investment is
+created when the contract is signed, and the sales pipeline has gained tracks that are filtered in the
+service layer. Elements with legal consequences are placed behind feature switches. A salesperson's
+location is read only while the application is open in work mode and with consent given to that specific
+company, telephony and electronic signature wait behind provider interfaces until the providers are
+chosen, and commissions remain switched off until a legal opinion has been obtained.
 
 ## Outcome
 
-Nine weeks after the start, the foundation phase is closed and the remaining eight are partly
-implemented: company verification and crew publication, search and contact, a CRM with tasks and
-reminders, the catalogue with five kinds of price alerts, the investment room with conversation,
-documents, photo requests and formalities, and the administration panel. The sales, office and B2B
-scope followed in fifteen blocks on the web and in the app, in all four languages, and then three rounds
-of feedback from testers, the administrator and a sales manager. The project documentation states
-plainly that "implemented" means code and described tests, not production readiness. Device tests of the
-camera and push notifications, production keys for payments and SMS, the choice of telephony and
-signature vendors, the legal opinion on commissions and the launch itself are still ahead.
+Nine weeks after work began, the foundation phase is closed and the remaining eight phases are partly
+implemented. They cover company verification and publication of crew profiles, search and contact, a CRM
+with tasks and reminders, the catalogue with five types of price alerts, the investment room with
+conversation, documents, photo requests and formalities, and the administration panel. The sales, office
+and B2B scope was added in fifteen blocks, in the browser and in the application, in all four languages,
+followed by three rounds of feedback from testers, the administrator and a sales manager. The project
+documentation states that the status "implemented" means code and described tests and does not mean
+production readiness. Device tests of the camera and push notifications, production keys for payments and
+SMS, the choice of telephony and signature providers, the legal opinion on commissions and the launch
+itself are still ahead of us.
 
 ## What it taught me
 
-In a two-sided platform, the side that comes back every day is the product and the side that comes once
-is distribution. The order of the build should follow the side that has to return.
+On a two-sided platform, the real product is the tool for the side that returns every day, while the side
+that uses the platform occasionally serves as a distribution channel. The order of the build should
+therefore follow the needs of the side that has to keep coming back.
 
-The second lesson concerns plans. The most valuable review of this architecture came from a client reading
-a plan concrete enough to disagree with, down to the phase in which the catalogue lived. A vaguer plan
-would have survived that reading and failed later, in use.
+The most valuable review of this architecture came from the client, who read a plan concrete enough to
+disagree with, down to the phase in which the catalogue had been placed. A vaguer plan would have passed
+that reading without comment and failed later, in use.

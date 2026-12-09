@@ -1,18 +1,22 @@
 ---
 title: "A warehouse system built for the second warehouse on the first day"
-summary: "How to start a WMS from a single module without acquiring the decisions that make the next three modules expensive, by treating location as an entity, warehouse as a dimension and the audit trail as something a database trigger enforces."
+seoTitle: "Designing a WMS for multiple warehouses"
+summary: "The WMS starts from one module without the decisions that would make later modules expensive: location is an entity, the warehouse is a data dimension and a database trigger enforces the audit trail."
+seoDescription: "This case study shows how to design the first module of a WMS so that multiple warehouses, audit and an outbox need no later rebuild."
 sector: "Manufacturing group, warehouse operations"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Multi-warehouse"
-    value: "Every business aggregate carries a warehouse reference from day one"
+    value: "Every business aggregate carries a warehouse reference from the first migration"
   - label: "Location"
-    value: "An entity of warehouse, zone and place, never a text field"
+    value: "An entity made up of warehouse, zone and place, never a text field"
   - label: "Audit"
-    value: "Hash-chained, with a trigger blocking update and delete"
+    value: "Hash chain and a trigger blocking update and delete"
   - label: "External effects"
-    value: "Outbox with retry and idempotency key from the first module"
+    value: "Outbox with retries and an idempotency key from the first module"
 capabilities:
   - "Business processes"
   - "Enterprise architecture"
@@ -29,77 +33,69 @@ order: 18
 
 ## Context
 
-A manufacturing group runs warehousing for raw materials, packaging and finished goods,
-with the eventual scope covering stock by location, scanners, ERP integration and a link
-to the production planning platform. The starting point is narrower: warehouse and
-procurement tasks, assigned and completed by people on the floor.
+A manufacturing group runs warehousing for raw materials, packaging and finished goods, and the intended
+scope of the system covers stock by location, scanners, ERP integration and a link to the production
+planning platform. The starting point is narrower and covers warehouse and procurement tasks, which are
+assigned to and completed by people on the floor.
 
 ## Problem
 
-An incremental warehouse system carries a specific risk, and it is not that the first
-module will be inadequate. It is that the first module will be built with assumptions
-that are correct for one warehouse, one stock model and one integration, and that
-removing those assumptions later means touching every table and every endpoint that was
-written in the meantime.
+An incrementally built warehouse system carries a specific risk: the first module is built on assumptions
+that hold for one warehouse, one stock model and one integration, and removing those assumptions later
+means changing every table and every API endpoint written in the meantime.
 
-Three assumptions in particular are cheap to avoid now and expensive to retract. There
-is only one warehouse, so warehouse is not a column. A location is a label on a shelf,
-so it is a string. Tasks belong with stock, so they share a schema and grow into each
-other until neither can be changed alone.
+Avoiding three such assumptions costs little at the start, while retracting them later is expensive. They
+are the belief that there will only ever be one warehouse and that the warehouse need not be a column, the
+treatment of a location as a label on a shelf stored in a text field, and the placing of tasks in a shared
+schema with stock, so that the two areas grow into each other until neither can be changed on its own.
 
 ## Approach
 
-Every business aggregate carries a warehouse reference from the first migration,
-pointing at a warehouse table that initially holds one row. The cost is a column and a
-join, and it is paid once, whereas retrofitting a tenancy dimension into a system
-already holding a year of data is a project with its own budget.
+Every business aggregate carries a warehouse reference from the first migration, pointing at a warehouse
+table that initially holds a single row. The cost is one column and one join, paid once, whereas adding a
+warehouse dimension to a system that already holds a year of data is a project with its own budget.
 
-Location is an entity rather than a text field, modelled as a warehouse containing zones
-containing places. A string location survives exactly until somebody needs to know what
-is in a zone, and by then the strings have acquired five spelling conventions and a
-manual reconciliation.
+Location is an entity, modelled as a warehouse containing zones, which in turn contain places. A location
+stored as text works until somebody needs to know what is in a given zone, and by then the text entries have
+acquired five spelling conventions and require manual reconciliation.
 
-One bounded context gets one schema, so the task module lives in its own schema and the
-future stock ledger, inbound and outbound contexts will get theirs. The point of the
-boundary is explicit: the task module is not to fuse with the stock ledger, because the
-moment those two share tables neither can be released independently and the increments
-stop being increments.
+One bounded context gets one schema, so the task module sits in a schema of its own and the future stock,
+inbound and outbound contexts will get theirs. The purpose of that boundary is recorded explicitly: the task
+module must not fuse with the stock ledger, because as soon as the two share tables neither can be released
+independently and further increments stop being increments.
 
-The audit trail is append-only with a hash chain, enforced by a trigger that blocks
-update and delete rather than by a convention that code should write to it. Tasks are
-never deleted; a cancelled task takes a status and leaves its trace, which is what makes
-the record usable in a dispute about what was actually picked.
+The audit trail is append-only with a hash chain and is enforced by a trigger that blocks updates and
+deletion, so it does not depend on a convention that code should write to it. Tasks are never deleted: a
+cancelled task receives the corresponding status and leaves its trace, which makes the record usable as
+evidence in a dispute about what was actually picked.
 
-The outbox pattern is present from the first module, before anything external exists to
-receive from it. Writes with an external effect go to an outbox table drained by a
-worker with retries and an idempotency key, so when the ERP link and the push
-notifications arrive they connect to a delivery mechanism that is already correct.
-Adding an outbox to a system that has been sending directly for a year means finding
-every send site, and there are always more than expected.
+The outbox pattern has been present since the first module, before any external system exists to receive
+data from it. Writes with an external effect go to an outbox table drained by a worker with retries and an
+idempotency key, so when the ERP link and push notifications arrive, they will connect to a delivery
+mechanism that already works correctly. Adding an outbox to a system that has been sending data directly for
+a year means finding every place where data is sent, and there are always more of them than expected.
 
-Human approval sits on the ERP boundary from the start of that phase: no document
-returns to the ERP without a person with the right role releasing it.
+Human approval applies at the ERP boundary from the start of that phase, so no document returns to the ERP
+unless a person with the appropriate role releases it.
 
-The worker interface was designed against the conditions it runs in, with large targets,
-a minimum of options and a fast path from the camera, while the admin panel is an
-ordinary responsive web application. Neither ships with mock data or demonstration
-pages, which keeps the question of what actually works answerable at any moment.
+I designed the worker interface for the conditions in which it is used, with large touch targets, a minimum
+of options and a fast path from the camera, while the admin panel is an ordinary responsive web application.
+Neither contains mock data or demonstration pages, so the question of what actually works can be answered
+at any moment.
 
 ## Outcome
 
-The task module runs as the first phase, with the data model, the audit enforcement, the
-tenancy dimension and the delivery mechanism already shaped for the stock ledger and the
-ERP integration that follow, on the shared database instance, identity provider and
-deployment pattern used across the estate.
+The task module runs as the first phase of the system, and its data model, audit enforcement, warehouse
+dimension and delivery mechanism are already prepared for the stock ledger and the ERP integration that
+will follow. All of it runs on the database instance, identity provider and deployment pattern shared by
+the internal systems.
 
 ## What it taught me
 
-An incremental system is only genuinely incremental if the first increment declines to
-make the decisions that belong to the later ones. Most of what makes a phase two
-expensive was decided in phase one by somebody choosing the shortest correct thing
-rather than the shortest thing that stays correct.
+A system remains incremental only if the first increment refrains from making decisions that belong to
+later stages. Most of what makes a second phase expensive is settled in the first phase by somebody who
+chose the shortest correct solution instead of the shortest solution that will stay correct.
 
-The second lesson is that structural guarantees belong in the structure. An audit trail
-protected by a trigger and an outbox present before it has a consumer are both slightly
-more work than the alternative and both remove a class of future defect entirely, which
-is a better trade than it looks on the day it is made.
+Structural guarantees belong in the structure of the system. An audit trail protected by a trigger and an
+outbox in place before it has a consumer both require slightly more work than the alternatives, and both
+remove an entire class of future defects.

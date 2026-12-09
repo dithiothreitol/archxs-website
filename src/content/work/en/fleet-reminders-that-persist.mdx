@@ -1,18 +1,22 @@
 ---
-title: "A fleet register whose reminders do not give up"
-summary: "How to build vehicle administration around a notification that repeats until the reading actually arrives, and why the audit boundary was drawn to exclude the notification machinery on purpose."
+title: "A fleet register with reminders that repeat until answered"
+seoTitle: "Company car fleet management system"
+summary: "I built vehicle administration around a prompt that repeats until the driver supplies an odometer reading, and drew the audit boundary to exclude the notification machinery on purpose."
+seoDescription: "This case study shows how repeated prompts, an outbox with exactly-once delivery and a deliberate audit boundary keep a company fleet register accurate."
 sector: "Manufacturing group, vehicle fleet"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Mileage prompts"
-    value: "Repeated until the driver supplies a reading"
+    value: "Repeated until the driver supplies an odometer reading"
   - label: "Deadline scanning"
     value: "Thresholds at 30, 14 and 7 days before expiry"
   - label: "Dispatch"
-    value: "Outbox with exactly-once delivery, never from a web request"
+    value: "Outbox with exactly-once delivery, outside the HTTP request path"
   - label: "Audit boundary"
-    value: "Domain state changes only, notification mechanics deliberately outside"
+    value: "Domain state changes only, with the notification mechanics deliberately outside"
 capabilities:
   - "Business processes"
   - "Software delivery"
@@ -30,84 +34,76 @@ order: 20
 
 ## Context
 
-A manufacturing group runs a fleet of company vehicles spread across sites and drivers.
-Insurance renewals, technical inspections, lease terms and service windows were tracked
-in whoever's calendar happened to hold them, faults were reported by telephone or email,
-and nobody could say who had changed what.
+A manufacturing group runs a fleet of company cars spread across locations and drivers. Insurance
+renewals, technical inspections, lease terms and service windows were tracked in the calendars of whoever
+happened to be responsible for them, faults were reported by telephone or email, and nobody could establish
+who had changed what.
 
 ## Problem
 
-The interesting difficulty in fleet software is not the data model, which is
-straightforward, and not the reminders, which any scheduler can send. It is that the
-value of the whole system rests on a reading that a person has to type in while standing
-next to a vehicle, and that person is busy.
+The data model of fleet software is simple, and reminders can be sent by any task scheduler. The difficulty
+is that the value of the whole system depends on a reading that a person has to enter while standing next
+to the car, at a time when that person has other duties.
 
-A mileage prompt sent once and forgotten produces a register that is confidently wrong.
-Service intervals are computed from mileage, so a missing reading does not merely leave
-a gap; it silently moves every derived date, and the system goes on issuing plausible
-service windows based on a number from six weeks ago.
+A mileage prompt sent once and never followed up leads to a register that appears reliable and contains
+errors. Service intervals are calculated from mileage, so a missing reading leaves a gap and at the same
+time silently shifts every derived date, while the system goes on issuing plausible service windows based
+on a figure from six weeks earlier.
 
 ## Approach
 
-Prompts repeat until the reading arrives. That single decision shapes the rest of the
-architecture, because a notification that retries needs somewhere to record how many
-times it has gone out and when, and it needs a dispatch path that cannot send twice.
+Prompts are repeated until the reading arrives, and that single decision shapes the rest of the
+architecture, because a repeated notification needs a place to record how many times and when it was sent,
+as well as a dispatch path that cannot send a message twice.
 
-Everything with an external effect leaves through an outbox drained by a scheduled
-worker taking rows with a locking skip, which gives exactly-once delivery and keeps
-sending out of the request path entirely. An HTTP request that sends an email directly
-will eventually send two, and no amount of care in the handler prevents it.
+Every operation with an external effect passes through an outbox drained by a scheduled worker that takes
+rows while skipping locked ones, which provides exactly-once delivery and moves sending out of the request
+path. An HTTP request that sends an email directly will eventually send it twice, and no amount of care in
+the request handler will prevent that.
 
-Deadlines are scanned on thresholds at thirty, fourteen and seven days, with the
-threshold already notified recorded per item so that a scan is idempotent rather than a
-second wave of the same warning. Service appointments are proposed inside the
-manufacturer's interval windows, and a fault report comes back to the driver with an
-automatic reply confirming that it was received and when and where the repair is booked.
+I scan deadlines at thresholds of thirty, fourteen and seven days and record, for each item, the threshold
+already notified, so the scan is idempotent and does not send the same warning again. Service appointments
+are proposed within the manufacturer's interval windows, and a driver who reports a fault receives an
+automatic reply confirming receipt and stating when and where the repair is booked.
 
-The audit boundary is where this project made its least obvious decision. Every mutation
-of domain state writes to an append-only log with a hash chain per entity, and there is
-no path that saves while bypassing it. The notification machinery sits deliberately
-outside that boundary: retry counters, last-sent timestamps and notified thresholds are
-not audited, because the source of truth about what was actually sent is the outbox and
-the notification records with their statuses and idempotency keys. Auditing both would
-have produced two accounts of the same event that drift apart, and the reasoning is
-written into the decision record rather than left for somebody to rediscover. Mutations
-made by the automation itself are audited under a system actor, so an automatic change
-is attributable in the same way a human one is.
+Drawing the audit boundary was the least obvious decision in this project. Every change of domain state is
+written to an append-only log with a hash chain kept per entity, and there is no write path that bypasses
+the log. The notification machinery sits deliberately outside that boundary: retry counters, last-sent
+timestamps and recorded thresholds are not audited, because the source of truth about what was actually
+sent is the outbox and the notification records with their statuses and idempotency keys. Auditing both
+layers would have produced two records of the same event that would drift apart over time, and the
+reasoning behind the decision is written into the architecture decision record so that nobody has to
+rediscover it. Changes made by the automation itself are audited under a system actor, so an automatic
+change can be attributed in the same way as a change made by a person.
 
-The system proposes and never concludes. It reminds, suggests an appointment and drafts
-the wording, and it does not close a fault report, delete data or send anything binding
-without a person. The automatic reply to a driver confirms a fact rather than making a
-decision.
+The system only proposes actions and never settles anything on its own: it reminds, suggests an
+appointment and drafts the wording, while closing a fault report, deleting data and sending anything
+binding all require a person. The automatic reply to a driver only confirms that the report was received.
 
-The driver panel was designed for a phone first, held in one hand, in bright sunlight,
-on poor reception, with odometer and fault photographs taken straight from the camera. A
-native Android application was added later for one reason only, which is that push
-notifications do not reach a web panel, and it duplicates the web panel rather than
-replacing it, so the web routes remain the full scope and a change in one means checking
-the other.
+I designed the driver panel first for a phone held in one hand, in bright sunlight and with poor reception,
+with odometer and fault photographs taken directly with the camera. A native Android application was added
+later for one reason, which is that push notifications do not reach a web panel. The application duplicates
+the web panel without replacing it, so the web routes remain the full scope of functions and a change in one
+channel requires checking the other.
 
-The anti-goals are written down explicitly: warehouse, telematics, ERP integration, SMS,
-business intelligence reporting, vehicle hire and automatic invoicing all sit outside
-the scope, and a task drifting toward any of them stops for confirmation. When the
-native application moved from anti-goal to scope, that change was recorded as a decision
-with its reasoning rather than absorbed quietly.
+The excluded scope is written down explicitly: warehouse, telematics, ERP integration, SMS, analytical
+reporting, vehicle hire and automatic invoicing all lie outside it, and a task drifting towards any of them
+stops until it is confirmed. When the native application moved from the exclusion list into scope, that
+change was recorded as a decision together with its reasoning.
 
 ## Outcome
 
-The fleet becomes one source of truth about vehicles, their deadlines, their mileage,
-their service history, damage, tyres and documents, with an admin panel and a driver
-panel in the same application and access enforced in the API rather than in the
-interface, so a driver sees their own vehicle instead of the fleet.
+The fleet module becomes the single source of truth about the cars, their deadlines, mileage, service
+history, damage, tyres and documents. The admin panel and the driver panel work in the same application,
+and access is enforced in the API, so a driver sees only their own car.
 
 ## What it taught me
 
-Deciding what not to audit is as much a design act as deciding what to audit. Two
-independent records of the same event look like thoroughness and behave like a defect,
-because they will disagree eventually and nobody will know which one to believe.
+Deciding what not to audit is as much a design decision as deciding what to audit. Two independent records
+of the same event give an impression of thoroughness, but over time they diverge and nobody knows which of
+them to believe.
 
-The second lesson is about reliability at the boundary of a system and a human. The hard
-part of fleet administration is not calculating a service date; it is getting a number
-out of somebody standing in a car park. A design that treats that as a delivery problem,
-with retries, idempotency and a record of what was sent, is doing the actual work of the
-product.
+A further observation concerns reliability at the boundary between a system and a person. The hard part of
+fleet administration is getting a number from somebody standing in a car park, and calculating a service
+date is simple by comparison. A design that treats obtaining the reading as a delivery problem, with
+retries, idempotency and a record of what was sent, carries out the main task of this product.

@@ -1,16 +1,20 @@
 ---
-title: "Agent księgowy, który wysyła dokumenty, a nie opowiada o ich wysyłaniu"
-summary: "Jak zbudować asystenta AI dla jednoosobowej działalności, w którym wynikiem jest poprawny JPK, faktura przyjęta przez KSeF i UPO, a nie wiarygodnie brzmiąca odpowiedź."
+title: "Agent księgowy AI, który wysyła faktury do KSeF i składa pliki JPK"
+summary: "JDG Księgowy to asystent AI dla jednoosobowej działalności gospodarczej, którego wynikiem jest poprawny plik JPK, faktura przyjęta przez KSeF i urzędowe poświadczenie odbioru."
+seoTitle: "Asystent AI do KSeF i JPK dla JDG, open source"
+seoDescription: "Opisuję otwartego asystenta księgowego, w którym model rozumie polecenia, a deterministyczny kod tworzy faktury FA(3), pliki JPK i wysyłki do KSeF."
 sector: "Produkty własne, open source"
 period: "2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Zakres regulacyjny"
     value: "KSeF FA(3), JPK_V7M, JPK_EWP, ZUS DRA, PIT-28"
-  - label: "Dowody"
-    value: "180 testów, e2e na sandboxie MF"
+  - label: "Weryfikacja"
+    value: "180 testów, testy end-to-end w środowisku testowym MF"
   - label: "Miejsce danych"
-    value: "Self-hosted, opcja modelu lokalnego"
+    value: "Infrastruktura użytkownika, opcjonalnie model lokalny"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -29,73 +33,81 @@ order: 27
 
 ## Kontekst
 
-JDG Księgowy to otwarty asystent księgowy dla polskiej jednoosobowej działalności, napisany pod cykl
-miesięczny, który naprawdę istnieje: wystaw faktury, wyślij je do KSeF, zaksięguj koszty, policz ryczałt,
-ZUS i VAT, wygeneruj JPK i wyślij go, a raz w roku złóż PIT-28. Działa u siebie i potrafi działać na
-modelu lokalnym.
+JDG Księgowy to otwarty asystent księgowy dla polskiej jednoosobowej działalności gospodarczej,
+zaprojektowany wokół rzeczywistego cyklu miesięcznego: wystawienia faktur i wysłania ich do KSeF,
+zaksięgowania kosztów, obliczenia ryczałtu, składek ZUS i VAT, wygenerowania i wysłania pliku JPK, a raz
+w roku złożenia zeznania PIT-28. Użytkownik uruchamia asystenta na własnej infrastrukturze, a asystent
+może korzystać z modelu działającego lokalnie.
 
 ## Problem
 
-Oprogramowanie księgowe dla najmniejszych firm to rynek rozwiązany, i rozwiązany przez SaaS, który jest
-właścicielem danych, pobiera opłatę miesięczną i każe użytkownikowi obsługiwać formularz. Luka nigdy nie
-leżała w funkcjach. Leżała w tym, że ta praca ma kształt rozmowy, „wystaw fakturę Acme za kwiecień", a
-skutek transakcyjny: dokument, który albo spełnia schemat opublikowany przez Ministerstwo Finansów, albo
-zostaje odrzucony.
+Rynek oprogramowania księgowego dla najmniejszych firm jest zagospodarowany przez usługi SaaS, które
+przechowują dane klienta, pobierają opłatę miesięczną i wymagają od użytkownika obsługi formularzy. Luka
+wynikała z czegoś innego niż brak funkcji: praca księgowa ma formę rozmowy („wystaw fakturę Acme za
+kwiecień”), a jej skutek jest transakcyjny, ponieważ powstaje dokument, który albo spełnia schemat
+opublikowany przez Ministerstwo Finansów, albo zostaje odrzucony.
 
-Dokładnie tam asystenci AI są najsłabsi. Model językowy świetnie tworzy fakturę, która czyta się
-poprawnie, i całkiem sprawnie tworzy taką, która nie przechodzi walidacji XSD, ma zły namespace
-aktualnego schematu FA albo zawiera wiarygodnie wyglądającą, wymyśloną kwotę ZUS. W produkcie
-konwersacyjnym błędna odpowiedź jest uciążliwością. Tutaj ta sama błędna odpowiedź jest złożonym
-dokumentem.
+W tym obszarze asystenci AI są najsłabsi, ponieważ model językowy bez trudu tworzy fakturę, która
+dobrze się czyta, ale równie łatwo tworzy taką, która nie przechodzi walidacji XSD, ma niewłaściwą
+przestrzeń nazw aktualnego schematu FA albo zawiera wiarygodnie wyglądającą, zmyśloną kwotę składki ZUS.
+W produkcie konwersacyjnym błędna odpowiedź jest uciążliwością, natomiast w tym przypadku ta sama błędna
+odpowiedź staje się złożonym dokumentem.
 
-Jest drugie ograniczenie, które wyklucza łatwą architekturę. Dane to historia finansowa na poziomie
-faktur konkretnego podatnika, a wysyłka do KSeF wymaga poświadczeń uprawniających do składania dokumentów
-w jego imieniu. Każdy projekt, który wysyła to stronie trzeciej, trzeba obronić, a nie założyć.
+Drugie ograniczenie, które wyklucza najprostszą architekturę, dotyczy danych. Obejmują one historię
+finansową konkretnego podatnika na poziomie pojedynczych faktur, a wysyłka do KSeF wymaga poświadczeń
+uprawniających do składania dokumentów w jego imieniu. Każde rozwiązanie, które przekazuje te dane
+stronie trzeciej, wymaga więc uzasadnienia i nie może być przyjęte domyślnie.
 
 ## Podejście
 
-Linia podziału biegnie między tym, co rozstrzyga model, a tym, co produkuje kod. Model czyta intencję, więc
-„wystaw fakturę Acme za kwiecień" rozwiązuje się do kontrahenta, okresu i kwoty. Wszystko dalej jest
-deterministyczne: XML FA(3) buduje builder związany ze schematem, JPK_V7M i JPK_EWP powstają wobec
-opublikowanych struktur, ZUS i ryczałt wychodzą z tabeli stawek na dany rok, a nie z promptu. Jeśli
-wartość da się sprawdzić schematem albo urzędową stawką, model jej nie tworzy.
+Podział odpowiedzialności przebiega między tym, co rozstrzyga model, a tym, co wytwarza kod. Model
+interpretuje intencję, więc polecenie „wystaw fakturę Acme za kwiecień” zostaje przełożone na
+kontrahenta, okres i kwotę. Wszystkie dalsze kroki są deterministyczne: plik XML FA(3) tworzy generator
+powiązany ze schematem, pliki JPK_V7M i JPK_EWP powstają zgodnie z opublikowanymi strukturami, a składki
+ZUS i ryczałt są obliczane na podstawie tabeli stawek obowiązujących w danym roku, bez udziału modelu.
+Model nie tworzy żadnej wartości, którą można sprawdzić schematem albo urzędową stawką.
 
-Wysyłkę potraktowałem jako pełnoprawną zdolność, a nie jako przycisk eksportu. Wysłanie do KSeF to
-sesja online, wysyłka, oczekiwanie i pobranie UPO; złożenie przez bramkę Ministerstwa to implementacja
-jej hybrydowego szyfrowania AES plus RSA i odebranie potwierdzenia. Obie ścieżki przeszły test end to end
-na sandboxie, bo system, który generuje plik do ręcznego wgrania, zautomatyzował łatwiejszą połowę.
+Zaprojektowałem wysyłkę dokumentów jako pełnoprawną funkcję systemu: wysłanie faktury do KSeF obejmuje
+otwarcie sesji online, przesłanie dokumentu, oczekiwanie na przetworzenie i pobranie UPO, a złożenie pliku
+przez bramkę Ministerstwa Finansów wymaga implementacji jej hybrydowego szyfrowania AES i RSA oraz
+odebrania potwierdzenia. Obie ścieżki przeszły testy end-to-end w środowisku testowym, ponieważ system,
+który jedynie generuje plik do ręcznego przesłania, automatyzuje łatwiejszą połowę pracy.
 
-Koszty obsłużyłem tam, gdzie papier faktycznie się zacina: faktury zakupowe przychodzą jako zdjęcia i
-PDF-y. OCR działa na modelu multimodalnym lokalnie, na CPU, z hostowanym małym modelem jako zapasem, a
-wynik zasila rejestr wydatków z procentem odliczenia VAT per pozycja, więc odliczenie częściowe, znajome
-pięćdziesiąt procent od auta używanego także prywatnie, trafia do właściwego pola JPK, a nie do notatki.
+Zaprojektowałem obsługę kosztów z myślą o etapie, na którym obieg dokumentów najczęściej się zatrzymuje,
+ponieważ faktury zakupowe przychodzą jako zdjęcia i pliki PDF. Rozpoznawanie tekstu (OCR) wykonuje
+lokalnie, na procesorze, model multimodalny, a rolę zapasową pełni mały model hostowany. Wynik zasila
+rejestr wydatków z procentem odliczenia VAT dla każdej pozycji, dzięki czemu odliczenie częściowe, na
+przykład typowe pięćdziesiąt procent dla samochodu używanego także prywatnie, trafia do właściwego pola
+JPK zamiast do notatki.
 
-Funkcjonalność jest zapakowana w skille, wydzielone zdolności z własnymi skryptami i testami, i to
-pozwala powiedzieć precyzyjnie, co zostało zweryfikowane. README niesie tabelę statusu sprawdzoną wobec
-kodu, z rozróżnieniem na to, co działa, co jest wyłącznie dokumentacją i czego brakuje, ze ścieżkami
-plików jako dowodem. Alerty o przeterminowanych płatnościach są w tej tabeli jako brakujące i takie tam
-zostają.
+Funkcje systemu są zorganizowane jako „skills”, czyli wydzielone moduły z własnymi skryptami i testami,
+co pozwala precyzyjnie określić, co zostało zweryfikowane. Plik README zawiera tabelę statusu sprawdzoną
+względem kodu, która rozróżnia funkcje działające, funkcje istniejące wyłącznie w dokumentacji oraz
+funkcje brakujące, a jako dowód podaje ścieżki plików. Alerty o przeterminowanych płatnościach są w tej
+tabeli konsekwentnie wykazywane jako brak.
 
 ## Rezultat
 
-Projekt jest publiczny na licencji MIT, ma około stu osiemdziesięciu testów, a wysyłka do KSeF, bramka
-ministerialna i generowanie faktur zostały zweryfikowane end to end na środowiskach testowych.
-Repozytorium: [github.com/dithiothreitol/jdg-ksiegowy](https://github.com/dithiothreitol/jdg-ksiegowy). Zastępuje
-rdzeń płatnej subskrypcji SaaS w przypadku, pod który powstał, przy czym dane zostają na maszynie
-użytkownika, a model może być lokalny.
+Projekt jest udostępniony na licencji MIT w publicznym repozytorium pod adresem
+[github.com/dithiothreitol/jdg-ksiegowy](https://github.com/dithiothreitol/jdg-ksiegowy) i ma około stu
+osiemdziesięciu testów. Wysyłka do KSeF, bramka ministerialna i generowanie faktur zostały zweryfikowane
+end-to-end w środowiskach testowych. W zastosowaniu,
+dla którego powstał, projekt zastępuje podstawową funkcjonalność płatnej subskrypcji SaaS, przy czym dane
+pozostają na komputerze użytkownika, a model może działać lokalnie.
 
-Granice tego projektu warto nazwać wprost. To beta, celuje w ryczałt, a nie w każdą formę opodatkowania, jaką JDG może wybrać,
-a powierzchnia regulacyjna się rusza: schematy KSeF, struktury JPK i stawki ZUS zmieniają się w cudzym
-kalendarzu, więc utrzymanie nie jest opcjonalne, a uczciwą miarą projektu jest to, jak szybko za tymi
-zmianami nadąża.
+Projekt ma wyraźne granice, ponieważ jest w fazie beta i spośród form opodatkowania dostępnych dla
+jednoosobowej działalności obsługuje wyłącznie ryczałt. Zmieniają się też przepisy, na których się
+opiera: schematy KSeF, struktury JPK i stawki ZUS są aktualizowane według harmonogramu ustalanego przez
+instytucje publiczne, więc utrzymanie projektu jest konieczne, a rzeczywistą miarą jego wartości jest
+tempo, w jakim nadąża za tymi zmianami.
 
 ## Wnioski
 
-Użyteczny wzorzec dla AI w procesie regulowanym jest wąski i nudny: model bierze intencję i
-niejednoznaczność, deterministyczny kod produkuje wszystko, co ktoś inny będzie walidował. W chwili, w
-której model tworzy wartość sprawdzaną przez schemat albo urząd, powstaje system pewnie mylący się w
-nieprzewidywalnych momentach.
+W procesie regulowanym sprawdza się wąski i mało efektowny wzorzec, w którym model obsługuje intencję
+i niejednoznaczność, a deterministyczny kod wytwarza wszystko, co następnie zweryfikuje ktoś inny. Jeśli
+model tworzy wartość sprawdzaną przez schemat albo przez urząd, powstaje system, który w nieprzewidywalnych
+momentach myli się z pełnym przekonaniem.
 
-Drugi wniosek dotyczy uczciwego opisu statusu. Tabela funkcji, która wymienia braki, ze ścieżkami możliwymi do
-sprawdzenia, jest dla potencjalnego użytkownika warta więcej niż dowolna ilość opisu, i jest to ta sama
-dyscyplina, która czyni dokument architektury wiarygodnym.
+Rzetelny opis stanu projektu ma podobne znaczenie, ponieważ tabela funkcji, która wymienia braki i podaje
+ścieżki możliwe do sprawdzenia, jest dla potencjalnego użytkownika cenniejsza niż dowolnie obszerny opis.
+Wymaga ona tej samej dyscypliny, która czyni wiarygodnym dokument architektury.

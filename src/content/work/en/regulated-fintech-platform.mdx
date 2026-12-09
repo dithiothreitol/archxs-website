@@ -1,12 +1,16 @@
 ---
 title: "A crowdfunding platform built from zero, under supervision"
-summary: "How to take a fintech platform from an empty repository to production in the cloud when supervisory requirements apply from day one rather than from the first audit."
+summary: "A crowdfunding platform went from an empty repository to production in the cloud, and in this project supervisory requirements applied from the first day of work."
+seoTitle: "A KNF-regulated crowdfunding platform on Azure"
+seoDescription: "I describe building a KNF-supervised fintech platform in which identity, accountability of operations and the data model came before product features."
 sector: "KNF-regulated fintech"
 period: "2021–2022"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Starting point"
-    value: "Zero to production"
+    value: "From zero to production"
   - label: "Environment"
     value: "Azure cloud"
   - label: "Regime"
@@ -27,61 +31,68 @@ order: 4
 
 ## Context
 
-StockAmbit S.A. is a regulated fintech operating under the supervision of the Polish Financial Supervision
-Authority (KNF). I held the CTO role there, accountable for technology strategy, architecture, building
-and developing the team, DevOps culture and regulatory compliance. The starting point was an empty
-repository: the crowdfunding platform was built from zero and had to reach production on Azure.
+StockAmbit S.A. is a regulated fintech operating under the supervision of the Polish Financial
+Supervision Authority (KNF). I held the CTO role there and was responsible for technology strategy,
+architecture, building and developing the team, DevOps culture and regulatory compliance. The starting
+point was an empty repository, because the crowdfunding platform was being built from zero and was to go
+into production in the Azure cloud.
 
 ## Problem
 
-A technology startup and a supervised entity optimise for two different things. A startup buys time with
-shortcuts, ship, measure, fix, and write the documentation once it is clear what survived. A supervised
-entity has no such option: it must be able to demonstrate how it operates, on the basis of records created
-at the time the operation happened. Compliance cannot be backfilled, because the evidence is the trail
-rather than the statement.
+A technology startup and a supervised entity are guided by different priorities. A startup gains time
+through shortcuts: it ships, measures and fixes, and completes the documentation only once it is clear
+which solutions have lasted. A supervised entity has no such option, because it must be able to
+demonstrate how it operates on the basis of records created at the time the operation took place.
+Compliance therefore cannot be added retrospectively, since the evidence is a trail in the system that no
+later statement can replace.
 
-The naive framing is MVP first, compliance layer later. It does not hold, because two decisions from the
-first week are effectively irreversible. The first is the personal data model and the boundaries of its
-processing. The second is how the system records events, if the log is not accountable and immutable from
-the start, every later question about who approved what ends in reconstruction from memory. The cost of
-reversing either grows faster, week by week, than the cost of doing it properly at the outset.
+An order of work in which the MVP comes first and a compliance layer is added later does not hold,
+because two decisions taken in the first week are in practice irreversible. The first concerns the
+personal data model and the boundaries of its processing. The second concerns the way the system records
+events: if the logs are not accountable and immutable from the start, every later question about who
+approved what ends in reconstructing events from memory. The cost of changing either decision grows
+faster with every week than the cost of taking it correctly at the outset.
 
 ## Approach
 
-I inverted the usual sequence of work. I began with the elements that are most expensive to change later
-rather than those that demonstrate best: identity and access control, accountability of operations, the
-data model and the lawful basis for processing it, and only then product features, built on a foundation
-that already existed.
+I reversed the usual order of work and began with the elements whose later change would be the most
+expensive, setting aside those that look best in a demonstration. Priority went to identity and access
+control, accountability of operations, the data model and the lawful basis for processing the data, and
+product features were built only on the foundation that was already in place.
 
-Choosing public cloud inside a supervised entity is not an infrastructure decision but a compliance
-decision. I designed the Azure architecture against the supervisory requirements for processing
-information in the cloud: information classification before service selection, explicit data location and
-encryption, a defined exit scenario. That narrowed the catalogue of services available to me, deliberately
-at the cost of some of the convenience managed cloud offers.
+In a supervised entity, the choice of public cloud is first and foremost a compliance decision and only
+secondarily an infrastructure decision. I designed the Azure architecture with regard to the supervisory
+requirements for processing information in the cloud, which comprise classifying information before
+choosing services, explicitly determining data location and encryption, and a defined exit scenario. This
+narrowed the catalogue of available services, which I accepted deliberately at the cost of some of the
+convenience that a managed cloud offers.
 
-I treated DevOps as an evidential mechanism, not as culture in the declarative sense. A deployment that
-passes through a CI/CD pipeline, with a record of what reached production, when, and on whose approval, is
-simultaneously an engineering practice and material that can be presented. In an organisation like this, a manual production deployment leaves a gap in the record, whatever convenience it buys on the day.
+I treated DevOps practices as an evidential mechanism, because a deployment that passes through a CI/CD
+pipeline recording what reached production, when and with whose approval is at the same time an
+engineering practice and material that can be presented as evidence. In an organisation of this kind, a
+manual production deployment leaves a gap in the record, whatever convenience it offers on the day.
 
-I treated hiring as part of the architecture, because in a small team the distribution of skills
-determines directly which designs are maintainable. A team with nobody accountable for security will
-always build a system in which security is a configuration option.
+I regarded hiring as part of the architecture, because in a small team the distribution of skills directly
+determines which solutions can be maintained. A team in which nobody is responsible for security will
+always build a system that treats security as a configuration option.
 
-The cost of this ordering was real: the first visible product features arrived later than they would have
-without a regulatory regime. That price is the condition of entry to this market, and it is not open to negotiation.
+This order of work had a real cost, because the first visible product features appeared later than they
+would have without a regulatory regime. It is, however, a condition of entry to this market that cannot
+be bypassed.
 
 ## Outcome
 
-The crowdfunding platform went from zero to production on Azure under KNF requirements, with the team and
-the delivery practice built over the same period. Compliance was a property of the architecture rather
-than a separate project running alongside development.
+The crowdfunding platform went from zero to production in the Azure cloud in line with KNF requirements,
+while the team and the delivery practice were built over the same period. Compliance was a property of
+the architecture and did not require a separate project running alongside development.
 
 ## What it taught me
 
-Compliance by design only means something when it describes the order of work rather than a paragraph in a
-document. In practice it reduces to one question asked at every decision: a year from now, will I be able
-to demonstrate how this worked, from records that are being created today.
+The principle of compliance by design makes sense only when it determines the order of work and does not
+remain a statement in a document. In practice it comes down to a question asked at every decision, namely
+whether a year from now I will be able to demonstrate how a given solution worked on the basis of records
+created today.
 
-The second lesson is less obvious: a supervisory regime can be an advantage for a young organisation. It
-forces identity, accountability and data questions to be settled while nothing is yet entrenched, which
-is when settling them is cheapest.
+A supervisory regime can also, contrary to appearances, benefit a young organisation, because it forces
+questions of identity, accountability and data to be settled while no established solutions exist yet,
+which is when settling them is cheapest.

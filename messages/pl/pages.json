@@ -3,111 +3,111 @@
     "work": {
       "kicker": "Realizacje",
       "title": "Realizacje, w których widać sposób pracy.",
-      "lead": "Część projektów jest publiczna z natury, narodowy produkt blockchain albo platforma, którą można kliknąć. Część opisuję sektorowo, bez nazw i rozpoznawalnych szczegółów. To normalna cena za pracę wewnątrz organizacji, które nie publikują swoich architektur, i nie zamierzam jej obchodzić aluzjami."
+      "lead": "Część projektów jest publiczna ze swojej natury, jak narodowy produkt blockchain albo platforma dostępna w sieci. Opisuję pozostałe projekty na poziomie sektora, bez nazw i szczegółów pozwalających rozpoznać organizację, co jest zwykłą konsekwencją pracy w organizacjach, które nie publikują swoich architektur, a ja respektuję to ograniczenie bez uciekania się do aluzji."
     },
     "insights": {
       "kicker": "Teksty",
-      "title": "Rozdaję myślenie, sprzedaję wykonanie.",
-      "lead": "Teksty pisane z pozycji osoby, która te systemy buduje i utrzymuje, z liczbami, kosztami i tym, co się nie udało. Bez zapisów, bez bramki mailowej, bez ciągu dalszego za opłatą.",
+      "title": "Teksty o architekturze, AI i wytwarzaniu oprogramowania.",
+      "lead": "Teksty powstają z perspektywy osoby, która opisywane systemy buduje i utrzymuje, dlatego podają liczby i koszty oraz opisują również to, co się nie udało.",
       "empty": "Ten tekst nie ma jeszcze wersji w tym języku."
     },
     "method": {
       "kicker": "Metoda",
       "title": "Architektura na żądanie.",
-      "lead": "Metoda tej praktyki jest starsza niż ta strona i prostsza, niż brzmi: nakład architektoniczny jest kosztem, więc ponoszę go tylko tam, gdzie redukuje ryzyko, którego organizacja nie może sobie pozwolić ponieść. Resztę wysiłku oddaję budowie działającego systemu. Wariant ciągły tej metody, architecture as a service, to nadzór architektoniczny kupowany wtedy, gdy pojawia się decyzja warta nadzoru, zamiast etatu, który musi się czymś wykazać.",
+      "lead": "Architektura na żądanie to metoda, którą stosowałem na długo przed powstaniem tej strony: traktuję nakład architektoniczny jako koszt i ponoszę go tylko tam, gdzie ogranicza ryzyko, na które organizacji nie stać, a pozostały wysiłek przeznaczam na budowę działającego systemu. Wariant ciągły tej metody, nazywany architecture as a service, polega na kupowaniu nadzoru architektonicznego w chwili, gdy pojawia się decyzja, która go wymaga, w miejsce etatu, który musi uzasadniać swoje istnienie.",
       "doctrineTitle": "Cztery reguły dawkowania",
       "doctrine": [
         {
           "title": "Proporcjonalnie do ryzyka",
-          "body": "Miarą potrzebnej architektury jest koszt odwrócenia decyzji, nie rozmiar projektu. Granice systemów, model danych, tożsamość, integracje, to decyzje drogie w odwróceniu i one dostają analizę, zapis i przegląd. W banku oznaczało to pełny komitet architektury nad wymianą systemu centralnego; w budowie produktu, jeden rejestr decyzji i szkic granic na jednej stronie. Oba nakłady były właściwe, bo oba były proporcjonalne."
+          "body": "Miarą potrzebnej architektury jest koszt odwrócenia decyzji, niezależnie od rozmiaru projektu. Granice systemów, model danych, tożsamość i integracje należą do decyzji drogich w odwróceniu, dlatego otrzymują analizę, zapis i przegląd. W banku oznaczało to pełny komitet architektury nadzorujący wymianę systemu centralnego, a przy budowie produktu jeden rejestr decyzji i jednostronicowy szkic granic systemu. Oba poziomy nakładu były właściwe, ponieważ każdy z nich odpowiadał ryzyku."
         },
         {
           "title": "Ostatni odpowiedzialny moment",
-          "body": "Decyzję odraczam dotąd, aż dalsza zwłoka zaczęłaby odbierać opcje, bo najdroższe architektury powstają z odpowiedzi na pytania, których nikt jeszcze nie zadał. W praktyce wygląda to tak: fundamenty, których nie da się tanio dołożyć później, wchodzą od pierwszej migracji; funkcje czekają na dowód potrzeby; a każda odroczona decyzja ma zapisaną ścieżkę odwrotu, łącznie z wersjami zapasowymi zależności."
+          "body": "Odraczam decyzję do chwili, w której dalsza zwłoka zaczęłaby ograniczać dostępne opcje, ponieważ najdroższe architektury powstają z odpowiedzi na pytania, których nikt jeszcze nie zadał. W praktyce od pierwszej migracji wprowadzam fundamenty, których nie da się tanio dodać później, funkcje czekają na dowód, że są potrzebne, a każda odroczona decyzja ma zapisaną ścieżkę odwrotu, łącznie z zapasowymi wersjami zależności."
         },
         {
           "title": "Architektura wykonywalna",
-          "body": "Standard, którego nie sprawdza maszyna, jest opinią z dobrą frekwencją na spotkaniach. Model architektury trzymam w repozytorium, walidacja zwraca kod błędu i działa jako bramka w pipeline, a odstępstwa istnieją wyłącznie jako dyspensy z datą wygaśnięcia. To jest to samo, co architektura ewolucyjna nazywa fitness functions, z tą różnicą, że u mnie naprawdę zatrzymuje builda."
+          "body": "Standard, którego przestrzegania nie sprawdza maszyna, pozostaje jedynie deklaracją, dlatego utrzymuję model architektury w repozytorium, walidacja zwraca kod błędu i działa jako bramka w pipeline, a odstępstwa są dopuszczalne wyłącznie w formie dyspens z datą wygaśnięcia. Odpowiada to temu, co architektura ewolucyjna nazywa fitness functions, przy czym w moich systemach niezgodność ze standardem zatrzymuje build."
         },
         {
           "title": "Minimalny artefakt: decyzja",
-          "body": "Jeśli z całej dokumentacji architektonicznej ma zostać jedno, niech zostanie rejestr decyzji: kontekst, rozważane opcje, powody odrzucenia pozostałych. Prowadzę też tabele build-vs-buy z werdyktem przy każdej odrzuconej opcji. Diagramy się dezaktualizują; powody decyzji nie."
+          "body": "Jeżeli z całej dokumentacji architektonicznej ma pozostać jeden dokument, powinien to być rejestr decyzji, który zawiera kontekst, rozważane opcje i powody odrzucenia pozostałych. Prowadzę też tabele „zbudować czy kupić” z werdyktem przy każdej odrzuconej opcji. Diagramy z czasem tracą aktualność, natomiast powody decyzji zachowują wartość."
         }
       ],
       "lineageTitle": "Rodowód",
-      "lineageBody": "Nie wymyśliłem tych reguł, złożyłem je z rzeczy sprawdzonych i nazwanych przez innych. Proporcjonalność do ryzyka to teza książki Just Enough Software Architecture George'a Fairbanksa. Architektura wykonywalna to fitness functions z Building Evolutionary Architectures Neala Forda i Rebekki Parsons. Rejestr decyzji w tej formie opisał Michael Nygard. Ostatni odpowiedzialny moment pochodzi z lean software development Mary i Toma Poppendiecków, a sylwetka architekta, który pisze kod zamiast oceniać go z góry, z eseju Martina Fowlera o architectus oryzus. Mój wkład jest gdzie indziej: w dyscyplinie stosowania tych reguł w środowiskach, które zwykle uważają je za zbyt lekkie, w banku, w regulowanym fintechu, na hali produkcyjnej.",
+      "lineageBody": "Każda z tych reguł została wcześniej sprawdzona i nazwana przez innych autorów. Proporcjonalność do ryzyka jest tezą książki Just Enough Software Architecture George'a Fairbanksa. Architektura wykonywalna odpowiada fitness functions z książki Building Evolutionary Architectures Neala Forda i Rebekki Parsons. Michael Nygard opisał rejestr decyzji architektonicznych w formie, którą stosuję. Ostatni odpowiedzialny moment pochodzi z lean software development Mary i Toma Poppendiecków, a sylwetka architekta, który pisze kod, zamiast oceniać go z góry, z eseju Martina Fowlera o architectus oryzus. Mój wkład polega na konsekwentnym stosowaniu tych reguł w środowiskach, które zwykle uważają je za zbyt lekkie, takich jak bank, regulowany fintech czy hala produkcyjna.",
       "processTitle": "Przebieg",
-      "processLead": "Nie ma dwóch identycznych zaangażowań, ale kolejność jest zwykle ta sama.",
+      "processLead": "Każde zaangażowanie przebiega inaczej, ale kolejność etapów jest zwykle taka sama.",
       "process": [
         {
           "step": "01",
           "title": "Rozmowa",
-          "body": "Bez prezentacji i bez zobowiązań. Interesuje mnie, co konkretnie boli i co się stanie, jeśli nic się nie zmieni. Jeśli po tej rozmowie widać, że nie jestem właściwym adresem, mówię to od razu."
+          "body": "Pierwsza rozmowa służy zrozumieniu problemu i sytuacji, w której znajduje się organizacja. Jeśli po tej rozmowie widać, że nie jestem właściwym adresem, informuję o tym od razu."
         },
         {
           "step": "02",
           "title": "Rozpoznanie",
-          "body": "Kilka dni na zobaczenie stanu faktycznego: architektury, procesu albo kodu, zależnie od problemu. Rozmawiam z ludźmi, którzy system utrzymują, nie tylko z tymi, którzy go zamawiali."
+          "body": "Przez kilka dni poznaję stan faktyczny architektury, procesu albo kodu, zależnie od problemu. Rozmawiam z ludźmi, którzy system utrzymują, a także z tymi, którzy go zamawiali."
         },
         {
           "step": "03",
           "title": "Diagnoza i kierunek",
-          "body": "Raport, który da się przeczytać w zarządzie i w zespole technicznym: co jest ryzykiem, co można zostawić, co należy zrobić w jakiej kolejności i ile to mniej więcej kosztuje. Zawsze z opcjami, nie z jedną rekomendacją."
+          "body": "Powstaje raport zrozumiały zarówno dla zarządu, jak i dla zespołu technicznego, który wskazuje ryzyka, elementy możliwe do pozostawienia bez zmian, kolejność niezbędnych działań i ich przybliżony koszt, zawsze w postaci kilku opcji do wyboru."
         },
         {
           "step": "04",
           "title": "Wykonanie albo nadzór",
-          "body": "Albo buduję, albo prowadzę decyzje przy zespole klienta. W obu przypadkach dokumentacja i rejestr decyzji powstają razem z pracą, a nie po niej."
+          "body": "W zależności od ustaleń buduję system samodzielnie albo prowadzę decyzje razem z zespołem klienta. W obu przypadkach dokumentacja i rejestr decyzji powstają na bieżąco, w trakcie pracy."
         },
         {
           "step": "05",
           "title": "Przekazanie",
-          "body": "Runbooki, środowisko odtwarzalne z repozytorium i przegląd z zespołem, który przejmuje. Uznaję zaangażowanie za udane wtedy, gdy da się je zakończyć bez szkody dla klienta."
+          "body": "Przekazanie obejmuje runbooki, środowisko odtwarzalne z repozytorium i wspólny przegląd z zespołem, który przejmuje system. Uznaję zaangażowanie za udane wtedy, gdy można je zakończyć bez szkody dla klienta."
         }
       ],
       "aiTitle": "AI w mojej pracy",
-      "aiBody": "Używam agentów AI w codziennym wytwarzaniu oprogramowania, to jeden z powodów, dla których niewielka praktyka jest w stanie prowadzić kilkanaście produkcyjnych repozytoriów naraz. Obowiązuje przy tym dokładnie ta sama zasada, którą stosuję u klientów: model proponuje, testy i deterministyczna walidacja orzekają, człowiek odpowiada za wynik. Specyfikacja i rejestr decyzji są źródłem prawdy, kod jest ich konsekwencją."
+      "aiBody": "Używam agentów AI w codziennym wytwarzaniu oprogramowania, co jest jednym z powodów, dla których niewielka praktyka może prowadzić równolegle kilkanaście produkcyjnych repozytoriów. Każdy system ma jednego właściciela, który pracuje z agentami, a wiedza o systemie jest utrzymywana w jego repozytorium w postaci wersjonowanych instrukcji dla agentów, dokumentacji obejmującej plany prac i procedurę wdrożenia oraz, w części systemów, rejestru decyzji architektonicznych, przy czym agenci aktualizują tę dokumentację często w tej samej zmianie co kod. Obowiązuje przy tym ta sama zasada, którą stosuję u klientów: model proponuje, testy i deterministyczna walidacja rozstrzygają, a człowiek, który zatwierdza zmianę, odpowiada za wynik. Specyfikacja i rejestr decyzji stanowią źródło prawdy, z którego wynika kod."
     },
     "engage": {
       "kicker": "Współpraca",
       "title": "Jak zwykle zaczyna się współpraca.",
-      "lead": "Nie mam pakietów ani cennika na stronie, ponieważ sensowny zakres da się ustalić dopiero po rozmowie o problemie. Formy współpracy wynikają wprost z metody: architektura na żądanie to nakład dobrany do jednej decyzji, architektura jako usługa to ta sama dyscyplina utrzymywana w czasie. Obie opisuję niżej, obok diagnozy i wytworzenia systemu.",
+      "lead": "Strona nie zawiera pakietów ani cennika, ponieważ zakres współpracy można rzetelnie ustalić dopiero po rozmowie o problemie. Formy współpracy wynikają bezpośrednio z metody: architektura na żądanie oznacza nakład dobrany do jednej decyzji, a architektura jako usługa tę samą dyscyplinę utrzymywaną w czasie. Obie formy opisuję poniżej, razem z diagnozą, doradztwem ciągłym i wytworzeniem systemu.",
       "formsTitle": "Formy zaangażowania",
       "forms": [
         {
           "title": "Diagnoza",
-          "body": "Krótkie, intensywne spojrzenie na architekturę, plan AI albo bezpieczeństwo. Kończy się raportem i roadmapą z priorytetami. Najczęstszy początek, także dlatego, że jest łatwy do zamknięcia, jeśli dalsza współpraca nie ma sensu."
+          "body": "Diagnoza to krótka, intensywna ocena architektury, planu wdrożenia AI albo bezpieczeństwa, zakończona raportem i planem działań z priorytetami. Jest najczęstszym początkiem współpracy, między innymi dlatego, że stanowi zamkniętą całość, a dalsza współpraca nie jest jej warunkiem."
         },
         {
           "title": "Architektura na żądanie",
-          "body": "Nakład architektoniczny na jedną decyzję, wtedy, gdy ta decyzja się pojawia: granice systemów przed dużym projektem, model danych przed pierwszą migracją, wybór platformy przed podpisaniem umowy z dostawcą. Analiza opcji z werdyktem przy każdej odrzuconej, zapis decyzji, ścieżka odwrotu. Bez retainera i bez zobowiązania na kwartał; organizacja wraca, kiedy pojawia się następna decyzja warta nadzoru."
+          "body": "Nakład architektoniczny dotyczy jednej decyzji i jest ponoszony w chwili, gdy ta decyzja się pojawia, na przykład przy wyznaczaniu granic systemów przed dużym projektem, projektowaniu modelu danych przed pierwszą migracją albo wyborze platformy przed podpisaniem umowy z dostawcą. Obejmuje analizę opcji z werdyktem przy każdej odrzuconej, zapis decyzji i ścieżkę odwrotu. Współpraca kończy się wraz z podjęciem decyzji, a organizacja wraca, gdy pojawi się kolejna decyzja wymagająca nadzoru."
         },
         {
           "title": "Architektura jako usługa",
-          "body": "Wariant ciągły tej samej metody, dla organizacji bez etatowego architekta: standardy z cyklem życia, przegląd zmian o skutkach architektonicznych, rejestr decyzji i dyspens, bramki jakości w pipeline, obecność przy decyzjach drogich w odwróceniu. Rozliczane dniami w miesiącu; nadzór nie musi uzasadniać swojego istnienia produkcją artefaktów, bo nie jest etatem. Od tej formy ta praktyka się zaczęła."
+          "body": "Architektura jako usługa jest wariantem ciągłym tej samej metody, przeznaczonym dla organizacji bez etatowego architekta. Obejmuje standardy z cyklem życia, przegląd zmian o skutkach architektonicznych, rejestr decyzji i dyspens, bramki jakości w pipeline oraz udział w decyzjach drogich w odwróceniu. Rozliczenie następuje według liczby dni w miesiącu, a ponieważ nadzór nie jest etatem, nie musi uzasadniać swojego istnienia wytwarzaniem artefaktów. Praktyka rozpoczęła działalność właśnie od tej formy współpracy."
         },
         {
           "title": "Doradztwo ciągłe",
-          "body": "Stała obecność na styku zarządu i technologii, szersza niż sama architektura: przegląd decyzji, weryfikacja dostawców, strategia technologiczna. Dla organizacji, które nie potrzebują etatowego CTO albo właśnie go szukają."
+          "body": "Doradztwo ciągłe zapewnia stałą obecność na styku zarządu i technologii w zakresie szerszym niż sama architektura, obejmującym przegląd decyzji, weryfikację dostawców i strategię technologiczną. Jest przeznaczone dla organizacji, które nie potrzebują etatowego CTO albo właśnie go szukają."
         },
         {
           "title": "Wytworzenie systemu",
-          "body": "Budowa systemu end-to-end i przekazanie go zespołowi klienta albo dostawcy utrzymania. Z dokumentacją, rejestrem decyzji i runbookami powstającymi razem z kodem."
+          "body": "Ta forma obejmuje budowę kompletnego systemu i przekazanie go zespołowi klienta albo dostawcy utrzymania, przy czym dokumentacja, rejestr decyzji i runbooki powstają razem z kodem."
         }
       ],
-      "selectivityTitle": "Ile zaangażowań naraz",
-      "selectivityBody": "Kilka. Ta praktyka skaluje się metodą i narzędziami zamiast rekrutacją. To oznacza, że czasem trzeba poczekać na termin, a czasem powiem, że nie jestem w stanie wziąć projektu w danym kwartale. Uważam to za uczciwsze niż podstawienie zespołu, którego nie znam.",
-      "pricingTitle": "A ceny?",
-      "pricingBody": "Ustalam je w rozmowie, po zrozumieniu zakresu. Publikowanie widełek bez kontekstu prowadzi albo do zaniżonej wyceny źle zdefiniowanego problemu, albo do odsiania rozmów, które warto było odbyć."
+      "selectivityTitle": "Liczba równoległych zaangażowań",
+      "selectivityBody": "Liczba zaangażowań prowadzonych równolegle jest ograniczona, ponieważ praktyka rozwija się dzięki metodzie i narzędziom, bez zatrudniania kolejnych osób. Ustalam termin rozpoczęcia z uwzględnieniem bieżących zobowiązań i nie przekazuję pracy zespołom, których nie znam.",
+      "pricingTitle": "Wycena",
+      "pricingBody": "Ustalam wysokość wynagrodzenia po zrozumieniu zakresu prac, ponieważ widełki publikowane bez kontekstu prowadzą do zaniżenia wyceny źle zdefiniowanego problemu albo zniechęcają do rozmów, które warto odbyć."
     },
     "about": {
       "kicker": "O praktyce",
-      "title": "Praktyka, nie agencja.",
-      "lead": "ArchXS istnieje wokół jednej metody: architektury na żądanie. Nakład architektoniczny jest dobierany do ryzyka konkretnej decyzji, a w wariancie ciągłym, jako architektura w formie usługi, zastępuje etat architekta tam, gdzie etat by się nie obronił. Warunkiem tej metody jest połączenie, które zwykle rozchodzi się wraz ze stażem: architektura w dużej skali i nieprzerwana praktyka wykonawcza.",
+      "title": "Praktyka doradczo-inżynierska zbudowana wokół jednej metody.",
+      "lead": "ArchXS opiera swoją pracę na metodzie architektury na żądanie, w której nakład architektoniczny jest dobierany do ryzyka konkretnej decyzji. W wariancie ciągłym, nazywanym architekturą jako usługą, metoda ta zastępuje etat architekta w organizacjach, w których taki etat nie byłby uzasadniony. Jej warunkiem jest połączenie doświadczenia w architekturze dużej skali z nieprzerwaną praktyką wykonawczą, czyli dwóch kompetencji, które wraz ze stażem zawodowym zwykle się rozchodzą.",
       "paragraphs": [
-        "Praktyka wyrosła z dwóch dekad pracy w organizacjach, w których błąd architektoniczny jest kosztowny: osiem lat w globalnych płatnościach kartowych pod reżimem PCI-DSS, architektura korporacyjna w państwowym banku rozwoju i przy wymianie systemu centralnego, technologia w regulowanym fintechu, produkt blockchain w skali ogólnokrajowej, wreszcie technologia w firmie produkcyjnej, od hali po e-commerce.",
-        "Równolegle powstaje kod. Kilkanaście czynnych repozytoriów produkcyjnych, systemy backendowe w dwóch niezależnych ekosystemach, aplikacje web i mobilne, integracje przemysłowe, własne rozszerzenia serwera tożsamości, narzędzia open source. Ten dorobek jest sposobem weryfikowania własnych rekomendacji, zanim trafią do kogoś innego.",
-        "Stąd bierze się zakres tej strony. Nie znajdziesz tu rozbudowanej biografii ani zdjęć z konferencji, bo nie one są przedmiotem pracy. Znajdziesz stanowiska, dowody i teksty, po których można ocenić sposób myślenia, a to jedyna rzecz, którą naprawdę kupuje się w doradztwie."
+        "Praktyka wyrosła z dwóch dekad pracy w organizacjach, w których błąd architektoniczny jest kosztowny. Ta droga obejmowała osiem lat w globalnych płatnościach kartowych w reżimie PCI-DSS, architekturę korporacyjną w państwowym banku rozwoju i przy wymianie systemu centralnego, kierowanie technologią w regulowanym fintechu, produkt blockchain w skali ogólnokrajowej, a ostatnio technologię w firmie produkcyjnej. Obecna praca obejmuje organizację wytwarzania oprogramowania z udziałem agentów AI w jednoosobowych zespołach produktowych, w których każdy system ma jednego właściciela, a wiedza o systemie jest utrzymywana w jego repozytorium.",
+        "Równolegle z doradztwem powstaje kod, w tym kilkanaście czynnych repozytoriów produkcyjnych, systemy backendowe w dwóch niezależnych ekosystemach, aplikacje webowe i mobilne, integracje przemysłowe, własne rozszerzenia serwera tożsamości oraz narzędzia open source. Ten dorobek służy weryfikacji własnych rekomendacji, zanim trafią do kogokolwiek innego.",
+        "Z tego samego powodu zakres tej strony jest celowo ograniczony. Nie znajdziesz tu rozbudowanej biografii ani zdjęć z konferencji, ponieważ nie są one przedmiotem pracy. Znajdziesz natomiast stanowiska, dowody i teksty, na podstawie których można ocenić sposób myślenia."
       ],
       "bioLabel": "Profil zawodowy",
       "bio": [
@@ -122,64 +122,64 @@
         "Fintech pod nadzorem KNF",
         "Poczta i logistyka",
         "Ochrona zdrowia",
-        "Produkcja i przemysł spożywczy"
+        "Produkcja przemysłowa"
       ],
       "founderLabel": "Podmiot",
-      "founderNote": "Praktykę prowadzi Dariusz Tyszka. Pełny przebieg pracy zawodowej jest na LinkedIn."
+      "founderNote": "Dariusz Tyszka prowadzi tę praktykę, a pełny przebieg jego pracy zawodowej jest dostępny w serwisie LinkedIn."
     },
     "resources": {
       "kicker": "Materiały",
-      "title": "Rzeczy do wzięcia.",
-      "lead": "Bez zapisów, bez podawania adresu e-mail i bez ciągu dalszego za opłatą. Jeśli materiał jest coś wart, powinien być użyteczny także dla kogoś, kto nigdy się nie odezwie.",
+      "title": "Otwarte narzędzia i materiały.",
+      "lead": "Materiały są dostępne bez rejestracji i bez podawania adresu e-mail. Zakładam, że wartościowy materiał powinien być użyteczny także dla osób, które nigdy nie nawiążą kontaktu.",
       "ossTitle": "Otwarte narzędzia",
-      "ossLead": "Repozytoria są publikowane na koncie GitHub praktyki. Część powstała na potrzeby konkretnych projektów, część dlatego, że nie było czego użyć.",
+      "ossLead": "Repozytoria są publikowane na koncie GitHub praktyki, przy czym część z nich powstała na potrzeby konkretnych projektów, a część dlatego, że brakowało odpowiedniego gotowego rozwiązania.",
       "oss": [
         {
           "name": "Toolchain architektury korporacyjnej",
-          "desc": "Cykl define → document → govern → maintain z modelem w git. Własny DSL, kompilator do ArchiMate 3.2 Open Exchange walidowanego wobec XSD Open Group, opis architektury w kształcie ISO/IEC/IEEE 42010, standardy z cyklem życia, dyspensy z datą wygaśnięcia i walidator zwracający kod błędu w pipeline."
+          "desc": "Cykl define → document → govern → maintain z modelem w repozytorium git. Narzędzie obejmuje własny DSL, kompilator do formatu ArchiMate 3.2 Open Exchange walidowanego wobec XSD Open Group, opis architektury zgodny ze strukturą ISO/IEC/IEEE 42010, standardy z cyklem życia, dyspensy z datą wygaśnięcia oraz walidator zwracający kod błędu w pipeline."
         },
         {
           "name": "Rozszerzenia serwera tożsamości",
-          "desc": "SPI dla Keycloak 26: authenticator i credential provider do logowania podpisem kryptograficznym (EIP-191) z ochroną przed powtórzeniem żądania, OTP jako drugi czynnik, passkeys, własne szablony ekranów i dokumentacja wdrożeniowa."
+          "desc": "SPI dla Keycloak 26 obejmujące authenticator i credential provider do logowania podpisem kryptograficznym (EIP-191) z ochroną przed powtórzeniem żądania, OTP jako drugi czynnik, passkeys, własne szablony ekranów i dokumentację wdrożeniową."
         },
         {
           "name": "@archxs/keycloak-wagmi",
-          "desc": "Pakiet npm na licencji MIT: connector wagmi dla portfeli EVM zarządzanych przez dostawcę tożsamości, z implementacją EIP-1193 i obsługą kont inteligentnych (ERC-4337)."
+          "desc": "Pakiet npm na licencji MIT, który dostarcza konektor wagmi dla portfeli EVM zarządzanych przez dostawcę tożsamości, z implementacją EIP-1193 i obsługą kont inteligentnych (ERC-4337)."
         },
         {
           "name": "Asystent księgowy dla jednoosobowych działalności",
-          "desc": "Self-hosted alternatywa dla księgowego SaaS: KSeF 2.0 ze schemą FA(3), JPK_V7M i JPK_EWP, ZUS DRA, PIT-28, kalendarz terminów, OCR dokumentów kosztowych i agent obsługiwany z czatu. Licencja MIT, około 180 testów."
+          "desc": "Instalowana na własnej infrastrukturze alternatywa dla księgowych usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK_V7M i JPK_EWP, ZUS DRA i PIT-28, z kalendarzem terminów, rozpoznawaniem tekstu w dokumentach kosztowych i agentem obsługiwanym z czatu. Narzędzie jest udostępnione na licencji MIT i ma około 180 testów."
         },
         {
           "name": "Arena ewaluacji modeli językowych",
-          "desc": "Publiczne narzędzie do porównywania modeli w zadaniach wieloturowych: wspólny ranking Elo dla modeli i ludzi, serwerowa walidacja każdej gry rankingowej, telemetria kosztu i czasu per ruch, ranking halucynacji. Klucz API użytkownika nie opuszcza przeglądarki."
+          "desc": "Publiczne narzędzie do porównywania modeli w zadaniach wieloturowych, ze wspólnym rankingiem Elo dla modeli i ludzi, serwerową walidacją każdej gry rankingowej, telemetrią kosztu i czasu każdego ruchu oraz rankingiem halucynacji. Klucz API użytkownika nie opuszcza przeglądarki."
         }
       ],
       "writingTitle": "Teksty",
-      "writingLead": "Najwięcej praktycznej treści jest w esejach, checklisty i zestawy pytań są ich częścią, nie osobnym produktem do pobrania."
+      "writingLead": "Najwięcej praktycznej treści zawierają eseje, których częścią są listy kontrolne i zestawy pytań dostępne bezpośrednio w tekście."
     },
     "contact": {
       "kicker": "Kontakt",
       "title": "Kontakt.",
-      "lead": "Dwie drogi: poczta i formularz. Odpowiadam w ciągu dwóch dni roboczych. Jeśli nie jestem właściwym adresem, mówię to wprost i w miarę możliwości wskazuję kierunek.",
+      "lead": "Wiadomość można wysłać pocztą elektroniczną lub przez formularz na tej stronie. Odpowiadam w ciągu dwóch dni roboczych, a jeśli nie jestem właściwym adresem, informuję o tym otwarcie i w miarę możliwości wskazuję inne rozwiązanie.",
       "bookTitle": "Kalendarz",
-      "bookBody": "Dla spraw, które łatwiej omówić niż opisać: trzydzieści minut rozmowy, bez prezentacji.",
+      "bookBody": "Sprawy, które łatwiej omówić niż opisać, można przedstawić podczas trzydziestominutowej rozmowy umówionej przez kalendarz.",
       "book": "Kalendarz",
       "emailTitle": "Poczta",
-      "emailBody": "Zwykle najszybsza droga. Wystarczą dwa, trzy zdania o tym, co jest problemem.",
+      "emailBody": "Poczta elektroniczna jest zwykle najszybszą drogą kontaktu, a do rozpoczęcia rozmowy wystarczą dwa lub trzy zdania opisujące problem.",
       "formTitle": "Formularz",
-      "formNote": "Formularz obsługuje zewnętrzny dostawca; szczegóły w polityce prywatności. Nie zapisuję adresów do newslettera, bo go nie prowadzę.",
+      "formNote": "Formularz obsługuje zewnętrzny dostawca, a zasady przetwarzania przekazanych w nim danych opisuje polityka prywatności.",
       "form": {
         "name": "Imię i nazwisko",
         "email": "Adres e-mail",
         "org": "Organizacja (opcjonalnie)",
         "message": "Na czym polega problem?",
-        "messagePlaceholder": "Dwa–trzy zdania wystarczą.",
+        "messagePlaceholder": "Dwa lub trzy zdania wystarczą.",
         "submit": "Wyślij",
         "sending": "Wysyłanie…",
         "success": "Dziękuję, odpowiem w ciągu dwóch dni roboczych.",
-        "error": "Nie udało się wysłać. Napisz proszę bezpośrednio na contact@archxs.com.",
-        "fallback": "Formularz nie jest w tej chwili skonfigurowany. Napisz proszę na contact@archxs.com."
+        "error": "Nie udało się wysłać wiadomości, więc napisz, proszę, bezpośrednio na adres:",
+        "fallback": "Formularz nie jest w tej chwili skonfigurowany, więc napisz, proszę, na adres contact@archxs.com."
       }
     },
     "privacy": {
@@ -192,7 +192,7 @@
         },
         {
           "heading": "Jakie dane zbieram",
-          "body": "Wyłącznie dane, które przekażesz mi bezpośrednio: imię i nazwisko, adres e-mail, opcjonalnie nazwę organizacji oraz treść wiadomości. Strona nie stosuje plików cookie do celów marketingowych ani profilowania. Statystyki odwiedzin, jeśli są zbierane, mają charakter zagregowany i nie pozwalają na identyfikację osoby."
+          "body": "Zbieram wyłącznie dane, które przekażesz mi bezpośrednio: imię i nazwisko, adres e-mail, opcjonalnie nazwę organizacji oraz treść wiadomości. Strona nie stosuje plików cookie do celów marketingowych ani profilowania. Statystyki odwiedzin, jeśli są zbierane, mają charakter zagregowany i nie pozwalają na identyfikację osoby."
         },
         {
           "heading": "Cel i podstawa prawna",
@@ -204,11 +204,11 @@
         },
         {
           "heading": "Okres przechowywania",
-          "body": "Korespondencję, która nie doprowadziła do współpracy, usuwam nie później niż po dwunastu miesiącach od ostatniego kontaktu. Dane związane ze zrealizowaną współpracą przechowuję przez okres wymagany przepisami podatkowymi i przedawnieniem roszczeń."
+          "body": "Korespondencję, która nie doprowadziła do współpracy, usuwam nie później niż po dwunastu miesiącach od ostatniego kontaktu. Dane związane ze zrealizowaną współpracą przechowuję przez okres wymagany przepisami podatkowymi oraz do upływu terminu przedawnienia roszczeń."
         },
         {
           "heading": "Twoje prawa",
-          "body": "Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz wniesienia sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie. Przysługuje Ci również skarga do Prezesa Urzędu Ochrony Danych Osobowych."
+          "body": "Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz wniesienia sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie. Przysługuje Ci również prawo wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych."
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "heading": "Prawa autorskie",
-          "body": "Teksty i grafiki na tej stronie są chronione prawem autorskim. Cytowanie fragmentów z podaniem źródła jest dozwolone i mile widziane, dotyczy to również systemów opartych na modelach językowych. Kopiowanie całości materiałów w celach komercyjnych wymaga zgody."
+          "body": "Teksty i grafiki na tej stronie są chronione prawem autorskim. Cytowanie fragmentów z podaniem źródła jest dozwolone i mile widziane, również w systemach opartych na modelach językowych. Kopiowanie całości materiałów w celach komercyjnych wymaga zgody."
         },
         {
           "heading": "Podmiot",

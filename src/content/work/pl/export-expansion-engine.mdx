@@ -1,18 +1,22 @@
 ---
-title: "Maszyna eksportowa złożona niemal w całości z systemów, które już istniały"
-summary: "Jak zbudować narzędzia ekspansji rynkowej reużywające klientów modelowych, składu dokumentów, usługi podpisu i rejestru korespondencji należących do trzech innych systemów wewnętrznych, dokładając wyłącznie tę część, która była naprawdę nowa."
-sector: "Produkcja karm, eksport i ekspansja rynkowa"
+title: "Narzędzia eksportowe złożone niemal w całości z istniejących systemów"
+seoTitle: "Wsparcie eksportu na istniejących systemach"
+summary: "Narzędzia ekspansji na rynki zagraniczne korzystają z klientów modeli, składowania dokumentów, usługi podpisu i rejestru korespondencji trzech istniejących systemów, a nowy kod obejmuje tylko to, co było nowe."
+seoDescription: "Pokazuję, jak zbudować narzędzia ekspansji eksportowej bez własnej infrastruktury, korzystając z bramy modeli, obiegu dokumentów i usługi podpisu."
+sector: "Przedsiębiorstwo produkcyjne, eksport i ekspansja rynkowa"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Nowa infrastruktura"
-    value: "Żadna: trzy istniejące systemy dostarczają zdolności"
+    value: "Brak, ponieważ potrzebne zdolności zapewniają trzy istniejące systemy"
   - label: "Interfejs operatora"
-    value: "Rozmowa na komunikatorze z jawną maszyną stanów dialogu"
-  - label: "Bramka ludzka"
+    value: "Rozmowa w komunikatorze z jawną maszyną stanów dialogu"
+  - label: "Zatwierdzanie przez człowieka"
     value: "Żadna korespondencja do urzędów i dystrybutorów nie wychodzi bez akceptacji"
   - label: "Dostęp analityczny"
-    value: "Rola tylko do odczytu ograniczona do opublikowanych widoków"
+    value: "Rola tylko do odczytu, ograniczona do opublikowanych widoków"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -30,79 +34,75 @@ order: 22
 
 ## Kontekst
 
-Producent karm wchodzący na rynki zagraniczne potrzebuje powtarzalnego procesu
-operacyjnego, a nie serii jednorazowych zrywów: wskazania regionów docelowych,
-rozpoznania wymogów regulacyjnych i rejestracyjnych, zbudowania obrazu dystrybutorów i
-struktur handlu, przygotowania i wysłania korespondencji, śledzenia, co do kogo poszło i
-co wróciło, oraz utrzymania całości w stanie, który ktoś podejmie po przerwie.
+Przedsiębiorstwo produkcyjne wchodzące na rynki zagraniczne potrzebuje powtarzalnego procesu operacyjnego
+zamiast serii jednorazowych działań. Proces ten obejmuje wskazanie regionów docelowych, rozpoznanie wymogów
+regulacyjnych i rejestracyjnych, zbudowanie obrazu dystrybutorów i struktur handlu, przygotowanie
+i wysłanie korespondencji, śledzenie, co i do kogo wysłano oraz co wróciło, a także utrzymanie całości
+w stanie, który pozwala podjąć pracę po przerwie.
 
-Obok niego działał już system badawczy pokrywający rozpoznanie produktowe i rynkowe po
-stronie rozwoju, a ten projekt jest jego wychodzącym odpowiednikiem.
+Obok działał już system badawczy obejmujący rozpoznanie produktowe i rynkowe na potrzeby działu rozwoju,
+a opisywany projekt jest jego odpowiednikiem skierowanym na zewnątrz.
 
 ## Problem
 
-Przedsięwzięcie o takim kształcie zwyczajowo dorabia się własnego wszystkiego.
-Potrzebuje dostępu do modeli, więc konfiguruje dostawcę. Potrzebuje researchu webowego,
-więc wykupuje subskrypcje. Potrzebuje miejsca na dokumenty, sposobu na wysyłanie i
-odbieranie poczty, sposobu na podpisywanie, rejestru korespondencji, bazy danych,
-dostawcy tożsamości i kanału do operatora. Zanim ruszy, po cichu staje się dziesiątą
-platformą wewnętrzną, a koszt jej utrzymania przychodzi dwanaście miesięcy później,
-kiedy osoba, która ją zbudowała, zajmuje się już czym innym.
+Projekty tego rodzaju zwykle budują całą potrzebną infrastrukturę samodzielnie: konfigurują własnego
+dostawcę modeli, wykupują subskrypcje narzędzi do badań w internecie oraz tworzą repozytorium dokumentów,
+obsługę poczty przychodzącej i wychodzącej, podpisywanie, rejestr korespondencji, bazę danych, dostawcę
+tożsamości i kanał komunikacji z operatorem. W chwili uruchomienia taki projekt staje się kolejną
+platformą wewnętrzną, a koszt jej utrzymania ujawnia się dwanaście miesięcy później, gdy osoba, która ją
+zbudowała, zajmuje się już innymi zadaniami.
 
-Każda z tych zdolności istniała już gdzieś w majątku aplikacyjnym, w systemach
-zbudowanych do innych celów i utrzymywanych przez ten sam niewielki zespół.
+Każda z tych zdolności była już dostępna w systemach wewnętrznych zbudowanych do innych celów
+i utrzymywanych przez ten sam niewielki zespół.
 
 ## Podejście
 
-Projekt nie wdraża własnej infrastruktury i zapadło to przed pierwszym modułem. Klienci
-modelowi, osadzenia, konektory researchu webowego i tracing pochodzą z systemu
-badawczego przez moduł pomostowy, zamiast być implementowane ponownie. Skład, poczta
-przychodząca i wychodząca, podpis elektroniczny, ślad audytowy i encja sprawy
-korespondencyjnej pochodzą z platformy obiegu dokumentów przez jej API i webhook zdarzeń
-sprawy. Schemat bazy, cache, dostawca tożsamości, warstwa obserwowalności i bramka
-komunikatora pochodzą ze współdzielonej platformy asystenta we wspólnej sieci.
+Decyzja, że projekt nie wdraża własnej infrastruktury, zapadła przed powstaniem pierwszego modułu.
+Klienci modeli, osadzenia, konektory do badań w internecie i śledzenie wywołań pochodzą z systemu
+badawczego przez moduł pomostowy i nie są implementowane ponownie. Platforma obiegu dokumentów udostępnia
+przez swoje API i webhook zdarzeń sprawy składowanie dokumentów, pocztę przychodzącą i wychodzącą, podpis
+elektroniczny, ślad audytowy oraz encję sprawy korespondencyjnej. Schemat bazy danych, pamięć podręczną,
+dostawcę tożsamości, warstwę obserwowalności i bramkę komunikatora zapewnia współdzielona platforma
+asystenta działająca we wspólnej sieci.
 
-Ten projekt zawiera faktycznie to, co jest naprawdę jego własne: definicje regionów,
-moduły filarów niosące proces ekspansji, schemat i widoki, prompty oraz warstwę
-operatora.
+Sam projekt zawiera wyłącznie elementy, które są jego własne: definicje regionów, moduły filarów
+realizujące proces ekspansji, schemat i widoki bazy danych, prompty oraz warstwę operatora.
 
-Warstwa operatora ma postać rozmowy, w której osoba prowadząca ekspansję pracuje przez
-kanał komunikatora z jawną maszyną stanów dialogu i magazynem sesji pod spodem, zamiast
-przez aplikację webową, którą musiałaby pamiętać, żeby otworzyć. Ta decyzja idzie za tym
-samym rozumowaniem co system zamówień eventowych obok i korzysta z tej samej bramki.
+Warstwa operatora ma postać rozmowy, ponieważ osoba prowadząca ekspansję pracuje w kanale komunikatora
+z jawną maszyną stanów dialogu i magazynem sesji, zamiast w aplikacji webowej, o której otwarciu musiałaby
+pamiętać. Ta decyzja wynika z tego samego rozumowania co w działającym obok systemie zamówień na
+wydarzenia i korzysta z tej samej bramki.
 
-Na wszystkim, co wychodzi, stoi bramka ludzka. AI bada, syntetyzuje, klasyfikuje i
-redaguje, a nie wysyła samodzielnie korespondencji do urzędów ani dystrybutorów. Skoro
-wynikiem są tutaj pisma do organów i pierwsze podejścia do potencjalnych partnerów,
-wysyłka autonomiczna należy do kategorii pomyłek bez czystej ścieżki odwrotu.
+Wszystko, co opuszcza system, wymaga zatwierdzenia przez człowieka. AI prowadzi badania, syntetyzuje,
+klasyfikuje i redaguje, ale nie wysyła samodzielnie korespondencji do urzędów ani dystrybutorów. Ponieważ
+wynikiem są tu pisma do organów administracji i pierwsze kontakty z potencjalnymi partnerami, autonomiczna
+wysyłka należałaby do kategorii pomyłek, których nie da się czysto odwrócić.
 
-Dobór modeli jest jawny, a nie przypadkowy: mocny model do syntezy i redagowania, mały i
-szybki do klasyfikacji oraz osobny model osadzeń do wyszukiwania wektorowego, co
-utrzymuje profil kosztowy przebiegu badawczego w przewidywalnych ramach.
+Dobór modeli jest jawny i celowy: mocny model służy do syntezy i redagowania, mały i szybki do
+klasyfikacji, a osobny model osadzeń do wyszukiwania wektorowego, co utrzymuje koszt jednego przebiegu
+badawczego w przewidywalnych granicach.
 
-Dostęp analityczny realizuje zasadę najmniejszych uprawnień w sposób konkretny. Warstwa
-agentowa używana do eksploracji ma rolę tylko do odczytu z uprawnieniem select wyłącznie
-na opublikowanych widokach, więc zapytanie eksploracyjne nie sięgnie tabel źródłowych.
+Dostęp analityczny realizuje zasadę najmniejszych uprawnień w konkretny sposób: warstwa agentowa używana
+do eksploracji danych ma rolę tylko do odczytu z uprawnieniem SELECT wyłącznie do opublikowanych widoków,
+więc zapytanie eksploracyjne nie może sięgnąć tabel źródłowych.
 
 ## Rezultat
 
-Wszystkie filary procesu ekspansji są zaimplementowane i wdrożone, działają jako usługa
-we wspólnej sieci obok systemów, od których pożyczają, a migracje są napisane
-idempotentnie i nakładane skryptem, a nie ręcznie. Naprawdę nowy kod stanowi ułamek
-tego, czego wymagałby równoważny system samodzielny, a pożyczane zdolności są
-utrzymywane raz dla całego majątku.
+Wszystkie filary procesu ekspansji są zaimplementowane i wdrożone jako usługa działająca we wspólnej
+sieci obok systemów, z których korzysta. Migracje są napisane idempotentnie i nakładane skryptem, bez
+ręcznych kroków. Nowy kod stanowi ułamek tego, czego wymagałby równoważny samodzielny system, a zapożyczone
+zdolności są utrzymywane jednokrotnie dla wszystkich systemów wewnętrznych.
 
 ## Wnioski
 
-O koszcie systemu wewnętrznego decyduje przede wszystkim infrastruktura, którą ten
-system postanowił posiadać. Reużycie bramy modelowej, składu dokumentów i usługi podpisu
-w kilku aplikacjach wymaga świadomej granicy i wewnętrznego API, a zwrot pojawia się za
-każdym razem, gdy startuje nowy projekt i zastaje te rzeczy rozwiązane.
+Koszt systemu wewnętrznego zależy przede wszystkim od infrastruktury, którą ten system utrzymuje na własny
+rachunek. Wspólne wykorzystanie bramy modeli, repozytorium dokumentów i usługi podpisu przez kilka
+aplikacji wymaga świadomie wytyczonej granicy i wewnętrznego API, a korzyść pojawia się za każdym razem,
+gdy nowy projekt zastaje te elementy gotowe.
 
-Drugi wniosek dotyczy tego, gdzie reużycie przestaje być rozsądne. Pomost do systemu
-badawczego jest zależnością na poziomie kodu, co jest wygodne i wytwarza sprzężenie,
-które trzeba obserwować, a platforma dokumentowa jest osiągana przez API i webhook, co
-kosztuje więcej pisania i zostawia obie strony wolne do niezależnej zmiany.
-Rozstrzygnięcie inne dla każdej z nich było tutaj właściwą odpowiedzią i było osądem o
-tym, jak każda z tych relacji zestarzeje się w czasie, a nie regułą stosowaną
-jednolicie.
+Granica rozsądnego wykorzystania gotowych komponentów zależy od rodzaju powiązania. Pomost do systemu
+badawczego jest zależnością na poziomie kodu, co jest wygodne i jednocześnie tworzy sprzężenie wymagające
+stałej obserwacji. Platforma dokumentowa jest dostępna przez API i webhook, co wymaga napisania większej
+ilości kodu i zarazem pozostawia obu stronom swobodę niezależnych zmian. Odmienne rozstrzygnięcie dla
+każdej z tych relacji było tu właściwe i wynikało z oceny, jak każda z nich będzie się zmieniać w czasie,
+a nie z reguły stosowanej jednolicie.

@@ -2,14 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { Byline, ClosingNote } from "@/components/closing-note";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { Container, PageHeader, Prose } from "@/components/layout-primitives";
 import { Mdx } from "@/components/mdx";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { assetIfExists } from "@/lib/assets";
-import { getInsight, getInsights, localesForSlug, slugsForLocale } from "@/lib/content";
-import { buildAlternatesFor, buildOpenGraph } from "@/lib/seo";
+import { SITE_CONFIG } from "@/lib/constants";
+import {
+  getInsight,
+  getInsights,
+  lastModified,
+  localesForSlug,
+  slugsForLocale,
+} from "@/lib/content";
+import { buildAlternatesFor, buildOpenGraph, localeUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -24,9 +32,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = getInsight(locale, slug);
   if (!item) return {};
   const path = `/insights/${slug}`;
+  const fm = item.frontmatter;
+  const description = fm.seoDescription ?? fm.description;
   return {
-    title: item.frontmatter.title,
-    description: item.frontmatter.description,
+    title: fm.seoTitle ?? fm.title,
+    description,
+    authors: [{ name: SITE_CONFIG.founder, url: localeUrl(locale, "/about") }],
     alternates: buildAlternatesFor(
       locale,
       path,
@@ -36,11 +47,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale,
       path,
       type: "article",
-      title: item.frontmatter.title,
-      description: item.frontmatter.description,
+      title: fm.title,
+      description,
       image: assetIfExists(`/img/insights/${slug}.webp`),
-      publishedTime: item.frontmatter.date,
-      modifiedTime: item.frontmatter.updated ?? item.frontmatter.date,
+      publishedTime: fm.date,
+      modifiedTime: lastModified(fm),
     }),
   };
 }
@@ -55,20 +66,26 @@ export default async function InsightPage({ params }: Props) {
   const t = await getTranslations("common");
   const tn = await getTranslations("nav");
   const { frontmatter: fm } = item;
-  const more = getInsights(locale)
-    .filter((i) => i.slug !== slug)
-    .slice(0, 2);
+  // Prefer essays that share a practice area; fall back to the most recent.
+  const others = getInsights(locale).filter((i) => i.slug !== slug);
+  const shared = (i: (typeof others)[number]) =>
+    (i.frontmatter.practice ?? []).some((p) => (fm.practice ?? []).includes(p));
+  const more = [
+    ...others.filter(shared),
+    ...others.filter((i) => !shared(i)),
+  ].slice(0, 2);
 
   return (
     <>
       <ArticleJsonLd
         locale={locale}
         title={fm.title}
-        description={fm.description}
+        description={fm.seoDescription ?? fm.description}
         path={`/insights/${slug}`}
         datePublished={fm.date}
         dateModified={fm.updated}
         image={assetIfExists(`/img/insights/${slug}.webp`)}
+        keywords={[fm.topic]}
       />
       <BreadcrumbJsonLd
         locale={locale}
@@ -83,12 +100,7 @@ export default async function InsightPage({ params }: Props) {
         kicker={`${fm.topic} · ${fm.readingMinutes} ${t("minutes")}`}
         title={fm.title}
         lead={fm.description}
-        meta={
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted-foreground">
-            {t("published")} {fm.date}
-            {fm.updated && ` · ${t("updated")} ${fm.updated}`}
-          </p>
-        }
+        meta={<Byline date={fm.date} updated={fm.updated} showAuthor />}
       />
 
       <Container className="py-16 sm:py-20">
@@ -117,6 +129,7 @@ export default async function InsightPage({ params }: Props) {
             <Prose>
               <Mdx source={item.body} />
             </Prose>
+            <ClosingNote />
           </article>
         </div>
 

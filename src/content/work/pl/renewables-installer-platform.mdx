@@ -1,8 +1,12 @@
 ---
-title: "Platforma, na którą jedna strona wchodzi raz, a druga musi zaglądać codziennie"
-summary: "Jak zaplanować i zbudować platformę łączącą właścicieli domów z lokalnymi ekipami montującymi fotowoltaikę i magazyny energii, gdy to ekipy decydują, czy mapa będzie pełna, dlaczego katalog cen przeszedł z jednej z ostatnich faz do rdzenia MVP i jak druga specyfikacja, obejmująca sprzedaż i zaplecze firm montażowych, zmieściła się w tych samych modelach."
+title: "Platforma OZE, do której ekipy montażowe wracają codziennie"
+summary: "Platforma łączy właścicieli domów z lokalnymi ekipami montującymi fotowoltaikę i magazyny energii. Kolejność budowy wyznaczyły codzienne potrzeby ekip, a druga specyfikacja objęła sprzedaż i biuro firm."
+seoTitle: "Platforma dla ekip montażowych fotowoltaiki"
+seoDescription: "Opisuję platformę dla ekip fotowoltaicznych i ich klientów, w której alerty cenowe, statusy zapisane jako dane i outbox wyznaczyły kolejność budowy."
 sector: "Odnawialne źródła energii, platforma dla ekip montażowych"
 period: "2026"
+date: "2026-10-25"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Klienci"
@@ -10,7 +14,7 @@ metrics:
   - label: "Języki"
     value: "Polski i angielski dla klientów, ukraiński i rosyjski dla ekip"
   - label: "Migracje schematu"
-    value: "98 w dziewięć tygodni, każda z dokumentem checkpointu"
+    value: "98 w ciągu dziewięciu tygodni, każda z dokumentem punktu kontrolnego"
   - label: "Planowany koszt utrzymania"
     value: "≈ 15–30 € miesięcznie na jednym VPS"
 capabilities:
@@ -32,102 +36,114 @@ order: 15
 
 ## Kontekst
 
-Klient z rynku odnawialnych źródeł energii chciał platformy dla dwóch grup odbiorców. Właściciel domu,
-który szuka instalacji fotowoltaicznej, magazynu energii albo pompy ciepła, znajduje na mapie lokalną
-ekipę montażową i prowadzi z nią inwestycję w jednym miejscu. Ekipy dostają lekki CRM, kalendarz, pokój
-inwestycji wspólny z klientem, katalog cen hurtowni i dostęp do usług formalnych, takich jak wnioski do
-operatora sieci i dotacje. Jedna strona WWW, jedna aplikacja mobilna dla obu ról, jeden backend. Po
-siedmiu tygodniach zakres rozszerzył się ze znalezienia ekipy na prowadzenie firmy montażowej: jej
-zespołu sprzedaży, biura i montaży zamawianych u innych firm.
+Klient z rynku odnawialnych źródeł energii potrzebował platformy dla dwóch grup odbiorców. Właściciel
+domu, który szuka instalacji fotowoltaicznej, magazynu energii albo pompy ciepła, znajduje na mapie
+lokalną ekipę montażową i prowadzi z nią inwestycję w jednym miejscu. Ekipy otrzymują prosty CRM,
+kalendarz, pokój inwestycji współdzielony z klientem, katalog cen hurtowni i dostęp do usług formalnych,
+takich jak wnioski do operatora sieci i dotacje. Obie role obsługuje jedna strona internetowa, jedna
+aplikacja mobilna i jeden backend. Po siedmiu tygodniach zakres rozszerzył się z wyszukiwania ekipy na
+prowadzenie firmy montażowej, w tym jej zespołu sprzedaży, biura i montaży zamawianych u innych firm.
 
 ## Problem
 
-Mapa ekip jest warta dokładnie tyle, ile jej gęstość. Właściciel domu korzysta z takiej platformy kilka
-razy w życiu, więc wartość, którą znajdzie, zależy od tego, czy ekipy się zarejestrowały, aktualizują
-profile i szybko odpowiadają na zapytania. Ekipy nie zrobią żadnej z tych rzeczy dla narzędzia, które
-otwierają, gdy raz w miesiącu wpadnie zapytanie. Plan, który zaczyna od ścieżki klienta, czyli mapy,
-profilu i kontaktu, a codzienne narzędzia ekipy zostawia na później, dostarcza pustą mapę z
-dopracowaną wyszukiwarką.
+Wartość mapy ekip zależy od jej gęstości, ponieważ właściciel domu korzysta z takiej platformy kilka razy
+w życiu, a to, co na niej znajdzie, zależy od tego, czy ekipy się zarejestrowały, aktualizują profile
+i szybko odpowiadają na zapytania. Ekipy nie zrobią żadnej z tych rzeczy dla narzędzia, które otwierają
+raz w miesiącu, gdy pojawi się zapytanie. Plan, który zaczyna od ścieżki klienta (mapy, profilu
+i kontaktu), a codzienne narzędzia ekipy odkłada na później, prowadzi do pustej mapy z dopracowaną
+wyszukiwarką.
 
-Mój pierwszy plan robił mniej więcej to: katalog cen był w szóstej fazie planu sięgającego fazy ósmej.
-Klient przeszedł plan punkt po punkcie i nazwał to błędem produktowym, bo to alerty cenowe miały być
-powodem, dla którego ekipa codziennie otwiera aplikację. Klient miał rację, a ta poprawka zmieniła
-kolejność całej budowy.
+Mój pierwszy plan zakładał taką kolejność, ponieważ katalog cen znalazł się w fazie szóstej planu
+sięgającego fazy ósmej. Klient przeanalizował plan punkt po punkcie i uznał to za błąd produktowy,
+ponieważ to alerty cenowe miały skłaniać ekipy do codziennego otwierania aplikacji. Klient miał rację,
+a ta poprawka zmieniła kolejność całej budowy.
 
-Druga trudność polegała na tym, że procesu biznesowego nie dało się domknąć na starcie. Klient powiedział
-wprost, że statusy inwestycji będą doprecyzowywane z prawdziwymi użytkownikami: prośba o konkretne
-zdjęcia przed montażem, sprzęt w drodze, wgranie dokumentów pomontażowych. Pipeline zakodowany na sztywno
-według pierwszej specyfikacji byłby nieaktualny po miesiącu.
+Druga trudność wynikała z tego, że procesu biznesowego nie dało się w pełni zdefiniować na starcie. Klient
+zapowiedział, że statusy inwestycji będą doprecyzowywane z udziałem prawdziwych użytkowników, i podał
+przykłady takie jak prośba o konkretne zdjęcia przed montażem, sprzęt w drodze czy wgranie dokumentów
+pomontażowych. Ścieżka statusów zakodowana na sztywno według pierwszej specyfikacji byłaby nieaktualna po
+miesiącu.
 
 ## Podejście
 
-Katalog, ręczne promocje, obserwowanie produktów i alerty cenowe przeszły do rdzenia MVP, przed pokój
-inwestycji. Dashboard ekipy stał się centrum aplikacji i zaczyna się od alertów liczonych z istniejących
-danych, a nie zapisywanych: zapytanie bez odpowiedzi od 46 godzin, dwie osoby czekające na telefon, audyt
-o szesnastej, falownik tańszy o kilkaset złotych, brak protokołu w inwestycji. Każdy alert znika, gdy znika
-jego przyczyna, i prowadzi do miejsca, w którym sprawę się załatwia.
+Przeniosłem katalog, ręczne promocje, obserwowanie produktów i alerty cenowe do rdzenia MVP, przed pokój
+inwestycji. Pulpit ekipy stał się centrum aplikacji i otwiera się alertami obliczanymi na bieżąco
+z istniejących danych, bez ich osobnego zapisywania. Alert może dotyczyć na przykład zapytania bez
+odpowiedzi od 46 godzin, dwóch osób czekających na telefon, audytu o szesnastej, falownika tańszego
+o kilkaset złotych albo braku protokołu w inwestycji. Każdy alert znika wraz z ustąpieniem jego przyczyny
+i prowadzi do miejsca, w którym sprawę można rozwiązać.
 
-Alerty cenowe to miejsce, w którym poprawność kosztuje najwięcej, bo błędny alert uczy ignorować te
-właściwe. Wywołać je mogą tylko zweryfikowane oferty z aktywnych źródeł. Każdy rodzaj alertu, próg ceny,
-koniec promocji, nowa oferta, nowa promocja, spadek ceny, ma własny kursor po pierwszych zatwierdzeniach,
-więc włączenie alertu nie odtwarza historii, a ponownie zatwierdzona oferta nie powiadamia drugi raz. Gdy
-ta sama oferta pasuje do obserwowanego produktu i do obserwowanej kategorii, użytkownik dostaje jedno
-powiadomienie. Doręczenie idzie przez outbox zapisywany w tej samej transakcji co zmiana biznesowa, a
-zadanie wysyłki przed wysłaniem ponownie sprawdza ofertę, obserwację i preferencje kanałów, więc awaria
-dostawcy push nigdy nie cofa zatwierdzenia, a wycofana oferta nie trafia na telefon.
+Poprawność jest najkosztowniejsza w przypadku alertów cenowych, ponieważ błędny alert uczy użytkowników
+ignorować alerty prawidłowe. Alert może zostać wywołany wyłącznie przez zweryfikowaną ofertę z aktywnego
+źródła. Każdy rodzaj alertu (próg ceny, koniec promocji, nowa oferta, nowa promocja, spadek ceny) ma
+własny kursor po pierwszych zatwierdzeniach, więc włączenie alertu nie odtwarza historii, a ponownie
+zatwierdzona oferta nie wywołuje drugiego powiadomienia. Gdy ta sama oferta pasuje jednocześnie do
+obserwowanego produktu i do obserwowanej kategorii, użytkownik otrzymuje jedno powiadomienie. Doręczenie
+odbywa się przez outbox zapisywany w tej samej transakcji co zmiana biznesowa, a zadanie wysyłki przed
+wysłaniem ponownie sprawdza ofertę, obserwację i preferencje kanałów, dzięki czemu awaria dostawcy
+powiadomień push nigdy nie cofa zatwierdzenia, a wycofana oferta nie trafia na telefon.
 
-Statusy są danymi. Kod zna fazy i cztery statusy kotwiczne; wszystko pomiędzy żyje w tabelach, które
-administrator może zmieniać, zasilonych każdym statusem wymienionym przez klienta. Prośba o zdjęcia
-dostała od razu pełny model danych, a jej szczegółowe UX świadomie odłożyłem do chwili, gdy będzie na
-czym je testować.
+Statusy inwestycji są zapisane jako dane, ponieważ kod zna jedynie fazy i cztery statusy kotwiczne,
+a wszystkie statusy pośrednie znajdują się w tabelach, które administrator może modyfikować i które
+wstępnie wypełniłem każdym statusem wymienionym przez klienta. Prośba o zdjęcia otrzymała od razu pełny
+model danych, a szczegółowe projektowanie jej interfejsu świadomie odłożyłem do chwili, gdy będzie można
+je przetestować w praktyce.
 
-Dwie decyzje wynikały z samych ekip. Pracują po polsku, ukraińsku i rosyjsku, więc strona montera działa w
-tych językach, z cyrylicą w subsetach fontów i kontrolą zgodności kluczy tłumaczeń w CI. A baza ekipy to
-często czyjś dom, więc publiczna projekcja zawiera tylko punkt prezentacyjny, nigdy adres ani
-identyfikatory użytkowników. Wyszukiwanie mierzy rzeczywistą bazę zarówno względem promienia, jak i
-deklarowanego zasięgu, zwraca odległość zaokrągloną do pół kilometra, a strony publiczne renderują się bez
-cache wyników, żeby ukrycie profilu albo decyzja moderacji działały przy następnym żądaniu. Pusty wynik
-wyszukiwania nigdy nie jest wypełniany przykładowymi ekipami.
+Dwie decyzje wynikały bezpośrednio ze specyfiki ekip, a pierwsza z nich dotyczy języka: ekipy pracują po
+polsku, ukraińsku i rosyjsku, więc
+część aplikacji przeznaczona dla monterów działa w tych językach, z cyrylicą w podzbiorach fontów
+i kontrolą zgodności kluczy tłumaczeń w CI. Baza ekipy jest ponadto często czyimś domem, dlatego publiczna
+projekcja danych zawiera wyłącznie punkt prezentacyjny i nigdy nie ujawnia adresu ani identyfikatorów
+użytkowników. Wyszukiwanie mierzy odległość od rzeczywistej bazy zarówno względem promienia, jak
+i deklarowanego zasięgu, zwraca odległość zaokrągloną do pół kilometra, a strony publiczne są renderowane
+bez pamięci podręcznej wyników, aby ukrycie profilu albo decyzja moderacji obowiązywały od następnego
+żądania. Pusty wynik wyszukiwania nigdy nie jest uzupełniany przykładowymi ekipami.
 
-Platforma powtarza architekturę wcześniejszego marketplace'u, który dostarczyłem: ten sam wzorzec
-tożsamości, potok uploadu i wspólne ekrany web i mobile. Tam, gdzie tamten kod deklarował zasady, których
-w rzeczywistości nie stosował, rozstrzygnąłem każdą jawnie, na przykład umieszczając wszystkie decyzje o
-dostępie w jednej klasie polityki zamiast w setkach adnotacji przy metodach.
+Platforma wykorzystuje ponownie architekturę wcześniejszego marketplace'u, który dostarczyłem, w tym ten
+sam wzorzec tożsamości, potok przesyłania plików i wspólne ekrany dla wersji webowej i mobilnej. Tam,
+gdzie wcześniejszy kod deklarował zasady, których w rzeczywistości nie stosował, rozstrzygnąłem każdą
+z nich jawnie, na przykład umieszczając wszystkie decyzje o dostępie w jednej klasie polityki zamiast
+w setkach adnotacji przy metodach.
 
-Po siedmiu tygodniach klient przyniósł drugą specyfikację: szesnaście propozycji, które zmieniają
-platformę z miejsca, w którym szuka się ekipy, w system, na którym działa firma montażowa. Obejmuje
-sprzedawców pracujących przez telefon i w terenie, z licznikami pierwszego kontaktu 12 i 48 godzin oraz
-giełdą, na której zapytania przechodzą do innych osób; managerów z widokiem na swój zespół; biuro, które
-prowadzi umowy, zgłoszenia do operatora sieci, dotacje i rozliczenia jako sprawy z terminami; oferty z
-wariantami, budowane z cennika firmy z regułami komponentów i limitami rabatów; oraz montaże zamawiane u
-innej firmy, z negocjacją i terminem odpowiedzi. Sama specyfikacja przyjęła zasadę minimum zmian i
-rozszerzania istniejących modeli, a kod w większości na to pozwolił. Opór stawiał w trzech miejscach:
-każde zapytanie i każda inwestycja należały do ekipy, akceptacja oferty tworzyła inwestycję, a pipeline
-sprzedaży dopuszczał dowolne przejście między statusami. Żadne z nich nie wymagało przebudowy tabeli.
-Zapytania sprzedawcy należą do domyślnej ekipy firmy, akceptacja oferty stała się deklaracją wybranego
-wariantu, a inwestycja powstaje przy umowie, pipeline zaś dostał ścieżki filtrowane w serwisie. Elementy
-dotykające prawa stoją za przełącznikami. Położenie sprzedawcy jest odczytywane tylko wtedy, gdy
-aplikacja jest otwarta w trybie pracy, ze zgodą udzieloną tej konkretnej firmie; telefonia i podpis
-elektroniczny czekają za interfejsami dostawców, dopóki dostawcy nie zostaną wybrani; prowizje pozostają
-wyłączone do czasu opinii prawnej.
+Po siedmiu tygodniach klient przedstawił drugą specyfikację, obejmującą szesnaście propozycji, które
+przekształcają platformę z miejsca wyszukiwania ekipy w system, na którym opiera się działalność firmy
+montażowej. Specyfikacja dotyczy sprzedawców pracujących telefonicznie i w terenie, z licznikami pierwszego
+kontaktu (12 i 48 godzin) oraz giełdą, na której zapytania przechodzą do innych osób, a także menedżerów
+z widokiem na swój zespół i biura, które prowadzi umowy, zgłoszenia do operatora sieci, dotacje
+i rozliczenia jako sprawy z terminami. Obejmuje również oferty z wariantami, budowane z cennika firmy
+z regułami komponentów i limitami rabatów, oraz montaże zamawiane u innej firmy, z negocjacją i terminem
+odpowiedzi.
+
+Specyfikacja przyjęła zasadę minimalnych zmian i rozszerzania istniejących modeli, a kod w większości na
+to pozwolił. Trudności pojawiły się w trzech miejscach: każde zapytanie i każda inwestycja należały do
+ekipy, akceptacja oferty tworzyła inwestycję, a proces sprzedaży dopuszczał dowolne przejście między
+statusami. Żadne z tych miejsc nie wymagało przebudowy tabeli. Zapytania sprzedawcy należą teraz do
+domyślnej ekipy firmy, akceptacja oferty stała się deklaracją wybranego wariantu, inwestycja powstaje
+w chwili zawarcia umowy, a proces sprzedaży otrzymał ścieżki filtrowane w warstwie serwisowej. Elementy
+o skutkach prawnych są objęte przełącznikami funkcji. Położenie sprzedawcy jest odczytywane tylko wtedy,
+gdy aplikacja jest otwarta w trybie pracy i za zgodą udzieloną tej konkretnej firmie, telefonia i podpis
+elektroniczny czekają za interfejsami dostawców do czasu ich wyboru, a prowizje pozostają wyłączone do
+czasu uzyskania opinii prawnej.
 
 ## Rezultat
 
-Dziewięć tygodni po starcie faza fundamentu jest zamknięta, a pozostałe osiem jest częściowo wdrożonych:
-weryfikacja firm i publikacja ekip, wyszukiwanie i kontakt, CRM z zadaniami i przypomnieniami, katalog z
-pięcioma rodzajami alertów cenowych, pokój inwestycji z rozmową, dokumentami, prośbami o zdjęcia i
-formalnościami oraz panel administratora. Zakres sprzedaży, biura i B2B doszedł w piętnastu blokach, w
-przeglądarce i w aplikacji, we wszystkich czterech językach, a po nim trzy rundy uwag od testerów,
-administratora i kierownika sprzedaży. Dokumentacja projektu mówi wprost, że „wdrożone” oznacza kod i
-opisane testy, a nie gotowość produkcyjną. Testy aparatu i powiadomień push na urządzeniach, produkcyjne
-klucze płatności i SMS, wybór dostawców telefonii i podpisu, opinia prawna w sprawie prowizji oraz samo
-uruchomienie są jeszcze przed nami.
+Dziewięć tygodni po rozpoczęciu prac faza fundamentu jest zamknięta, a pozostałe osiem faz jest
+częściowo wdrożonych. Obejmują one weryfikację firm i publikację profili ekip, wyszukiwanie i kontakt, CRM
+z zadaniami i przypomnieniami, katalog z pięcioma rodzajami alertów cenowych, pokój inwestycji z rozmową,
+dokumentami, prośbami o zdjęcia i formalnościami oraz panel administratora. Zakres sprzedaży, biura
+i współpracy B2B został dodany w piętnastu blokach, w przeglądarce i w aplikacji, we wszystkich czterech
+językach, po czym odbyły się trzy rundy uwag od testerów, administratora i kierownika sprzedaży.
+Dokumentacja projektu stanowi, że status „wdrożone” oznacza kod i opisane testy i nie oznacza gotowości
+produkcyjnej. Testy aparatu i powiadomień push na urządzeniach, produkcyjne klucze płatności i SMS, wybór
+dostawców telefonii i podpisu, opinia prawna w sprawie prowizji oraz samo uruchomienie są jeszcze przed
+nami.
 
 ## Wnioski
 
-Na platformie dwustronnej strona, która wraca codziennie, jest produktem, a strona, która przychodzi raz,
-jest dystrybucją. Kolejność budowy powinna iść za tą stroną, która musi wracać.
+Na platformie dwustronnej właściwym produktem jest narzędzie dla strony, która wraca codziennie, a strona
+korzystająca z platformy sporadycznie stanowi kanał dystrybucji. Kolejność budowy powinna więc wynikać
+z potrzeb strony, która musi regularnie wracać.
 
-Drugi wniosek dotyczy planów. Najcenniejszy przegląd tej architektury przyszedł od klienta, który czytał
-plan na tyle konkretny, że dało się z nim nie zgodzić, aż do fazy, w której mieszkał katalog. Bardziej
-ogólnikowy plan przetrwałby tę lekturę i zawiódł później, w użyciu.
+Najcenniejszy przegląd tej architektury przeprowadził klient, który czytał plan na tyle konkretny, że
+można było się z nim nie zgodzić, aż do poziomu fazy, w której znalazł się katalog. Plan bardziej
+ogólnikowy przeszedłby tę lekturę bez uwag i zawiódłby później, podczas użytkowania.

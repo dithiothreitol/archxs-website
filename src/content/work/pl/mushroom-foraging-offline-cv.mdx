@@ -1,16 +1,20 @@
 ---
 title: "Wizja komputerowa, która musi działać tam, gdzie nie ma zasięgu"
-summary: "Jak uruchomić detekcję i identyfikację gatunku w całości na telefonie, offline w lesie, z pewnością skalibrowaną zamiast ozdobnej i gatunkami podobnymi pokazanymi przy każdym wyniku."
+summary: "Grzybiarz to aplikacja, w której detekcja i identyfikacja gatunku grzyba mają działać w całości na telefonie, bez zasięgu w lesie, ze skalibrowaną pewnością i gatunkami mylącymi przy każdym wyniku."
+seoTitle: "Rozpoznawanie grzybów offline na telefonie"
+seoDescription: "Opisuję aplikację do rozpoznawania grzybów działającą bez zasięgu, ze skalibrowaną pewnością, parami gatunków mylących i ochroną miejsc zbioru."
 sector: "Produkty własne, mobile i wizja komputerowa"
 period: "2026–2027"
+date: "2026-08-08"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Dane referencyjne"
-    value: "125 gatunków, 130 par mylących"
+    value: "125 gatunków i 130 par gatunków mylących"
   - label: "Wymóg offline"
     value: "Inferencja, mapy i baza na telefonie"
   - label: "Stan"
-    value: "W budowie, podsystemy wdrożone"
+    value: "W budowie, część podsystemów działa"
 capabilities:
   - "Applied AI"
   - "Cyberbezpieczeństwo i tożsamość"
@@ -29,81 +33,82 @@ order: 28
 
 ## Kontekst
 
-Grzybiarz to mój własny produkt: aplikacja mobilna, która pomaga wypatrzeć owocniki w
-ściółce leśnej i wspiera identyfikację gatunku przez porównanie z gatunkami trującymi,
-z którymi da się go pomylić. Jest w budowie, z premierą celowaną na jesień 2027; kilka
-podsystemów jest skończonych i działa, a domykaną częścią jest potok wizyjny na urządzeniu.
+Grzybiarz to mój własny produkt: aplikacja mobilna, która pomaga dostrzec owocniki w ściółce leśnej
+i wspiera identyfikację gatunku przez porównanie z gatunkami trującymi, z którymi można go pomylić.
+Aplikacja jest w budowie, a jej premierę zaplanowałem na jesień 2027 roku. Kilka podsystemów jest
+ukończonych i działa, a do zamknięcia pozostaje potok wizyjny działający na urządzeniu.
 
 ## Problem
 
-Wszystko kształtują dwa ograniczenia i oba są nietypowe.
+Na architekturę produktu wpływają przede wszystkim dwa nietypowe ograniczenia. Pierwsze wynika z tego, że
+w lesie zasięgu nie ma wcale, więc produkt, który do udzielenia odpowiedzi potrzebuje serwera, jest
+bezużyteczny w miejscu, w którym się z niego korzysta. Inferencja, mapa, baza gatunków i cały zapis sesji
+muszą zatem znajdować się na telefonie.
 
-W lesie nie ma zasięgu, a trafnym słowem jest żaden, a nie słaby: w momencie, w którym produkt potrzebuje
-serwera, żeby odpowiedzieć, jest bezużyteczny dokładnie tam, gdzie się go używa. Więc
-inferencja, mapa, baza gatunków i cały zapis sesji muszą mieszkać na telefonie.
+Drugie ograniczenie polega na tym, że wymagany poziom trafności wyznacza dziedzina. Kilka gatunków
+jadalnych ma sobowtóry różniące się szczegółami, których pojedyncze zdjęcie może w ogóle nie uchwycić,
+a ta różnica ma istotne znaczenie. Wyklucza to typową strukturę konsumenckiej funkcji AI, w której model
+zwraca najbardziej prawdopodobny wynik z procentem obok, a interfejs pozwala, aby ten procent zastąpił
+wiedzę.
 
-Drugie ograniczenie: poprzeczkę trafności ustawia dziedzina, a nie gust. Kilka gatunków
-jadalnych ma sobowtóry różniące się szczegółami, których pojedyncze zdjęcie może w ogóle nie
-uchwycić, a ta różnica ma znaczenie. To wyklucza zwykły kształt konsumenckiej funkcji AI, w
-którym model zwraca najlepsze przypuszczenie z procentem obok, a interfejs pozwala temu
-procentowi zastąpić wiedzę.
-
-Jest trzecie ograniczenie, które pojawia się dopiero przy grzybiarzach. Nikt nie zdradza swoich miejsc zbioru. Funkcja społecznościowa publikująca lokalizacje to funkcja, której nikt nie
-włączy, a taka, która publikuje je po cichu, jest zdradą.
+Trzecie ograniczenie wynika ze zwyczajów grzybiarzy, którzy nie ujawniają swoich miejsc zbioru. Nikt nie
+włączyłby funkcji społecznościowej publikującej lokalizacje, a funkcja publikująca je bez wiedzy
+użytkownika byłaby nadużyciem jego zaufania.
 
 ## Podejście
 
-Produkt jest ustawiony jako asystent, nie wyrocznia, i pilnuje tego architektura, a nie
-formułka o odpowiedzialności. Każda identyfikacja pokazywana jest ze skalibrowaną pewnością,
-obok gatunków trujących, z którymi da się ją pomylić, i cech morfologicznych, które je
-rozdzielają: odkop podstawę trzonu i sprawdź pochwę, zobacz kolor blaszek. Dane referencyjne
-są zbudowane dokładnie pod to: około stu dwudziestu pięciu gatunków i sto trzydzieści par
-mylących, każda z wypisanymi cechami różnicującymi i oznaczeniem wagi, żeby interfejs
-traktował te najpoważniejsze inaczej. Model zawęża pytanie; odpowiada człowiek, który trzyma
-grzyba w ręku.
+Produkt jest zaprojektowany jako asystent wspierający decyzję człowieka, a tę rolę egzekwuje architektura
+zamiast klauzuli o wyłączeniu odpowiedzialności. Każda identyfikacja jest prezentowana ze skalibrowaną
+pewnością, obok gatunków trujących, z którymi można ją pomylić, oraz cech morfologicznych, które je
+odróżniają, takich jak pochwa widoczna po odkopaniu podstawy trzonu czy kolor blaszek. Przygotowałem dane
+referencyjne z myślą o tym zadaniu: obejmują około stu dwudziestu pięciu gatunków i sto trzydzieści par
+gatunków mylących, z których każda ma opisane cechy różnicujące i oznaczenie wagi, dzięki czemu interfejs
+inaczej traktuje pomyłki najgroźniejsze. Model zawęża pytanie, a odpowiedzi udziela człowiek, który
+trzyma grzyba w ręku.
 
-Kalibracja jest traktowana jak funkcja: temperature scaling, jawna opcja odmowy i wykrywanie
-próbek spoza rozkładu, żeby „nie wiem" było wynikiem pierwszej kategorii, a nie niskim
-słupkiem na wykresie. Zdjęcie czegoś, czego model nigdy nie widział w treningu, ma polec
-głośno, a nie wylądować na najbliższym gatunku.
+Traktuję kalibrację jako osobną funkcję produktu, na którą składają się skalowanie temperatury
+(temperature scaling), jawna opcja odmowy i wykrywanie próbek spoza rozkładu, dzięki czemu odpowiedź
+„nie wiem” jest pełnoprawnym wynikiem zamiast niskiego słupka na wykresie. Zdjęcie obiektu, którego model
+nigdy nie widział podczas treningu, ma zostać wyraźnie odrzucone i nie może zostać przypisane do
+najbliższego gatunku.
 
-Najbardziej pouczający wynik inżynierski dał potok on-device. Kwantyzacja detektora do INT8
-zmniejszyłaby model o połowę i tutaj nie działa: głowa emituje pudełka, pewności i
-współczynniki masek sklejone w jeden tensor, więc dzielą skalę kwantyzacji. Pudełka w
-pikselach narzucają krok około 2,5, po czym każda pewność z zakresu od zera do jedynki
-zaokrągla się do zera. Zostało to zmierzone na wyeksportowanym grafie, a nie założone, i
-odpowiedzią było wydanie fp32 na mniejszym backbone zamiast skwantyzowanego modelu, który
-nie zwraca nic.
+Najbardziej pouczający wynik inżynierski przyniosła praca nad potokiem działającym na urządzeniu.
+Kwantyzacja detektora do INT8 zmniejszyłaby model o połowę, ale w tym przypadku nie działa, ponieważ
+głowa modelu zwraca ramki ograniczające, pewności i współczynniki masek połączone w jeden tensor, przez co
+dzielą one wspólną skalę kwantyzacji. Współrzędne ramek wyrażone w pikselach wymuszają krok około 2,5,
+a wtedy każda pewność z zakresu od zera do jedynki zostaje zaokrąglona do zera. Zmierzyłem to na
+wyeksportowanym grafie, zamiast przyjmować założenie, i w rezultacie wybrałem model fp32 z mniejszym
+szkieletem (backbone) w miejsce skwantyzowanego modelu, który nie zwraca żadnych wyników.
 
-Prywatność zaprojektowałem wokół tego, co grzybiarze naprawdę robią. Nie ma kont: tożsamość
-jest anonimowa, z kodem odzyskiwania haszowanym Argon2id i spalanym przy pierwszym użyciu,
-zrobionym jako SPI Keycloaka, żeby backend nadal miał jednego dostawcę tożsamości, a nie
-własnoręcznie zszytego. GPS jest usuwany z EXIF zdjęcia przed zapisem pliku. Znalezisko
-udostępnione publicznie jest po stronie serwera przesuwane losowo do dwustu metrów i
-sprowadzane do komórki H3, więc mapa społeczności pokazuje, gdzie idzie sezon, nie pokazując
-niczyjego miejsca.
+Zaprojektowałem ochronę prywatności zgodnie z rzeczywistymi zwyczajami grzybiarzy. Aplikacja nie wymaga
+kont, ponieważ tożsamość jest anonimowa, a kod odzyskiwania jest haszowany algorytmem Argon2id
+i unieważniany po pierwszym użyciu. Zrealizowałem ten mechanizm jako SPI Keycloaka, aby backend nadal
+korzystał z jednego dostawcy tożsamości zamiast z rozwiązania napisanego samodzielnie. Dane GPS są
+usuwane z metadanych EXIF zdjęcia przed zapisaniem pliku. Znalezisko udostępnione publicznie jest po
+stronie serwera losowo przesuwane o maksymalnie dwieście metrów i sprowadzane do komórki H3, dzięki czemu
+mapa społeczności pokazuje przebieg sezonu bez ujawniania czyichkolwiek miejsc zbioru.
 
 ## Rezultat
 
-Skończone i działające jest: podsystem sesji grzybobrania z śledzeniem GPS, rejestracją w tle
-i rekordami osobistymi; w pełni offline'owe mapy Polski na MapLibre i PMTiles; lokalna baza;
-backend społecznościowy na Quarkusie z anonimowym uwierzytelnieniem; oraz około trzydziestu
-ekranów cross-platform dzielonych przez aplikację mobilną i webową. Pokrywa to blisko tysiąc
-sto testów TypeScript i zestaw testów po stronie Javy.
+Ukończone i działające są następujące elementy: podsystem sesji grzybobrania ze śledzeniem GPS, rejestracją
+w tle i rekordami osobistymi, mapy Polski działające w pełni offline dzięki MapLibre i PMTiles, lokalna
+baza danych, backend społecznościowy na Quarkusie z anonimowym uwierzytelnianiem oraz około trzydziestu
+ekranów wieloplatformowych współdzielonych przez aplikację mobilną i webową. Elementy te pokrywa blisko
+tysiąc sto testów w TypeScripcie oraz zestaw testów po stronie Javy.
 
-Nieskończona, i trzeba to powiedzieć wprost, jest ta część, od której produkt bierze nazwę.
-Detektor i klasyfikator są zintegrowane i budują się na urządzeniu, toolchain eksportu jest
-rozstrzygnięty, a pomiar akceptacyjny liczby klatek na fizycznym sprzęcie wciąż przed mną.
-Funkcja wizyjna niezmierzona na prawdziwym telefonie w prawdziwym świetle jest planem, a nie
-zdolnością.
+Część, od której produkt bierze nazwę, pozostaje nieukończona: detektor i klasyfikator są zintegrowane
+i budują się na urządzeniu, łańcuch narzędzi do eksportu jest wybrany, a pomiar akceptacyjny liczby klatek
+na sekundę na fizycznym sprzęcie wciąż jest przede mną. Funkcja wizyjna, której nie zmierzono na
+prawdziwym telefonie w rzeczywistych warunkach oświetleniowych, pozostaje planem i nie stanowi jeszcze
+gotowej zdolności produktu.
 
 ## Wnioski
 
-W dziedzinie, w której ostateczną decyzję podejmuje użytkownik, użyteczne pytanie nie brzmi,
-jak podnieść trafność, tylko co system robi, kiedy nie jest pewny. Zaprojektowana,
-skalibrowana i widoczna odmowa jest warta więcej niż kilka punktów trafności top-1, bo to
-decyzja użytkownika jest tą istotną, a interfejs albo ją wspiera, albo ją zastępuje.
+W dziedzinie, w której ostateczną decyzję podejmuje użytkownik, najważniejsze pytanie dotyczy zachowania
+systemu w sytuacji niepewności. Zaprojektowana, skalibrowana i widoczna odmowa jest warta więcej niż kilka
+punktów trafności top-1, ponieważ istotna jest decyzja użytkownika, a interfejs może ją wspierać albo
+zastępować.
 
-Drugi wniosek jest węższy i kosztował mnie czas: kwantyzacja nie jest ustawieniem. Jest
-decyzją numeryczną dotyczącą konkretnego grafu i na tym grafie trzeba ją zmierzyć. Moja
-poległa z powodu, przed którym nic w dokumentacji by nie ostrzegło.
+Węższy wniosek, którego wyciągnięcie zajęło mi dużo czasu, dotyczy kwantyzacji. Jest ona decyzją
+numeryczną dotyczącą konkretnego grafu i trzeba ją zmierzyć na tym samym grafie, ponieważ moja próba
+zakończyła się niepowodzeniem z powodu, przed którym nie ostrzegała żadna dokumentacja.

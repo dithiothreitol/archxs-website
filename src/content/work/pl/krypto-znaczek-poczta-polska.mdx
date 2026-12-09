@@ -1,12 +1,16 @@
 ---
 title: "Znaczek pocztowy na blockchainie dla klienta bez portfela"
-summary: "Jak wydać emisję filatelistyczną z odpowiednikiem na blockchainie, nie tracąc statusu regulowanego znaczka i nie wymagając od kupującego wiedzy o kryptowalutach."
+summary: "Emisja filatelistyczna Poczty Polskiej otrzymała odpowiednik na blockchainie, zachowując status regulowanego znaczka i nie wymagając od kupującego wiedzy o kryptowalutach."
+seoTitle: "Polski Znaczek Krypto, emisja NFT Poczty Polskiej"
+seoDescription: "Opisuję, jak Poczta Polska wydała znaczek z odpowiednikiem NFT, który zachował status prawny i był dostępny dla klientów bez portfela kryptowalutowego."
 sector: "Operator pocztowy, skala krajowa"
 period: "2023–2024"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Skala organizacji"
-    value: "80 000+ pracowników"
+    value: "Ponad 80 000 pracowników"
   - label: "Zasięg produktu"
     value: "Ogólnokrajowy"
   - label: "Zakres prowadzenia"
@@ -28,68 +32,73 @@ order: 3
 
 ## Kontekst
 
-Poczta Polska jest narodowym operatorem pocztowym i organizacją, w której pracuje ponad 80 000 osób.
-Znaczek pocztowy nie jest w niej pamiątką ani gadżetem: to instrument o statusie regulowanym, z własnym
-kalendarzem emisji, nakładem i rygorem filatelistycznym. Polski Znaczek Krypto powstał jako emisja,
-której odpowiednik cyfrowy żyje na blockchainie. Prowadziłem ten projekt od koncepcji do wejścia na
-rynek, odpowiadając za całość: biznes, technologię, obszar prawny i partnerów zewnętrznych.
+Poczta Polska jest narodowym operatorem pocztowym i organizacją zatrudniającą ponad 80 000 osób. Znaczek
+pocztowy ma w niej status instrumentu regulowanego, z własnym kalendarzem emisji, nakładem i rygorem
+filatelistycznym, i nie jest traktowany jako pamiątka ani gadżet. Polski Znaczek Krypto powstał jako
+emisja, której cyfrowy odpowiednik jest zapisany na blockchainie. Prowadziłem ten projekt od koncepcji do
+wejścia na rynek i odpowiadałem za całość: część biznesową, technologię, obszar prawny i współpracę
+z partnerami zewnętrznymi.
 
 ## Problem
 
-Spotkały się trzy zestawy wymagań, które normalnie nie występują razem. Filatelistyka narzuca dyscyplinę
-emisji, co jest w nakładzie, jak jest numerowane, co jest, a co nie jest znaczkiem. Prawo określa, czym
-jest znak opłaty pocztowej i co operator może z nim zrobić. Technologia blockchain narzuca swoje: zapis
-jest nieodwracalny, a błąd w emisji nie da się wycofać erratą.
+W projekcie zetknęły się trzy zestawy wymagań, które zwykle nie występują razem. Filatelistyka narzuca
+dyscyplinę emisji, czyli określa, co wchodzi w skład nakładu, w jaki sposób jest numerowane i co jest
+znaczkiem. Prawo określa, czym jest znak opłaty pocztowej i co operator może z nim zrobić. Technologia
+blockchain wnosi własne ograniczenie, ponieważ zapis jest nieodwracalny, a błędu w emisji nie można
+wycofać erratą.
 
-Oczywiste rozwiązanie, potraktować emisję jak zbiórkę NFT: wypuścić kolekcję, wystawić ją na rynku
-wtórnym, kazać kupującemu podłączyć portfel, nie działało z jednego powodu. Zakłada odbiorcę, który już
-ma portfel, rozumie klucze prywatne i akceptuje nieodwracalność. Rzeczywisty odbiorca stał przy okienku
-w placówce pocztowej albo kupował w sklepie filatelistycznym i nie miał żadnego z tych trzech. Każda
-architektura, która wymagała od niego zmiany nawyku zakupowego, była w praktyce architekturą bez rynku.
+Potraktowanie emisji jak typowej premiery kolekcji NFT, czyli wybicie kolekcji, wystawienie jej na rynku
+wtórnym i poproszenie kupującego o podłączenie portfela, nie mogło się sprawdzić, ponieważ zakłada
+odbiorcę, który ma już portfel, rozumie klucze prywatne i akceptuje nieodwracalność transakcji.
+Rzeczywisty odbiorca stał przy okienku w placówce pocztowej albo kupował w sklepie filatelistycznym i nie
+spełniał żadnego z tych trzech warunków. Każda architektura wymagająca od niego zmiany nawyków zakupowych
+byłaby w praktyce architekturą pozbawioną rynku.
 
 ## Podejście
 
-Kolejność decyzji odwróciłem względem typowego projektu blockchainowego. Najpierw ustalałem, co
-produkt musi spełnić prawnie i filatelistycznie, a dopiero z tych ograniczeń wyprowadzałem wybory
-technologiczne. Z tej kolejności wynikły trzy zasady.
+Odwróciłem kolejność decyzji typową dla projektów blockchainowych: najpierw ustaliłem, jakie wymagania
+prawne i filatelistyczne musi spełnić produkt, a dopiero z tych ograniczeń wyprowadziłem wybory
+technologiczne, z czego wynikły trzy zasady.
 
-Pierwsza: część fizyczna pozostaje pełnoprawnym znaczkiem, a token jest jej odpowiednikiem, nie
-zamiennikiem. To wykluczyło warianty, w których wartość pocztowa przenosi się na łańcuch.
+Zgodnie z pierwszą zasadą część fizyczna pozostaje pełnoprawnym znaczkiem, a token pełni wyłącznie
+funkcję jej cyfrowego odpowiednika, co wykluczyło warianty, w których wartość pocztowa przenosi się na
+łańcuch.
 
-Druga: zakup musi działać w kanale, który klient już zna, z płatnością w formie, której już używa.
-Portfel kryptowalutowy nie mógł być warunkiem wstępnym transakcji, musiał być czymś, do czego klient
-dochodzi po zakupie, jeśli chce.
+Druga zasada wymagała, aby zakup odbywał się w kanale, który klient już zna, z płatnością w formie,
+z której już korzysta. Portfel kryptowalutowy nie mógł być warunkiem wstępnym transakcji i miał pozostać
+rozwiązaniem, do którego klient może dojść po zakupie, jeśli zechce.
 
-Trzecia: cechy emisji zapisuję tam, gdzie są weryfikowalne, czyli w smart kontrakcie. Cyfrowy
-odpowiednik ma być poddany tej samej dyscyplinie nakładu i numeracji co papierowy, inaczej pozostaje samym obrazkiem.
+Trzecia zasada dotyczyła cech emisji, które zapisałem tam, gdzie można je zweryfikować, czyli w smart
+kontrakcie. Cyfrowy odpowiednik podlega tej samej dyscyplinie nakładu i numeracji co znaczek papierowy,
+ponieważ bez niej byłby jedynie obrazem.
 
-Konsekwencją tych zasad była praca, której w harmonogramach projektów technologicznych zwykle nie ma:
-materiały wyjaśniające dla obsługi klienta i dla placówek. Pierwsze pytanie, na które produkt musiał
-odpowiedzieć, nie brzmiało „na jakim łańcuchu", a „co powiedzieć osobie przy okienku, która pyta, co
-właściwie kupuje". Traktowałem to jako strumień prac, nie jako dodatek na końcu.
+Konsekwencją tych zasad była praca, której harmonogramy projektów technologicznych zwykle nie przewidują,
+czyli przygotowanie materiałów wyjaśniających dla obsługi klienta i dla placówek, prowadzone jako osobny
+strumień prac. Pierwsze pytanie, na które produkt musiał odpowiedzieć, dotyczyło tego, co powiedzieć
+osobie przy okienku, która pyta, co właściwie kupuje, i miało pierwszeństwo przed wyborem łańcucha.
 
-Świadomie przyjąłem przy tym dwa koszty. Nie budowałem własnego rynku wtórnego, więc operator nie składa
-żadnej obietnicy dotyczącej płynności ani ceny. Oraz: wygoda zakupu bez portfela oznacza, że część
-odbiorców zetknie się z realnym posiadaniem klucza później, a nie w momencie zakupu. To kompromis na
-rzecz zasięgu, a nie przeoczenie.
+Przyjąłem przy tym świadomie dwa koszty: nie budowałem własnego rynku wtórnego, więc operator nie składa
+żadnej obietnicy dotyczącej płynności ani ceny, a zakup bez portfela oznacza, że część odbiorców zetknie
+się z rzeczywistym posiadaniem klucza dopiero po zakupie. Ten drugi kompromis wynikał z dążenia do jak
+największego zasięgu i był świadomą decyzją projektową.
 
 ## Rezultat
 
-Produkt trafił na rynek jako publiczna emisja narodowego operatora pocztowego, dostępna w skali całego
-kraju, ze stroną produktową pod adresem nft.poczta-polska.pl. Dedykowany serwis emisji zakończył już
-życie razem z kampanią, co jest zwykłym losem stron kampanijnych; z publicznych śladów zostały relacje
+Produkt trafił na rynek jako publiczna emisja narodowego operatora pocztowego, dostępna w całym kraju, ze
+stroną produktową pod adresem nft.poczta-polska.pl. Dedykowany serwis emisji został wyłączony wraz
+z zakończeniem kampanii, co jest typowe dla stron kampanijnych, a z publicznych śladów pozostały relacje
 prasowe z premiery.
 
-Poza samym wydaniem powstał precedens organizacyjny: instytucja o stuletniej praktyce emisyjnej ma
-przetartą ścieżkę uzgodnienia produktu cyfrowego między obszarem filatelistycznym, prawnym,
-handlowym i technologicznym.
+Poza samym wydaniem powstał precedens organizacyjny, ponieważ instytucja o stuletniej praktyce emisyjnej
+dysponuje teraz sprawdzoną ścieżką uzgadniania produktu cyfrowego między obszarem filatelistycznym,
+prawnym, handlowym i technologicznym.
 
 ## Wnioski
 
-W organizacji regulowanej technologia jest najtańszą częścią problemu. Kosztowne jest uzgodnienie, czym
-produkt jest w kategoriach, którymi ta organizacja już się posługuje, bo dopiero wtedy da się go
-sprzedać, obsłużyć i obronić przed audytem.
+W organizacji regulowanej technologia stanowi najtańszą część problemu, a najwięcej kosztuje uzgodnienie,
+czym jest produkt w kategoriach, którymi ta organizacja już się posługuje. Dopiero po takim uzgodnieniu
+produkt można sprzedać, obsłużyć i obronić przed audytem.
 
-Drugi wniosek dotyczy nowych technologii w kanale masowym: to nie użytkownik dostosowuje się do
-architektury. Jeśli produkt wymaga od kupującego nowej kompetencji przed transakcją, projekt
-w rzeczywistości nie sprzedaje produktu, tylko tę kompetencję.
+W kanale masowym architektura nowej technologii musi dostosować się do użytkownika. Jeśli produkt wymaga
+od kupującego nowej kompetencji przed transakcją, projekt w rzeczywistości sprzedaje tę kompetencję
+zamiast produktu.

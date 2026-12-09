@@ -1,112 +1,120 @@
 ---
 title: "Architektura na żądanie"
-description: "Nakład architektoniczny jest kosztem i wymaga uzasadnienia. Uzasadnieniem jest ryzyko: miarą potrzebnej architektury jest koszt odwrócenia decyzji, nie rozmiar projektu."
+seoTitle: "Architektura na żądanie i koszt odwrócenia decyzji"
+description: "Nakład architektoniczny wymaga uzasadnienia, a jest nim ryzyko: miarą potrzebnej architektury jest koszt odwrócenia decyzji, a nie rozmiar projektu."
+seoDescription: "Esej wyjaśnia, jak dobierać nakład architektoniczny do kosztu odwrócenia decyzji, odraczać wybory ze ścieżką odwrotu i egzekwować standardy w potoku CI."
 takeaways:
-  - "Miarą potrzebnej architektury jest koszt odwrócenia decyzji, nie rozmiar projektu ani katalog artefaktów metodyki."
+  - "Miarą potrzebnej architektury jest koszt odwrócenia decyzji, niezależnie od rozmiaru projektu i katalogu artefaktów metodyki."
   - "Decyzję odracza się do ostatniego odpowiedzialnego momentu, ale każda odroczona decyzja ma zapisaną ścieżkę odwrotu."
-  - "Standard, którego nie sprawdza maszyna, jest opinią. Walidacja architektury należy do pipeline i powinna umieć zatrzymać build."
-  - "Architektura na żądanie ma granice: program regulacyjny albo transformacja wielu zespołów potrzebują stałej praktyki, nie dyżuru."
+  - "Maszyna powinna sprawdzać zgodność ze standardem, dlatego walidacja architektury należy do potoku CI i powinna móc zatrzymać budowanie."
+  - "Architektura na żądanie ma granice, ponieważ program regulacyjny albo transformacja obejmująca wiele zespołów wymagają stałej praktyki architektonicznej."
 date: "2026-07-15"
+updated: "2026-12-09"
 topic: "Architektura"
+practice:
+  - "enterprise-architecture"
+  - "software-delivery"
 readingMinutes: 7
 ---
 
-Architektura na żądanie to model pracy, w którym organizacja nie utrzymuje stałego nakładu
-architektonicznego, tylko dobiera go do ryzyka konkretnej decyzji. Decyzje drogie w odwróceniu
-dostają analizę, zapis i przegląd. Pozostałe podejmuje zespół i odnotowuje w rejestrze decyzji.
-Zgodność ze standardami sprawdza pipeline, nie komitet. Tak rozumiana architektura jest usługą
-dostępną wtedy, gdy jest potrzebna, a nie etatem, który musi się czymś wykazać.
+Architektura na żądanie to model pracy, w którym organizacja dobiera nakład architektoniczny do ryzyka
+konkretnej decyzji, mierzonego kosztem jej odwrócenia. Decyzje drogie w odwróceniu otrzymują analizę, zapis
+i przegląd, natomiast zespół sam podejmuje pozostałe decyzje i odnotowuje je w rejestrze decyzji, a potok CI
+automatycznie sprawdza zgodność ze standardami.
 
-Pracuję tą metodą od początku istnienia praktyki i stosowałem ją w środowiskach, które zwykle
-uważają ją za zbyt lekką: w banku państwowym, w regulowanym fintechu, w firmie produkcyjnej.
-Ten tekst opisuje, skąd się wzięła, jak wygląda w praktyce i gdzie przestaje działać.
+Tak rozumiana architektura staje się usługą dostępną wtedy, gdy jest potrzebna. Pracuję tą metodą od
+początku istnienia praktyki i stosowałem ją w środowiskach, które zwykle uważają ją za zbyt lekką: w banku
+państwowym, w regulowanym fintechu i w firmie produkcyjnej. Tekst opisuje źródła metody, sposób jej
+stosowania i granice, za którymi przestaje działać.
 
 ## Skąd się bierze przerost architektury
 
-Pełnowymiarowa praktyka architektoniczna ma wbudowaną skłonność do przerostu, która nie wynika ze
-złej woli. Metodyki ramowe, z TOGAF na czele, definiują katalogi artefaktów, a etatowy zespół
-architektury ma naturalną potrzebę wykazania pracy. W efekcie powstają dokumenty, które niczego
-nie chronią: modele nieaktualne w dniu publikacji, macierze śladowości, których nikt nie czyta,
-standardy bez mechanizmu egzekwowania. Sam mam certyfikaty z tych metodyk i traktuję je jak
-bibliotekę, z której bierze się tyle, ile potrzeba. Problem leży w czytaniu TOGAF-a jak listy obowiązków zamiast jak menu.
+Pełnowymiarowa praktyka architektoniczna ma wbudowaną skłonność do przerostu, która nie wynika ze złej woli.
+Metodyki ramowe, z TOGAF na czele, definiują katalogi artefaktów, a etatowy zespół architektury ma naturalną
+potrzebę wykazania się pracą. W efekcie powstają dokumenty, które niczego nie chronią: modele nieaktualne w
+dniu publikacji, macierze śladowości, których nikt nie czyta, i standardy bez mechanizmu egzekwowania. Sam
+mam certyfikaty z tych metodyk i traktuję je jak bibliotekę, z której bierze się tyle, ile potrzeba. Problem
+pojawia się wtedy, gdy TOGAF czyta się jak listę obowiązków zamiast jak menu.
 
-Koszt przerostu architektury jest zawsze podwójny. Pierwszy z nich jest oczywisty i sprowadza się do czasu ludzi, a drugi jest gorszy: organizacja
-uczy się, że architektura to biurokracja, i zaczyna ją omijać. Wtedy realne decyzje architektoniczne
-zapadają w kodzie, bez zapisu i bez przeglądu, a oficjalny model opisuje system, którego nie ma.
+Koszt przerostu jest zawsze podwójny: pierwszym składnikiem jest czas ludzi, a drugim, poważniejszym, jest
+to, że organizacja uczy się utożsamiać architekturę z biurokracją i zaczyna ją omijać. Realne decyzje
+architektoniczne zapadają wtedy w kodzie, bez zapisu i bez przeglądu, a oficjalny model opisuje system,
+który nie istnieje.
 
 ## Kryterium: koszt odwrócenia decyzji
 
-George Fairbanks nazwał to podejście just enough architecture: nakład architektoniczny jest
-uzasadniony tylko tam, gdzie redukuje ryzyko, którego organizacja nie może sobie pozwolić ponieść.
-Martin Fowler ujął to samo krócej, definiując architekturę jako te decyzje, które trudno później
-zmienić. Z obu definicji wynika praktyczne kryterium: zanim poświęcę czemuś tydzień analizy,
-pytam, ile kosztowałoby odwrócenie tej decyzji za rok.
+George Fairbanks nazwał to podejście „just enough architecture”: nakład architektoniczny jest uzasadniony
+tylko tam, gdzie zmniejsza ryzyko, na którego poniesienie organizacja nie może sobie pozwolić. Martin Fowler
+ujął to samo krócej, definiując architekturę jako te decyzje, które trudno później zmienić. Z obu definicji
+wynika praktyczne kryterium: zanim poświęcę czemuś tydzień analizy, pytam, ile kosztowałoby odwrócenie tej
+decyzji za rok.
 
-Granice systemów, model danych, sposób obsługi tożsamości, wzorzec integracji: to są decyzje drogie
-w odwróceniu i one dostają pełny rytuał. Wybór biblioteki do formatowania dat nie jest taką decyzją
-i nie powinien przechodzić przez komitet. Brzmi banalnie, ale większość znanych mi procesów
-architektonicznych nie odróżnia jednego od drugiego i traktuje obie decyzje tym samym formularzem.
+Decyzje o granicach systemów, modelu danych, sposobie obsługi tożsamości i wzorcu integracji są drogie w
+odwróceniu, dlatego przechodzą pełną procedurę. Wybór biblioteki do formatowania dat nie jest taką decyzją i
+nie powinien przechodzić przez komitet. Brzmi to banalnie, ale większość znanych mi procesów
+architektonicznych nie odróżnia jednego od drugiego i obsługuje obie decyzje tym samym formularzem.
 
-W praktyce wygląda to tak, że projektując system magazynowy, przeanalizowałem opcje w tabeli
-build-vs-buy z werdyktem przy każdej odrzuconej pozycji, a do pierwszej migracji bazy weszły
-fundamenty, których nie da się tanio dołożyć później: identyfikator magazynu na każdym agregacie,
-lokalizacja jako osobna encja, wzorzec outbox dla integracji. Cała reszta systemu czeka na dowód,
-że jest potrzebna. Odwrotny przykład skali: mój najdłużej żyjący system ma 237 ponumerowanych
-migracji schematu. Nie powstał z wielkiego modelu danych zaprojektowanego z góry; powstał z dyscypliny,
-w której każda zmiana jest mała, zapisana i odtwarzalna. To też jest architektura, tylko wykonywalna.
+Projektując system magazynowy, porównałem opcje w tabeli „zbudować czy kupić” z werdyktem przy każdej
+odrzuconej pozycji, a do pierwszej migracji bazy danych włączyłem fundamenty, których nie da się tanio
+dodać później: identyfikator magazynu w każdym agregacie, lokalizację jako osobną encję i wzorzec outbox
+dla integracji. Pozostałe elementy systemu czekają na dowód, że są potrzebne. Przykładem z drugiego końca
+skali jest mój najdłużej działający system, który ma 237 ponumerowanych migracji schematu. System ten wyrósł
+z dyscypliny, w której każda zmiana jest mała, zapisana i odtwarzalna, bez dużego modelu danych
+zaprojektowanego z góry. Taka dyscyplina również jest architekturą, wyrażoną w postaci wykonywalnej.
 
 ## Ostatni odpowiedzialny moment
 
-Drugą regułę zawdzięczam lean software development Mary i Toma Poppendiecków: decyzję odracza się
-do momentu, w którym dalsza zwłoka zaczęłaby odbierać opcje. Najdroższe architektury, jakie
-widziałem, powstały z odpowiedzi na pytania, których nikt jeszcze nie zadał: warstwy abstrakcji
-nad bazą, której nigdy nie wymieniono, konfigurowalność, której nikt nie skonfigurował, mikroserwisy
+Druga reguła pochodzi z koncepcji lean software development Mary i Toma Poppendiecków: decyzję odracza się
+do momentu, w którym dalsza zwłoka zaczęłaby odbierać opcje. Najdroższe architektury, jakie widziałem,
+powstały z odpowiedzi na pytania, których nikt jeszcze nie zadał, na przykład z warstwy abstrakcji nad bazą
+danych, której nigdy nie wymieniono, z konfigurowalności, z której nikt nie skorzystał, albo z mikroserwisów
 w systemie obsługiwanym przez trzy osoby.
 
-Odraczanie nie sprowadza się jednak do dryfu, bo każda odroczona decyzja ma u mnie zapisaną ścieżkę odwrotu:
-skoro odkładam wybór, notuję, co musiałoby się stać, żeby go wymusić, i którędy się wtedy
-wycofam, łącznie z zapasowymi wersjami zależności. Różnica między odroczeniem a zaniechaniem
-polega na tym, że odroczenie jest zapisane.
+Odraczanie nie oznacza jednak dryfu, ponieważ każda odroczona przeze mnie decyzja ma zapisaną ścieżkę
+odwrotu. Odkładając wybór, notuję, co musiałoby się wydarzyć, aby go wymusić, i jaką drogą się wtedy
+wycofam, łącznie z zapasowymi wersjami zależności. Dopiero taki zapis odróżnia odroczenie decyzji od jej
+zaniechania.
 
 ## Architektura, która sama się sprawdza
 
-Trzecia reguła jest najmniej wygodna i najbardziej skuteczna: standard, którego nie sprawdza
-maszyna, jest opinią z dobrą frekwencją na spotkaniach. Architektura ewolucyjna Neala Forda
-i Rebekki Parsons nazywa mechanizm kontrolny fitness functions. U mnie przybrał on postać otwartego
-toolchainu, w którym model architektury żyje w repozytorium git: własny język opisu kompilowany do
-ArchiMate 3.2 w formacie Open Exchange i walidowany wobec schematów Open Group, opis architektury
-generowany w kształcie ISO/IEC/IEEE 42010, portfel aplikacyjny, standardy z cyklem życia. Polecenie
-validate zwraca kod błędu, więc działa jako bramka w CI: zmiana łamiąca standard zatrzymuje się
-w pipeline, zanim ktokolwiek zdąży jej bronić na spotkaniu.
+Trzecia reguła jest najmniej wygodna i zarazem najskuteczniejsza: maszyna musi sprawdzać zgodność ze
+standardem, ponieważ standard, którego nie weryfikuje żaden automat, nie ma mechanizmu egzekwowania. W
+koncepcji architektury ewolucyjnej Neala Forda i Rebekki Parsons taki mechanizm kontrolny nosi nazwę
+fitness function. W mojej praktyce przybrał on postać otwartego zestawu narzędzi, w którym model
+architektury jest utrzymywany w repozytorium git. Zestaw obejmuje własny język opisu kompilowany do
+ArchiMate 3.2 w formacie Open Exchange i walidowany względem schematów Open Group, opis architektury
+generowany w strukturze normy ISO/IEC/IEEE 42010, portfel aplikacji oraz standardy z cyklem życia. Polecenie
+`validate` zwraca kod błędu, dzięki czemu działa jako bramka w CI: zmiana naruszająca standard zostaje
+zatrzymana w potoku, zanim ktokolwiek zdąży jej bronić na spotkaniu.
 
-Najważniejszy element tego mechanizmu jest społeczny, nie techniczny: odstępstwa są legalne.
-Zespół może odstąpić od standardu, ale odstępstwo istnieje jako dyspensa z datą wygaśnięcia,
-po której walidacja znów zacznie krzyczeć. To zamienia wieczne wyjątki w decyzje z terminem
-i zdejmuje z architekta rolę strażnika, którego trzeba przekonywać.
+Najważniejszy element tego mechanizmu ma charakter społeczny: odstępstwa są dozwolone. Zespół może odstąpić
+od standardu, ale odstępstwo istnieje jako dyspensa z datą wygaśnięcia, po której walidacja ponownie zgłasza
+naruszenie. Dzięki temu bezterminowe wyjątki stają się decyzjami z terminem, a architekt przestaje pełnić
+rolę strażnika, którego trzeba przekonywać.
 
-Z rejestru decyzji, opisanego przez Michaela Nygarda jako architecture decision record, zostawiam
-minimum: kontekst, rozważane opcje, powody odrzucenia pozostałych. Diagramy się dezaktualizują, a powody decyzji zachowują wartość.
+Ograniczam rekord decyzji architektonicznej (architecture decision record), opisany przez Michaela Nygarda,
+do minimum: kontekstu, rozważanych opcji i powodów odrzucenia pozostałych. Ograniczenie to wynika z tego, że
+diagramy z czasem tracą aktualność, a zapisane powody decyzji zachowują wartość.
 
 ## Architektura jako usługa
 
-Wariant ciągły tej metody nazywam architecture as a service. Organizacja, która nie ma i nie
-potrzebuje etatowego architekta, utrzymuje architekturę tak, jak utrzymuje obsługę prawną: nadzór
-jest dostępny, standardy i bramki działają same, a człowiek pojawia się wtedy, gdy pojawia się
-decyzja warta człowieka. W praktyce oznacza to przegląd zmian o skutkach architektonicznych,
-utrzymanie rejestru decyzji i dyspens oraz obecność przy decyzjach drogich w odwróceniu. Koszt
-jest ułamkiem etatu, a jakość decyzji bywa wyższa niż przy etacie, bo nadzór nie musi uzasadniać
-swojego istnienia produkcją artefaktów.
+W wariancie ciągłym, który nazywam architekturą jako usługą (architecture as a service), organizacja, która
+nie ma etatowego architekta i go nie potrzebuje, utrzymuje architekturę tak jak obsługę prawną: nadzór jest
+dostępny, standardy i bramki działają samoczynnie, a człowiek angażuje się wtedy, gdy pojawia się decyzja,
+która tego wymaga. W praktyce oznacza to przegląd zmian o skutkach architektonicznych, prowadzenie rejestru
+decyzji i dyspens oraz udział w decyzjach drogich w odwróceniu. Koszt jest ułamkiem etatu, a jakość decyzji
+bywa wyższa niż przy etacie, ponieważ nadzór nie musi uzasadniać swojego istnienia produkcją artefaktów.
 
 ## Gdzie ta metoda przestaje działać
 
-Uczciwość wymaga wskazania granic tej metody. Architektura na żądanie nie znaczy architektura nigdy; znaczy:
-dawka proporcjonalna do ryzyka. Są sytuacje, w których proporcjonalna dawka to pełnoetatowa praktyka.
-Prowadziłem architekturę wymiany systemu centralnego w banku, gdzie ponad dziesięć zespołów
-zmieniało równolegle fundament, na którym stoi wszystko inne. Tam działał stały komitet
-architektury z przewodniczącym, cotygodniowym rytmem i mandatem do zatrzymywania projektów,
-i była to dawka właściwa, bo koszt błędnej decyzji liczono w latach i setkach milionów.
-Podobnie program pod nadzorem regulatora: część artefaktów po prostu musi istnieć, niezależnie
-od mojego zdania o ich użyteczności.
+Architektura na żądanie oznacza nakład proporcjonalny do ryzyka, a w niektórych sytuacjach proporcjonalny
+nakład oznacza pełnoetatową praktykę. Prowadziłem architekturę wymiany systemu centralnego w banku, w którym
+ponad dziesięć zespołów równolegle zmieniało fundament, na którym opiera się wszystko inne. Program miał
+stały komitet architektury z przewodniczącym, cotygodniowym rytmem posiedzeń i mandatem do wstrzymywania
+projektów. Był to nakład właściwy, ponieważ koszt błędnej decyzji liczono w latach i setkach milionów.
+Podobnie jest w programie prowadzonym pod nadzorem regulatora, w którym część artefaktów musi istnieć
+niezależnie od mojej oceny ich użyteczności.
 
-Reguła pozostaje jednak ta sama w obu światach. Zamiast pytać, co przewiduje metodyka, pytam, co się stanie, jeśli ta decyzja okaże się błędna, i ile będzie kosztował odwrót. Architektura
-jest po to, żeby ta odpowiedź nigdy nie brzmiała: nikt nie wie.
+W obu sytuacjach obowiązuje jednak ta sama reguła: zamiast pytać, co przewiduje metodyka, pytam, co się
+stanie, jeśli decyzja okaże się błędna, i ile będzie kosztował odwrót. Zadaniem architektury jest
+zapewnienie, że na to pytanie zawsze istnieje odpowiedź.

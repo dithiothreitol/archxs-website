@@ -1,18 +1,22 @@
 ---
 title: "Gra, w której wszyscy jadą tą samą prawdziwą drogą"
-summary: "Jak zbudować grę przeglądarkową na jednej wspólnej polskiej drodze powiatowej, przy której billboardy należą do prawdziwych właścicieli, ściany maluje się wspólnie, a przepisy pochodzą z prawdziwego kodeksu, i to tak, żeby serwer nie musiał dźwigać każdego gracza, który tylko jedzie."
+summary: "Powiatówka to gra przeglądarkowa na prawdziwej drodze powiatowej, z billboardami prawdziwych właścicieli, wspólnie malowanymi ścianami i przepisami z kodeksu, w której jadący gracze nie obciążają serwera."
+seoTitle: "Gra przeglądarkowa na prawdziwej drodze powiatowej"
+seoDescription: "Opisuję grę przeglądarkową, w której wspólny świat jest odczytywany z plików statycznych, a reklamy, graffiti i przepisy działają na prawdziwej drodze."
 sector: "Produkty własne, gra przeglądarkowa"
 period: "2026"
+date: "2026-11-17"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Trasa"
-    value: "97,6 km prawdziwej drogi: 42 miejscowości, 17 rond, 5 przejazdów kolejowych, 640 znaków"
+    value: "97,6 km prawdziwej drogi z 42 miejscowościami, 17 rondami, 5 przejazdami kolejowymi i 640 znakami"
   - label: "Wejście"
     value: "Jazda bez konta, początkowy JavaScript poniżej 400 KB"
   - label: "Wspólny świat"
     value: "Billboardy, ściany i rankingi publikowane jako pliki statyczne"
   - label: "Wytwarzanie"
-    value: "Trzynaście faz w sześć tygodni, na żywo pod powiatowka.com"
+    value: "Trzynaście faz w ciągu sześciu tygodni, wersja produkcyjna pod powiatowka.com"
 capabilities:
   - "Wytwarzanie oprogramowania"
   - "Applied AI"
@@ -31,96 +35,106 @@ order: 29
 
 ## Kontekst
 
-Powiatówka to gra przeglądarkowa o jednej wspólnej polskiej drodze powiatowej. Każdy gracz jedzie tą
-samą drogą i widzi ten sam świat: te same billboardy, to samo graffiti na ekranach dźwiękochłonnych i
-wiaduktach, te same rankingi. Droga jest prawdziwa, ma 97,6 km z Radzymina przez Wyszków do Ostrołęki,
-razem z miejscowościami, skrzyżowaniami, rondami, przejazdami kolejowymi, mostami, w tym tym na Bugu, i
-znakami. Jazda jest darmowa. Gra zarabia na miejscach reklamowych przy drodze, prowizji od ich
-odsprzedaży i farbie do graffiti.
+Powiatówka to gra przeglądarkowa osadzona na jednej wspólnej polskiej drodze powiatowej. Każdy gracz
+jedzie tą samą drogą i widzi ten sam świat, czyli te same billboardy, to samo graffiti na ekranach
+dźwiękochłonnych i wiaduktach oraz te same rankingi. Droga jest prawdziwa: liczy 97,6 km z Radzymina
+przez Wyszków do Ostrołęki i obejmuje miejscowości, skrzyżowania, ronda, przejazdy kolejowe, mosty (w tym
+most na Bugu) oraz znaki drogowe. Jazda jest bezpłatna, a gra zarabia na miejscach reklamowych przy
+drodze, prowizji od ich odsprzedaży i sprzedaży farby do graffiti.
 
 ## Problem
 
-Jeden wspólny świat brzmi jak problem serwera czasu rzeczywistego. Jeśli każdy jadący gracz trzyma
-połączenie na żywo i pyta serwer, jak wygląda świat, koszt rośnie razem z ludźmi, którzy w większości
-tylko patrzą, a na to darmowej gry nie stać.
+Wspólny świat zwykle kojarzy się z serwerem czasu rzeczywistego, jednak jeśli każdy jadący gracz
+utrzymuje połączenie na żywo i pyta serwer o stan świata, koszt rośnie wraz z liczbą osób, które
+w większości jedynie obserwują, a na taki koszt bezpłatna gra nie może sobie pozwolić.
 
-Prawdziwa droga podnosi stawkę każdej reguły. Gracze wiedzą, co powinien zrobić fotoradar, przejście dla
-pieszych czy rondo, i oceniają grę według drogi, którą jeżdżą naprawdę. Mandat, który przychodzi, zanim
-fotoradar widać, wygląda na oszustwo, cokolwiek mówi kod.
+Prawdziwa droga podnosi też wymagania wobec każdej reguły gry, ponieważ gracze wiedzą, jak powinien
+działać fotoradar, przejście dla pieszych czy rondo, i oceniają grę według drogi, po której rzeczywiście
+jeżdżą. Mandat wystawiony, zanim fotoradar staje się widoczny, zostaje odebrany jako oszustwo niezależnie
+od tego, co stanowi kod.
 
-Biznes dokłada trzecią trudność. Miejsce reklamowe sprzedawane każdemu oznacza obrazy od obcych ludzi
-wstawiane do świata, który widzą wszyscy, a graffiti malowane przez każdego oznacza to samo w skali
-piksela.
+Model biznesowy wnosi trzecią trudność, ponieważ miejsce reklamowe sprzedawane każdemu oznacza obrazy od
+obcych osób umieszczane w świecie widocznym dla wszystkich, a graffiti malowane przez każdego stwarza ten
+sam problem w skali pojedynczego piksela.
 
 ## Podejście
 
-Droga jest daną. Geometria i każdy obiekt, który ma tożsamość, leżą w wersjonowanym pliku importowanym z
-OpenStreetMap i numerycznego modelu terenu, z raportem importu, który wymienia braki w danych mapy i to,
-co importer musiał wywnioskować. Dodanie kilometrów albo nowego rodzaju obiektu zmienia plik, a nie
-grę, i tak samo jest z krajem: znaki, tablice rejestracyjne i ograniczenia prędkości przychodzą w
-pakiecie krajowym.
+Droga jest w grze zbiorem danych: geometria i każdy obiekt mający tożsamość znajdują się w wersjonowanym
+pliku importowanym z OpenStreetMap i numerycznego modelu terenu, a raport importu wymienia braki w danych
+mapy oraz to, co importer musiał wywnioskować. Dodanie kilometrów albo nowego rodzaju obiektu zmienia plik
+bez zmian w kodzie gry. Ta sama zasada dotyczy kraju, ponieważ znaki, tablice rejestracyjne i ograniczenia
+prędkości są dostarczane w pakiecie krajowym.
 
-Odczyt świata nigdy nie dotyka serwera aplikacji. Własność billboardów, ich obrazy, obrazy ścian i rankingi
-są publikowane jako pliki statyczne serwowane z pamięcią podręczną, gotowe na CDN przed serwerem. Serwer
-obsługuje tylko zapisy: zakupy, malowanie i raporty przejazdów zalogowanych graczy. Połączenie WebSocket
-ma tylko gracz, który stoi przy ścianie w edytorze malowania. Każdy piksel jest dopisywany do dziennika
-zdarzeń w tej samej transakcji, która zużywa farbę, a serwer co kilka sekund publikuje zmienione ściany
-jako wersjonowane obrazy, więc ścianę zawsze da się odtworzyć z jej historii.
+Odczyt świata nigdy nie angażuje serwera aplikacji, ponieważ własność billboardów, ich obrazy, obrazy
+ścian i rankingi są publikowane jako pliki statyczne serwowane z pamięcią podręczną i gotowe do
+umieszczenia w sieci CDN przed serwerem. Serwer obsługuje wyłącznie zapisy, czyli zakupy, malowanie
+i raporty przejazdów zalogowanych graczy. Połączenie WebSocket utrzymuje tylko gracz, który stoi przy
+ścianie w edytorze malowania. Każdy piksel jest dopisywany do dziennika zdarzeń w tej samej transakcji,
+która zużywa farbę, a serwer co kilka sekund publikuje zmienione ściany jako wersjonowane obrazy, więc
+każdą ścianę można odtworzyć z jej historii.
 
-Droga wygląda na uczęszczaną, nawet gdy nikt inny nie jest akurat w grze. Auta graczy, którzy jechali
-w ostatniej godzinie, są odtwarzane z zapisu ich przejazdów, trzymają się swojego pasa, stają na
-czerwonym, przed zamkniętym przejazdem i przed pieszym i nigdy nie przenikają przez auto gracza.
-Kierowcy porozumiewają się tylko klaksonem i mruganiem świateł, więc nie ma czatu do moderowania. Wejście
-ma swój budżet: jazda zaczyna się bez konta, początkowy JavaScript mieści się poniżej 400 KB, kieruje się
-jednym palcem, a tempomat trzyma ograniczenie prędkości.
+Droga sprawia wrażenie uczęszczanej także wtedy, gdy nikt inny akurat nie gra. Samochody graczy, którzy
+jechali w ostatniej godzinie, są odtwarzane z zapisu ich przejazdów: trzymają się swojego pasa,
+zatrzymują się na czerwonym świetle, przed zamkniętym przejazdem i przed pieszym, a nigdy nie przenikają
+przez samochód gracza. Kierowcy porozumiewają się wyłącznie klaksonem i światłami, więc gra nie ma czatu
+wymagającego moderacji. Próg wejścia ma określony budżet: jazda zaczyna się bez konta, początkowy
+JavaScript mieści się poniżej 400 KB, sterowanie wymaga jednego palca, a tempomat utrzymuje dozwoloną
+prędkość.
 
-Billboardy są jednocześnie scenografią i biznesem. Pusty mówi „tu może być twoja reklama”. Kupujący
-wybiera okres 30, 90 albo 365 dni, po jego końcu ma siedem dni pierwszeństwa do przedłużenia i może
-włączyć automatyczne przedłużenie kartą. Billboard można odsprzedać, a prowizja platformy rozlicza się
-przez Stripe Connect, z publiczną historią przeniesień na stronie billboardu. Każdą reklamę ocenia
-Claude przed płatnością, więc odrzucona reklama nigdy nie trafia do kasy. Kategorie regulowane idą do
-kolejki człowieka, a autor ma jedno odwołanie. Tekst widoczny na obrazie, także skierowany do modelu,
-jest wyciągany i oceniany jak każda inna treść. Właściciele mogą też prowadzić kampanie kuponów w cenie
-billboardu. Kody są przyznawane po zaliczonym przejeździe, odkrywa się je gestem zdrapki i można je
-wymieniać na tablicach ogłoszeń przy drodze. Ściany są moderowane po fakcie, w kaflach po 64 piksele:
-odrzucony kafel wraca do ostatniej zaakceptowanej wersji, konta, które namalowały w nim więcej niż próg,
-tracą na dobę prawo do malowania, a wydatki na model mają dzienny budżet, którego nie dotyczą kafle
-zgłoszone przez graczy.
+Billboardy pełnią jednocześnie funkcję scenografii i źródła przychodu, a pusty billboard wyświetla napis
+„tu może być twoja reklama”. Kupujący wybiera okres 30, 90 albo 365 dni, po jego zakończeniu ma siedem
+dni pierwszeństwa przy przedłużeniu i może włączyć automatyczne przedłużanie z płatnością kartą. Billboard
+można odsprzedać, a prowizja platformy jest rozliczana przez Stripe Connect, przy czym historia przeniesień
+własności jest publicznie dostępna na stronie billboardu. Każdą reklamę ocenia Claude przed płatnością,
+dzięki czemu odrzucona reklama nigdy nie trafia do kasy. Kategorie regulowane trafiają do kolejki
+weryfikacji przez człowieka, a autor może odwołać się jeden raz. Tekst widoczny na obrazie, w tym tekst
+skierowany do modelu, jest wyodrębniany i oceniany tak samo jak pozostała treść. Właściciele mogą też
+w ramach ceny billboardu prowadzić kampanie kuponowe, w których kody są przyznawane po zaliczonym
+przejeździe, odsłaniane gestem zdrapki i wymieniane na tablicach ogłoszeń przy drodze.
 
-Przepisy pochodzą z prawdziwego kodeksu. Dwa fotoradary w tygodniu i patrol co trzy godziny mierzą
-średnią prędkość, a mandaty i punkty karne idą według taryfikatora z 2026 roku. Za dużo punktów albo
-duże przekroczenie zatrzymuje prawo jazdy na dobę, a auto jedzie wtedy samo, z graczem jako pasażerem.
-Kary spowalniają grę, ale nigdy nie zabierają niczego wartościowego: kupony, rankingi i farba zostają.
-Kiedy gracze zgłosili, że fotoradar wystawia mandat, zanim go widać, pomiar przeniesiono tak, żeby
-zaczynał się od znaku ostrzegawczego, czyli od tego, co kierowca faktycznie widzi.
+Ściany są moderowane po publikacji, w kaflach po 64 piksele. Odrzucony kafel wraca do ostatniej
+zaakceptowanej wersji, konta, które namalowały w nim więcej niż ustalony próg, tracą na dobę prawo do
+malowania, a wydatki na model mają dzienny budżet, który nie obejmuje kafli zgłoszonych przez graczy.
 
-Postępów nie da się kupić ani wyfarmić. Podróż biegnie etapami, z pieczątką w paszporcie za każdą
-miejscowość i numerem finiszera za pierwszą pełną trasę. Czterokilometrowy odcinek dnia jest taki sam
-dla wszystkich i buduje serię, jest wspólny cel tygodnia, a w garażu czeka osiem lakierów. Cotygodniowa
-jazda na czas daje wszystkim te same warunki: piesi, ruch i roboty drogowe losują się z ziarna tygodnia,
-a serwer sam przelicza czas i mandaty z raportów przejazdu. Ponieważ raporty przejazdu da się
-zautomatyzować, nagrody są kosmetyczne albo statusowe. Wszystko, co ma wartość, wynika wyłącznie z reguł
-sprawdzanych przez serwer. Wokół tego prowincja żyje własnym życiem: pora dnia idzie według czasu
-warszawskiego, nad Bugiem bywa mgła, jeździ konwój traktorów i orszak weselny, są stoiska przy drodze,
-dziury i roboty z wahadłem oraz pory roku.
+Przepisy w grze pochodzą z prawdziwego kodeksu drogowego: dwa fotoradary w tygodniu i patrol co trzy
+godziny mierzą średnią prędkość, a mandaty i punkty karne są naliczane według taryfikatora z 2026 roku.
+Zbyt duża liczba punktów albo znaczne przekroczenie prędkości powoduje zatrzymanie prawa jazdy na dobę,
+a samochód jedzie wtedy sam, z graczem w roli pasażera. Kary spowalniają grę, ale nigdy nie odbierają
+niczego wartościowego, ponieważ kupony, rankingi i farba pozostają nienaruszone. Gdy gracze zgłosili, że
+fotoradar wystawia mandat, zanim staje się widoczny, początek pomiaru został przeniesiony na znak
+ostrzegawczy, czyli na element, który kierowca rzeczywiście widzi.
+
+Gra nie pozwala kupić postępu ani zdobyć go przez mechaniczne powtarzanie tych samych czynności. Podróż
+przebiega etapami, z pieczątką w paszporcie za każdą miejscowość i numerem finiszera za pierwsze
+przejechanie całej trasy. Czterokilometrowy odcinek dnia jest jednakowy dla wszystkich i pozwala budować
+serię, istnieje wspólny cel tygodnia, a w garażu czeka osiem lakierów. Cotygodniowa jazda na czas zapewnia
+wszystkim te same warunki, ponieważ piesi, ruch i roboty drogowe są losowane z ziarna przypisanego do
+tygodnia, a serwer samodzielnie przelicza czas i mandaty na podstawie raportów przejazdu. Raporty
+przejazdu można zautomatyzować, dlatego nagrody mają charakter kosmetyczny albo statusowy, a wszystko, co
+ma wartość, wynika wyłącznie z reguł sprawdzanych przez serwer.
+
+Prowincja ma przy tym własne życie: pora dnia odpowiada czasowi warszawskiemu, nad Bugiem pojawia się
+mgła, drogą jedzie konwój traktorów i orszak weselny, przy drodze stoją stoiska, na jezdni są dziury
+i roboty z ruchem wahadłowym, a w grze zmieniają się pory roku.
 
 ## Rezultat
 
-Gra działa pod adresem [powiatowka.com](https://powiatowka.com), po polsku i po angielsku, jako aplikacja
-PWA, która działa także na starszych iPhone'ach. Od pierwszego commita do trzynastu faz minęło sześć
-tygodni: prawdziwa trasa, konta i rankingi, billboardy z moderacją, zakupem i odsprzedażą, wspólne
-ściany, kampanie kuponów i tablice ogłoszeń, przejazdy kolejowe i skrzyżowania, podróż z paszportem,
-policja i fotoradary, cotygodniowa jazda na czas i życie prowincji. Gracze zgłaszają problemy na
-Discordzie, a poprawki ich zgłoszeń trafiały na produkcję tego samego dnia.
+Gra działa pod adresem [powiatowka.com](https://powiatowka.com) w wersji polskiej i angielskiej jako
+aplikacja PWA, która uruchamia się także na starszych iPhone'ach. Od pierwszego commita do ukończenia
+trzynastu faz minęło sześć tygodni, a fazy te objęły prawdziwą trasę, konta i rankingi, billboardy
+z moderacją, zakupem i odsprzedażą, wspólne ściany, kampanie kuponowe i tablice ogłoszeń, przejazdy
+kolejowe i skrzyżowania, podróż z paszportem, policję i fotoradary, cotygodniową jazdę na czas oraz życie
+prowincji. Gracze zgłaszają problemy na Discordzie, a poprawki zgłoszonych błędów trafiały na produkcję
+tego samego dnia.
 
 ## Wnioski
 
-To, jak oddzielony jest odczyt świata od jego zmiany, decyduje o tym, ile kosztuje wspólny świat. Gdy
-odczyt jest plikiem statycznym, serwer dźwiga ludzi, którzy coś zmieniają, a nie tych, którzy patrzą, a
-w grze większość tylko patrzy.
+Koszt wspólnego świata zależy od tego, jak wyraźnie oddzielono odczyt świata od jego zmiany. Gdy odczyt
+sprowadza się do pliku statycznego, serwer obsługuje wyłącznie graczy, którzy coś zmieniają, a w grze
+większość uczestników jedynie obserwuje.
 
-Drugi wniosek dotyczy reguł zapożyczonych z rzeczywistości. Fotoradar i piesi na przejściach przechodzili
-testy, a mimo to zachowywali się na drodze źle. Pierwszy błąd wyłapali gracze. Drugi wyłapało
-nagrywanie co 40 milisekund, gdzie naprawdę są piesi i auta, zamiast zapewniania, gdzie powinni być. Gra,
-która naśladuje prawdziwe przepisy, jest oceniana według rzeczywistości, więc uczciwość trzeba mierzyć
-od tego, co gracz widzi.
+Reguły zapożyczone z rzeczywistości wymagają innego sposobu sprawdzania. Fotoradar i piesi na przejściach
+przechodzili testy, a mimo to zachowywali się na drodze niewłaściwie. Pierwszy błąd wychwycili gracze,
+a drugi ujawniło nagrywanie co 40 milisekund rzeczywistych pozycji pieszych i samochodów, które zastąpiło
+asercje o tym, gdzie powinni się znajdować. Gra naśladująca prawdziwe przepisy jest oceniana według
+rzeczywistości, dlatego jej uczciwość trzeba mierzyć z perspektywy tego, co widzi gracz.

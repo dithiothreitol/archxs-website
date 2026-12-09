@@ -29,7 +29,38 @@ export function buildAlternates(locale: string, path = "") {
   const languages: Record<string, string> = {};
   for (const l of LOCALES) languages[l] = localeUrl(l, path);
   languages["x-default"] = localeUrl("en", path);
-  return { canonical: localeUrl(locale, path), languages };
+  return { canonical: localeUrl(locale, path), languages, types: feedType(locale) };
+}
+
+/**
+ * RSS feed of the essays, one per locale, written by scripts/post-static-build.ts.
+ * Next merges `alternates` shallowly, so every page-level alternates object
+ * has to carry it, not only the layout.
+ */
+export function feedUrl(locale: string): string {
+  return `${SITE_CONFIG.url}/${locale}/rss.xml`;
+}
+
+function feedType(locale: string) {
+  return { "application/rss+xml": feedUrl(locale) };
+}
+
+/**
+ * Meta description from a longer lead: whole sentences up to `max`
+ * characters, else whole words with an ellipsis. Never cuts a word in half.
+ */
+export function snippet(text: string, max = 158): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const sentences = clean.match(/[^.!?]+[.!?]+/g) ?? [];
+  let out = "";
+  for (const s of sentences) {
+    if ((out + s).trim().length > max) break;
+    out += s;
+  }
+  if (out.trim().length >= 80) return out.trim();
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
 /**
@@ -47,7 +78,7 @@ export function buildAlternatesFor(
   if (availableLocales.includes("en")) {
     languages["x-default"] = localeUrl("en", path);
   }
-  return { canonical: localeUrl(locale, path), languages };
+  return { canonical: localeUrl(locale, path), languages, types: feedType(locale) };
 }
 
 const OG_LOCALE: Record<string, string> = { pl: "pl_PL", en: "en_US" };

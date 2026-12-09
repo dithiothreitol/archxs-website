@@ -1,16 +1,20 @@
 ---
 title: "Architecture documentation that is not stale on the day it ships"
-summary: "How to make an architecture model and its governance leave machine-checkable evidence, instead of diagrams and meeting notes that nobody ever verifies."
+summary: "Architecture diagrams and review board notes go stale before anyone checks them. I built a toolchain that records the model as code and verifies it by machine on every change."
+seoTitle: "Architecture as code with ArchiMate checks in CI"
+seoDescription: "I describe how to write architecture as code, compile it to ArchiMate 3.2 and enforce standards, dispensations and decisions in a CI pipeline."
 sector: "Own tooling, open source"
 period: "2026"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Lifecycle coverage"
-    value: "19 skills, define through maintain"
+    value: "19 skills, from define to maintain"
   - label: "Output format"
     value: "ArchiMate 3.2 validated against XSD"
   - label: "Enforcement"
-    value: "validate exits 1, so it acts as a CI gate"
+    value: "validate exits with code 1 and acts as a CI gate"
 capabilities:
   - "Enterprise architecture"
   - "Applied AI"
@@ -30,63 +34,75 @@ order: 12
 ## Context
 
 Enterprise architecture practice produces artefacts that age faster than they are written: diagrams in a
-drawing tool, decisions in meeting minutes, standards in documents nobody enforces. I built a toolchain
-that treats the architecture model as code, kept in git and checked by machine.
+drawing tool, decisions recorded in meeting minutes and standards in documents that nobody enforces. I
+built a toolchain that treats the architecture model as code, keeps it in a git repository and verifies
+it by machine.
 
 ## Problem
 
-Two failure modes are typical and independent of the tool chosen. First, documentation is out of date on
-the day it is published, because updating it belongs to no workflow, it is a separate task for a separate
-role. Second, governance leaves no evidence of itself. A review board takes a decision, the decision goes into a
-note, and six months later nobody can say whether a given system conforms to it, beyond offering an opinion. The obvious answer, an architecture repository with a decent interface, addresses storage, not
-enforcement. A model can be internally consistent inside the tool's database and completely detached from
-reality, because nothing checks it at the moment of change.
+Two failure modes occur regardless of the tool chosen. The first is documentation that is already out of
+date on the day it is published, because updating it belongs to no workflow and remains a separate task
+assigned to a separate role. The second is governance that leaves no evidence behind. A review board
+takes a decision, the decision goes into a note, and six months later nobody can say, other than as a
+matter of opinion, whether a given system conforms to it. An architecture repository with a good
+interface solves the storage problem and leaves enforcement open: a model can be internally consistent
+inside the tool's database and at the same time inconsistent with reality, because nothing checks it at
+the moment of change.
 
-The third difficulty is newer: a language model writes about architecture very well and fabricates
-citations while doing so. A claim about ArchiMate semantics or about the content of a standard reads
-identically whether it is true or not.
+The third difficulty is more recent and arises because a language model writes persuasively about
+architecture and fabricates citations while doing so, which means that a claim about ArchiMate semantics or about the
+content of a standard reads the same whether or not it is true.
 
 ## Approach
 
-The core of the toolchain is deterministic. Architecture is authored in a custom DSL, passes a three-layer validator, then
-compiles to ArchiMate 3.2 in Open Exchange XML, validated against the Open Group XSD. The reason is practical rather than aesthetic: an interchange format means the model can be opened in a tool that has not been bought
-yet, and the output can be checked by a machine rather than by inspection. SVG views are generated from
-the model, so a diagram cannot describe anything other than the model.
+The core of the toolchain is entirely deterministic. Architecture is written in a custom domain-specific
+language (DSL); the model passes through a three-layer validator and then compiles to ArchiMate 3.2 in
+the Open Exchange XML format, validated against the Open Group XSD schema. The choice of an interchange
+format has a practical rationale: the model can be opened in a tool that the organisation has not yet
+bought, and the compiled output can be checked automatically instead of being reviewed by hand. SVG views
+are generated from the model, so a diagram cannot show anything other than the model.
 
-Governance received a data structure rather than a folder of files: a standards base with enforced
-lifecycle, dispensations carrying an expiry date, a decision register (ADR), conformance records with a
-six-level verdict, and health reports. The most important of these is the simplest, a dispensation with
-no expiry date is quietly the new norm.
+Governance is recorded as a data structure that comprises a standards base with an enforced lifecycle,
+dispensations with an expiry date, a decision register (ADR), conformance records with a six-level
+verdict and health reports. The simplest of these elements is also the most important, because a
+dispensation without an expiry date gradually and unnoticed becomes the new norm.
 
-The model has two zones, `staging` and `approved`, with gated promotion. The `validate` command exits with
-code 1 when the model fails, so it joins CI like any other test. From that point on, staleness stops
-being a matter of discipline and becomes a red build.
+The model has two zones, `staging` and `approved`, and moving an element from the working zone to the
+approved one requires passing a gate. The `validate` command exits with code 1 when the model fails
+validation, so it runs in CI like any other test. From that point on, a stale model is no longer a matter
+of team discipline and becomes a build failure.
 
-Nineteen skills cover the define → document → govern → maintain cycle, which is precisely where reaching
-for a language model is natural. One rule holds: the model supplies judgement, the tool supplies
-evidence. Every claim about ArchiMate semantics or about the content of a source is verified in code
-against a quotation located in that source, which yields a fact register and measurable coverage. A
-separate component, the oracle, checks relationship legality against vendored primary sources. I do not
-forbid the model from asserting things, I remove its right to be the final authority.
+Nineteen skills cover the define → document → govern → maintain cycle, which comprises the activities in
+which an architect most often turns to a language model. One rule applies throughout: the model supplies
+judgement and the tool supplies evidence. Every claim about ArchiMate semantics or about the content of a
+source is verified in code against a quotation located in that source, which yields a fact register and
+measurable coverage. A separate component, called the oracle, checks the legality of relationships
+against primary sources vendored into the repository. The model may therefore make claims, and
+verification in code decides whether they are accepted.
 
-Documentation is generated in the shape of ISO/IEC/IEEE 42010 clause 6: a register of stakeholders and
-their concerns, an application portfolio with TIME quadrants, a capability map, change triage.
+Documentation is generated in the structure of clause 6 of ISO/IEC/IEEE 42010 and comprises a register of
+stakeholders with their concerns, an application portfolio with TIME quadrants, a capability map and a
+classification of changes.
 
 ## Outcome
 
-The architecture model lives in the same repository and the same pull-request rhythm as code. Conformance
-to a standard is a record with a verdict rather than a sentence; an exception has a deadline; a decision
-has a number and a rationale. Checking whether the model is valid takes as long as a build takes.
+The architecture model is maintained in the same repository and at the same pull-request rhythm as the
+code. Conformance to a standard takes the form of a record with a verdict, every exception has a
+deadline, and every decision has a number and a rationale. Checking whether the model is valid takes as
+long as a build.
 
-The limits of this approach are real. The toolchain enforces textual authoring, so a team unwilling to write its model as
-text will not start because a tool exists. And it still leaves open whether the model describes reality, because what it guards is internal consistency. That is a separate problem
-which no amount of syntax validation solves.
+The method has real limits, because it imposes the discipline of textual authoring: a team that does not
+want to describe its model in text will not start doing so merely because a tool is available. Nor does
+the toolchain establish whether the model describes reality, since it guards only the model's internal
+consistency, and the model's agreement with production systems remains a separate problem that no amount
+of syntax validation will solve.
 
 ## What it taught me
 
-Governance without a machine-checkable artefact degenerates into ritual, and not through bad faith:
-nobody can hold several hundred elements consistent by hand. A rule that cannot be executed in CI is a
-recommendation.
+Governance without a machine-checkable artefact degenerates into ritual, because nobody can keep several
+hundred elements consistent by hand, however good their intentions, and a rule that cannot be executed in
+CI has the practical status of a recommendation.
 
-The second lesson concerns using language models in architecture work. Their usefulness depends less on
-how good their answers are than on whether a cheaper authority exists that is able to reject one.
+Working with language models as an architect leads to a similar observation. Their usefulness depends
+less on the quality of their answers than on whether there is an authority, cheaper than the model, that
+is able to reject a wrong answer.

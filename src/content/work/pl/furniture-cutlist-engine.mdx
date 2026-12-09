@@ -1,16 +1,20 @@
 ---
-title: "Silnik geometryczny, którego testy regresji da się naprawdę zrecenzować"
-summary: "Jak zbudować silnik dziedzinowy do formatek meblowych, w którym bramką poprawności jest złoty test, który ktoś faktycznie przeczyta, a nie diff macierzy transformacji zatwierdzany bez czytania."
+title: "Silnik geometryczny z testami regresji czytelnymi dla recenzenta"
+summary: "W silniku dziedzinowym do formatek meblowych bramką poprawności są złote testy czytelne dla recenzenta, które zastępują zatwierdzane bez lektury porównania macierzy transformacji."
+seoTitle: "Złote testy regresji w silniku formatek meblowych"
+seoDescription: "Tekst pokazuje, jak zapisać złote testy silnika geometrycznego tak, by recenzent mógł je przeczytać, i dlaczego projekt przechowuje wyłącznie intencję."
 sector: "Produkty własne, silnik dziedzinowy"
 period: "2026"
+date: "2026-08-08"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Bramka poprawności"
-    value: "Złote testy, nigdy nieregenerowane w CI"
+    value: "Złote testy, których CI nigdy nie regeneruje"
   - label: "Kontrakt silnika"
-    value: "Zapisana intencja, geometria zawsze liczona od nowa"
+    value: "Zapisywana jest intencja, geometria jest zawsze liczona od nowa"
   - label: "Stan"
-    value: "Wczesna faza, silnik i bramka stoją"
+    value: "Wczesna faza, silnik i bramka działają"
 capabilities:
   - "Wytwarzanie oprogramowania"
   - "Procesy biznesowe"
@@ -31,74 +35,74 @@ draft: true
 
 ## Kontekst
 
-Formatka to mój własny produkt we wczesnej fazie: aplikacja web i mobile do projektowania
-mebli z płyt meblowych. Parametryczne moduły składa się w zabudowę, silnik wyprowadza wymiary
-formatek z okleiną i usłojeniem według polskiej praktyki stolarskiej, rozkrój jest
-optymalizowany pod cięcie gilotynowe, a wyjściem jest zestawienie, z którego stolarnia
-wyceni, plus instrukcja montażu.
+Formatka to mój własny produkt we wczesnej fazie rozwoju: aplikacja webowa i mobilna do projektowania
+mebli z płyt meblowych. Użytkownik składa zabudowę z modułów parametrycznych, a silnik wyprowadza
+wymiary formatek z okleiną i kierunkiem usłojenia zgodnie z polską praktyką stolarską, optymalizuje
+rozkrój pod cięcie gilotynowe i tworzy zestawienie, na podstawie którego stolarnia może przygotować
+wycenę, wraz z instrukcją montażu.
 
 ## Problem
 
-Widocznym produktem jest edytor, a prawdziwym produktem silnik: na wejściu opis modułu, na
-wyjściu formatki z wymiarami, okleiną, usłojeniem, połączeniami, okuciami i operacjami
-obróbki. Wszystko, za co użytkownik ostatecznie płaci, zamówione płyty, wykonane cięcia,
-nawiercone otwory, wynika z tego obliczenia, a błąd w nim nie jest usterką renderowania. Jest
-formatką krótszą o dwa milimetry, co w meblarstwie nazywa się odpadem.
+Widocznym produktem jest edytor, a właściwym produktem jest silnik, który z opisu modułu wyprowadza
+formatki z wymiarami, okleiną, usłojeniem, połączeniami, okuciami i operacjami obróbki. Wszystko, za co
+użytkownik ostatecznie płaci, czyli zamówione płyty, wykonane cięcia i nawiercone otwory, wynika z tego
+obliczenia. Błąd w tym obliczeniu wykracza poza warstwę prezentacji i daje na przykład formatkę krótszą
+o dwa milimetry, która w meblarstwie jest odpadem.
 
-To czyni testy regresji całą stawką i to jest miejsce, w którym taki projekt zwykle cicho
-przegrywa. Naturalny złoty test porównuje strukturę wyjścia silnika, a dla frontu oznacza to
-transform w rodzaju: obrót dziewięćdziesiąt wokół x, dziewięćdziesiąt wokół z, pozycja 598,
-0, 2. Człowiek recenzujący diff takich liczb nie odróżni zmiany poprawnej od błędnej. Więc
-diff zostaje zatwierdzony, bo testy są czerwone, a termin prawdziwy, i od tej chwili bramka
-jest ozdobą.
+Testy regresji decydują zatem o wartości całego produktu i w tym miejscu projekty tego rodzaju
+często niepostrzeżenie zawodzą. Typowy złoty test porównuje strukturę wyniku silnika, co w przypadku
+frontu oznacza transformację w rodzaju: obrót o dziewięćdziesiąt stopni wokół osi x, obrót
+o dziewięćdziesiąt stopni wokół osi z i pozycja (598, 0, 2). Recenzent analizujący różnice w takich
+liczbach nie odróżni zmiany poprawnej od błędnej, dlatego zatwierdza ją, aby przed zbliżającym się
+terminem przywrócić przechodzące testy, i od tej chwili bramka pełni już tylko funkcję dekoracyjną.
 
 ## Podejście
 
-Zrobiłem oczekiwany wynik czytelnym dla człowieka. Obok transformu każdy plik złotego testu zapisuje
-prostopadłościan otaczający każdą formatkę: x od 2 do 598, y od minus 18 do 0, z od 2 do 718.
-Człowiek sprawdza to wzrokiem w jakieś pięć sekund i od razu wie, czy formatka nie przejechała
-przez korpus. Maszyna porównuje transform, człowiek recenzuje prostopadłościan, a służy im ten
-sam plik. Brakujące okucie i operacja, która wypadła po złej stronie podziału klient–stolarnia,
-siedzą w tym samym pliku, bo są błędem tej samej wagi co zły wymiar i tak samo mają dawać
-czerwony test.
+Zapisałem oczekiwany wynik w postaci czytelnej dla człowieka: obok transformacji każdy plik złotego
+testu zapisuje prostopadłościan otaczający każdą formatkę, na przykład x od 2 do 598, y od minus 18
+do 0 i z od 2 do 718. Recenzent sprawdza taki zapis wzrokowo w ciągu około pięciu sekund i od razu
+widzi, czy formatka nie przesunęła się przez korpus. Maszyna porównuje transformację, a człowiek
+przegląda prostopadłościan, przy czym obu służy ten sam plik. W tym samym pliku zapisane są brakujące
+okucia oraz operacje przypisane po niewłaściwej stronie podziału między klientem a stolarnią, ponieważ
+są to błędy tej samej wagi co nieprawidłowy wymiar i tak samo powinny powodować niepowodzenie testu.
 
-CI nigdy nie regeneruje plików złotych testów. Ich aktualizacja to świadome polecenie
-lokalne, którego wynik ktoś recenzuje, i jest to jedyny układ, w którym złoty test cokolwiek
-znaczy; regeneracja w CI zamienia bramkę w pieczątkę utrwalającą to, co kod akurat robi.
+Potok CI nigdy nie regeneruje plików złotych testów. Ich aktualizacja wymaga świadomie uruchomionego
+polecenia lokalnego, którego wynik ktoś przegląda, ponieważ tylko w takim układzie złoty test zachowuje
+znaczenie, a regeneracja w CI zamieniłaby bramkę w pieczątkę utrwalającą bieżące zachowanie kodu.
 
-Kontrakt danych rozstrzygnąłem wcześnie i zapisali jako rejestr decyzji. Plik projektu
-przechowuje wyłącznie intencję, układy i moduły, plus snapshoty użytych katalogów. Formatki i cechy nigdy nie są zapisywane, bo stanowią wynik silnika, liczony za każdym razem od nowa. To
-usuwa całą klasę błędów, bo geometria zapisana i geometria policzona nie mogą się rozjechać,
-i sprawia, że stary projekt korzysta z poprawki w silniku, zamiast konserwować błąd, z którym
-został zapisany. Typy dziedzinowe mieszkają w jednym schemacie Zod dzielonym przez aplikację
-webową, mobilną i silnik, więc istnieje jedna definicja tego, czym jest formatka, a nie trzy
-zgodne przez pewien czas.
+Rozstrzygnąłem kontrakt danych na wczesnym etapie i zapisałem go w rejestrze decyzji. Plik projektu
+przechowuje wyłącznie intencję, czyli układy i moduły, oraz migawki wykorzystanych katalogów. Formatki
+i ich cechy nigdy nie są zapisywane, ponieważ stanowią wynik silnika obliczany za każdym razem od nowa.
+Usuwa to całą klasę błędów, gdyż geometria zapisana i geometria obliczona nie mogą stać się niespójne,
+a stary projekt korzysta z poprawki w silniku, zamiast utrwalać błąd, z którym go zapisano. Typy
+dziedzinowe są zdefiniowane w jednym schemacie Zod współdzielonym przez aplikację webową, aplikację
+mobilną i silnik, więc istnieje jedna definicja formatki zamiast trzech, które przez pewien czas
+pozostają zgodne.
 
-Tor AI planowany po klinie trzyma tę samą regułę, co reszta praktyki: zdjęcie pomieszczenia i
-opis dają warianty umeblowania, a te warianty są zawsze renderem modelu parametrycznego ze
-stylizacją, nigdy wygenerowanym obrazem. Obraz, którego użytkownik nie zamieni potem na
-zestawienie formatek, to obraz, który zmarnował mu popołudnie.
+Moduł AI, zaplanowany na etap po wersji startowej, podlega tej samej regule co pozostałe moje
+realizacje. Zdjęcie pomieszczenia i opis dają warianty umeblowania, a każdy wariant jest renderem
+modelu parametrycznego ze stylizacją i nigdy nie jest obrazem wygenerowanym przez model. Obraz, którego
+użytkownik nie może następnie przekształcić w zestawienie formatek, nie ma dla niego wartości użytkowej.
 
 ## Rezultat
 
-Silnik, pakiet geometrii, schemat i bramka złotych testów istnieją i działają w CI, z zestawem
-testów liczącym około dwóch tysięcy asercji i rejestrami decyzji obejmującymi układ
-współrzędnych, konwencję UV na ścianach formatki, kontrakt silnika oraz podział operacji na
-te po stronie klienta i te po stronie stolarni. Wydania jeszcze nie ma, a ten opis jest tu ze
-względu na metodę, nie na kamień milowy.
+Silnik, pakiet geometrii, schemat i bramka złotych testów istnieją i działają w CI. Zestaw testów liczy
+około dwóch tysięcy asercji, a rejestry decyzji obejmują układ współrzędnych, konwencję współrzędnych UV
+na ścianach formatki, kontrakt silnika oraz podział operacji między klienta i stolarnię. Produkt nie ma
+jeszcze wydania, a niniejszy opis dotyczy przede wszystkim przyjętej metody.
 
-Koszt kontraktu na samą intencję warto nazwać uczciwie: każde otwarcie projektu jest
-przeliczeniem, a zmiana w silniku zmienia stare projekty. Takie jest zamierzone zachowanie i
-oznacza, że zmiany w silniku wymagają tej samej dyscypliny przeglądu co migracja.
+Kontrakt ograniczony do intencji ma swój koszt: każde otwarcie projektu wymaga ponownego przeliczenia,
+a zmiana w silniku zmienia stare projekty. Jest to zachowanie zamierzone, które oznacza, że zmiany
+w silniku wymagają tej samej dyscypliny przeglądu co migracja danych.
 
 ## Wnioski
 
-Bramka testowa jest warta tyle, ile zdolność recenzenta, żeby się z nią nie zgodzić. Jeśli
-oczekiwane wartości są nieczytelne, przegląd degeneruje się do zatwierdzania tego, co kod
-wyprodukował, a zestaw testów przechodzi z dowodu w rytuał, choć nikt takiej decyzji nie
-podjął. Uczynienie oczekiwanego wyniku czytelnym dla człowieka kosztowało niewiele i jest
-powodem, dla którego ta bramka działa.
+Wartość bramki testowej zależy od tego, czy recenzent jest w stanie się z nią nie zgodzić. Jeśli
+oczekiwane wartości są nieczytelne, przegląd sprowadza się do zatwierdzania tego, co wytworzył kod,
+a zestaw testów zamienia się z dowodu w rytuał, choć nikt takiej decyzji nie podjął. Zapisanie
+oczekiwanego wyniku w formie czytelnej dla człowieka wymagało niewielkiego nakładu pracy i to dzięki
+niemu ta bramka działa.
 
-Drugi wniosek: zapisywanie danych wyprowadzonych jest decyzją, a nie ustawieniem domyślnym.
-Zapisz intencję, resztę policz od nowa, a pytanie „dlaczego ten projekt nie zgadza się z
-silnikiem" przestaje istnieć.
+Zapisywanie danych wyprowadzonych powinno być świadomą decyzją projektową i nie powinno wynikać
+z ustawień domyślnych. Jeżeli projekt przechowuje intencję, a pozostałe dane są obliczane od nowa,
+pytanie o to, dlaczego zapisany projekt nie zgadza się z silnikiem, w ogóle się nie pojawia.

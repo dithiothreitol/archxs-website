@@ -1,0 +1,87 @@
+---
+title: "Jednoosobowe zespoły produktowe w wytwarzaniu oprogramowania z agentami AI"
+seoTitle: "Jednoosobowe zespoły produktowe z agentami AI"
+description: "Organizacja wytwarzania oprogramowania, w której każdy system prowadzi jedna osoba pracująca z agentami AI, a zastępowalność zapewniają wspólne wzorce i jeden stos."
+seoDescription: "Jak zorganizować wytwarzanie oprogramowania z agentami AI w jednoosobowych zespołach produktowych i zachować zastępowalność właściciela każdego systemu."
+takeaways:
+  - "Jedna osoba pracująca z agentami AI jest w stanie prowadzić cały system, od uzgodnienia wymagań z użytkownikami po wdrożenie i utrzymanie."
+  - "Zastępowalność właściciela zapewniają wspólne wzorce, jeden stos technologiczny i wspólne usługi, z których korzystają wszystkie systemy."
+  - "Agenci piszą przeważającą część kodu i testów, a o wydaniu kolejnej wersji decyduje właściciel po przeglądzie wyników."
+  - "Miarą powodzenia jest przekazanie systemu innej osobie bez przerwy w jego rozwoju, co w praktyce udało się już kilkakrotnie."
+date: "2026-12-09"
+topic: "Wytwarzanie oprogramowania"
+practice:
+  - "software-delivery"
+  - "applied-ai"
+  - "enterprise-architecture"
+readingMinutes: 6
+---
+
+W przedsiębiorstwie produkcyjnym zorganizowałem wytwarzanie oprogramowania z udziałem agentów AI
+w jednoosobowych zespołach produktowych, z których każdy odpowiada za wybrany obszar działalności firmy.
+Założeniem tej organizacji jest to, że jedna osoba pracująca z agentami prowadzi cały system, a w razie
+potrzeby przejmuje go ktoś inny, ponieważ wszyscy stosują wspólne wzorce i jeden stos technologiczny.
+
+## Na czym polega jednoosobowy zespół produktowy?
+
+Każdy system ma jednego właściciela, który prowadzi go od uzgodnienia wymagań z przyszłymi użytkownikami,
+przez projekt i implementację, do wdrożenia i późniejszego utrzymania. Właściciel odpowiada więc za cały
+cykl życia systemu, a jego rola łączy zadania, które w tradycyjnym zespole są rozdzielone między analityka,
+architekta, programistów i osobę odpowiedzialną za wdrożenia.
+
+Taki zakres odpowiedzialności jest możliwy dlatego, że agenci AI działający bezpośrednio w repozytorium
+piszą przeważającą część kodu i testów. Właściciel wyznacza im zadania, przegląda wyniki i decyduje
+o wydaniu kolejnej wersji, przy czym jego uwaga przesuwa się z pisania kodu na rozmowę z użytkownikami,
+decyzje projektowe i ocenę tego, co agenci przygotowali. W literaturze ten sposób pracy określa się coraz
+częściej jako agentic software engineering, czyli inżynierię oprogramowania, w której agent wykonuje
+kolejne kroki samodzielnie w ramach wyznaczonego zadania, a człowiek odpowiada za kierunek i odbiór.
+
+## Co zapewnia zastępowalność właściciela?
+
+Organizacja oparta na jednej osobie na system byłaby krucha, gdyby każdy właściciel budował swój system
+według własnych upodobań, ponieważ odejście tej osoby lub jej przejście do innego obszaru zatrzymałoby
+rozwój systemu do czasu, aż ktoś inny zrozumie jego budowę. Dlatego właściciel korzysta z technologii
+i reguł ustalonych dla wszystkich systemów, a większość systemów powstaje na tym samym stosie
+technologicznym i ma jednokrotne logowanie u jednego dostawcy tożsamości. Systemy korzystające z modeli
+językowych łączą się z nimi przez wspólną bramę, która zapewnia jednolitą kontrolę kosztów
+i obserwowalność wywołań.
+
+Drugim elementem są instrukcje projektowe dla agentów utrzymywane w repozytoriach, które opisują
+jednakowe konwencje i ograniczenia obowiązujące w systemie. Osoba przejmująca system zastaje w nim więc
+znane sobie rozwiązania, a agent, z którym pracuje, od pierwszej sesji stosuje te same reguły co
+u poprzedniego właściciela.
+
+## Gdzie przebiega granica odpowiedzialności agenta?
+
+Agent przygotowuje kod, testy i dokumentację, natomiast decyzja o tym, co trafia do użytku, należy do
+właściciela. W systemach, w których model językowy przygotowuje propozycje o skutkach biznesowych lub
+regulacyjnych, obowiązuje zasada, że propozycję zatwierdza człowiek, a w części z nich wymóg ten jest
+zapisany również w instrukcjach dla agentów. W systemach przetwarzających dane biznesowe zmiany danych
+są ponadto rejestrowane w dzienniku audytowym, dzięki czemu można ustalić, kto i na jakiej podstawie
+zmienił stan systemu.
+
+Zmiany w systemie mogą wprowadzać także inne osoby, jednak dopiero po zaakceptowaniu przez właściciela
+decyzji architektonicznej, a następnie samej zmiany przed jej scaleniem. Wkład wielu osób nie zmienia
+w ten sposób tego, kto odpowiada za system, a właściciel zachowuje wiedzę o wszystkim, co w nim zachodzi.
+
+## Jak rośnie zakres prac?
+
+Kolejne osoby dołączały stopniowo i najczęściej obejmowały obszary, którymi wcześniej nikt się nie
+zajmował, dlatego zakres prac rósł razem z liczbą ludzi, a nie przez dokładanie osób do istniejących
+systemów. Obejmuje on dziś między innymi planowanie produkcji, utrzymanie ruchu, gospodarkę magazynową,
+finanse i kadry. Każdy nowy obszar otrzymuje od początku wspólne usługi platformy, więc jego właściciel
+zajmuje się wyłącznie tym, co jest specyficzne dla danej dziedziny.
+
+## Od czego zależy powodzenie tej organizacji?
+
+Model wymaga kilku warunków, które trzeba spełnić od początku. Wspólny stos i wspólne usługi muszą
+powstać, zanim pojawią się kolejne systemy, ponieważ późniejsze ujednolicanie oznacza przebudowę tego, co
+już działa. Właściciel musi mieć bezpośredni kontakt z użytkownikami swojego systemu, gdyż to on
+przekłada ich potrzeby na zadania dla agentów. Przegląd wyników pracy agentów musi wreszcie pozostać
+obowiązkiem właściciela, nawet wtedy, gdy kolejne wersje powstają szybko.
+
+Dotychczasowa praktyka potwierdza przyjęte założenie, ponieważ systemy, w tym największe, kilkakrotnie
+przechodziły do innej osoby, zwykle wtedy, gdy poprzedni właściciel obejmował nowy obszar, a ich rozwój
+trwał bez przerwy. Wspólne wzorce pozwalały też nowym osobom wdrożyć pierwsze rozwiązanie po kilku
+tygodniach od rozpoczęcia pracy, co uważam za najlepsze potwierdzenie, że zastępowalność właściciela
+wynika z konstrukcji tej organizacji.

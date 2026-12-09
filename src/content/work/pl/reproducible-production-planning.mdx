@@ -1,18 +1,22 @@
 ---
-title: "Plan produkcyjny, który po roku nadal da się odtworzyć"
-summary: "Jak zbudować planowanie i utrzymanie ruchu na solverze ograniczeń tak, żeby decyzję harmonogramową sprzed miesięcy dało się wygenerować ponownie co do bajta, a najgroźniejszy błąd w systemie nie mógł przejść przy zielonych testach."
-sector: "Produkcja spożywcza, planowanie i utrzymanie ruchu"
+title: "Plan produkcji, który można odtworzyć także po roku"
+seoTitle: "Odtwarzalny plan produkcji z solverem CP-SAT"
+summary: "Planowanie produkcji oparłem na solverze ograniczeń tak, aby decyzję harmonogramową sprzed miesięcy można było wygenerować ponownie co do bajta, a najgroźniejszy błąd nie mógł przejść przy zielonych testach."
+seoDescription: "Studium opisuje, jak kanoniczny ładunek, utrwalone wejścia i ograniczenia bazy danych pozwalają odtworzyć plan solvera CP-SAT co do bajta."
+sector: "Przedsiębiorstwo produkcyjne, planowanie produkcji i utrzymanie ruchu"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Odtwarzalność"
-    value: "Ten sam kanoniczny ładunek, seed i wersja solvera dają identyczny plan"
+    value: "Ten sam kanoniczny ładunek, seed i wersja solvera dają plan identyczny co do bajta"
   - label: "Wejścia solvera"
-    value: "Każde uruchomienie utrwalone append-only, niezmienność egzekwuje baza"
+    value: "Każde uruchomienie utrwalone w trybie append-only, z niezmiennością egzekwowaną przez bazę"
   - label: "Zmierzony rozrzut"
-    value: "144–168 pozycji planu z identycznej treści w innej kolejności"
-  - label: "Pokrycie"
-    value: "367 modułów testowych, testy własnościowe solvera"
+    value: "Około 16% różnicy w liczbie pozycji planu przy identycznej treści podanej w innej kolejności"
+  - label: "Pokrycie testami"
+    value: "367 modułów testowych, w tym testy własnościowe solvera"
 capabilities:
   - "Architektura korporacyjna"
   - "Procesy biznesowe"
@@ -33,91 +37,84 @@ order: 9
 
 ## Kontekst
 
-Producent spożywczy planuje jednocześnie w kilku horyzontach. Planowanie sprzedaży i
-operacji nadaje kształt kwartałowi, zgrubna weryfikacja zdolności konfrontuje go z
-liniami, harmonogram główny przekłada to na tygodnie, a warstwa harmonogramowania
-skończonego zamienia tygodnie w zlecenia na konkretne maszyny. Wokół tego stoi
-utrzymanie ruchu, grafiki zmianowe, stany magazynowe i telemetria spływająca z hali.
-Przed tym wdrożeniem te decyzje mieszkały w arkuszach i w osądzie kilku osób, które
-robiły to na tyle długo, że nosiły ograniczenia w pamięci.
+Przedsiębiorstwo produkcyjne planuje produkcję jednocześnie w kilku horyzontach czasowych.
+Planowanie sprzedaży i operacji wyznacza ramy kwartału, zgrubna weryfikacja zdolności konfrontuje je z
+możliwościami linii, harmonogram główny przekłada je na tygodnie, a harmonogramowanie szczegółowe zamienia
+tygodnie w zlecenia na konkretne maszyny. Wokół tych decyzji funkcjonują utrzymanie ruchu, grafiki
+zmianowe, stany magazynowe i telemetria spływająca z hali. Przed tym wdrożeniem decyzje te zapadały w
+arkuszach kalkulacyjnych i na podstawie osądu kilku osób, które wykonywały tę pracę na tyle długo, że znały
+ograniczenia na pamięć.
 
 ## Problem
 
-Systemy planistyczne ocenia się zwykle po jakości planu, który produkują, i jest to
-rozsądne kryterium wyboru. W zakładzie podlegającym audytom, gdzie opublikowany plan
-angażuje zakupy surowca i obsadę agencyjną na kilka tygodni w przód, równie ważna
-okazuje się druga własność: czy plan da się wyjaśnić po fakcie. Kiedy ktoś pyta w
-listopadzie, dlaczego tydzień trzydziesty czwarty wyglądał tak, a nie inaczej,
-satysfakcjonującą odpowiedzią jest ponowne uruchomienie, które ląduje na tym samym
-wyniku; wspomnienie osoby planującej jest warte niewiele.
+Systemy planistyczne ocenia się zwykle po jakości planu, który wytwarzają, i jest to rozsądne kryterium
+wyboru. W zakładzie podlegającym audytom, w którym opublikowany plan angażuje zakupy surowca i obsadę
+agencyjną na kilka tygodni naprzód, równie ważna okazuje się druga własność, czyli możliwość wyjaśnienia
+planu po fakcie. Gdy ktoś pyta w listopadzie, dlaczego tydzień trzydziesty czwarty wyglądał tak, jak
+wyglądał, zadowalającą odpowiedzią jest ponowne uruchomienie, które daje ten sam wynik, ponieważ
+wspomnienie osoby planującej ma niewielką wartość dowodową.
 
-Solver ograniczeń utrudnia to bardziej, niż się początkowo wydaje. Funkcja celu
-dopuszcza wiele optimów o identycznej ocenie, a przeszukiwanie jest wrażliwe na
-kolejność, w jakiej zmienne i ograniczenia wchodzą do modelu. Dwa uruchomienia na tych
-samych faktach biznesowych potrafią więc dać widocznie różne harmonogramy, przy czym oba
-pozostają w pełni poprawne. Matematyce to nie przeszkadza, a osobie, która ma jeden z
-nich obronić, pomaga niewiele.
+Solver ograniczeń utrudnia to bardziej, niż się początkowo wydaje. Funkcja celu dopuszcza wiele optimów o
+identycznej ocenie, a przeszukiwanie jest wrażliwe na kolejność, w jakiej zmienne i ograniczenia trafiają
+do modelu. Dwa uruchomienia na tych samych faktach biznesowych mogą więc dać wyraźnie różne harmonogramy, z
+których oba pozostają w pełni poprawne. Z matematycznego punktu widzenia nie stanowi to problemu, ale
+osobie, która ma obronić jeden z tych harmonogramów, niewiele to pomaga.
 
 ## Podejście
 
-Każdą decyzję planistyczną podejmuje OR-Tools CP-SAT, a model językowy w systemie nie
-decyduje o niczym; odpowiada na pytania o plan i pomaga go czytać. Nic nie trafia do ERP
-ani do MES bez zatwierdzenia przez osobę z odpowiednią rolą, a każda operacja
-modyfikująca dane zostawia wpis w append-only audit logu z hash-chainem.
+Każdą decyzję planistyczną podejmuje OR-Tools CP-SAT, a model językowy w systemie o niczym nie decyduje;
+odpowiada na pytania o plan i pomaga go interpretować. Nic nie trafia do ERP ani do MES bez zatwierdzenia
+przez osobę z odpowiednią rolą, a każda operacja modyfikująca dane pozostawia wpis w dzienniku audytowym
+typu append-only z łańcuchem skrótów.
 
-Twierdzenie o odtwarzalności sformułowałem na tyle precyzyjnie, żeby dało się je
-testować: identyczny kanoniczny ładunek, ten sam seed, ta sama wersja solvera i jeden
-wątek roboczy dają wynik identyczny co do bajta. Całą pracę wykonuje tu słowo
-„kanoniczny", ponieważ postać kanoniczną buduje jedna funkcja i ta sama funkcja karmi
-zarówno hash wejścia, jak i budowniczego modelu. Gdyby hash liczono z jednego porządku,
-a model budowano z drugiego, system wyprodukowałby zgodny hash obok innego planu, a
-zestaw testów nie zgłosiłby niczego. Wyeliminowanie takiego scenariusza było całym
-powodem, dla którego obie ścieżki trzymam na jednym kodzie.
+Twierdzenie o odtwarzalności sformułowałem na tyle precyzyjnie, aby można je było testować: identyczny
+kanoniczny ładunek, ten sam seed, ta sama wersja solvera i jeden wątek roboczy dają wynik identyczny co do
+bajta. Kluczowe znaczenie ma tu słowo „kanoniczny”, ponieważ postać kanoniczną buduje jedna funkcja i ta
+sama funkcja zasila zarówno obliczanie skrótu wejścia, jak i budowę modelu. Gdyby skrót liczono z jednego
+uporządkowania, a model budowano z innego, system wytworzyłby zgodny skrót obok innego planu, a zestaw
+testów nie zgłosiłby żadnego błędu. Wyeliminowanie takiego scenariusza było powodem, dla którego obie
+ścieżki korzystają z tego samego kodu.
 
-Wejścia solvera są utrwalane, a nie rekonstruowane. Dedykowana tabela przechowuje pełny
-ładunek w JSON razem z jego hashem, zapisywana wyłącznie insertem przez pięć serwisów
-wywołujących solver i odczytywana z powrotem przez warstwę harmonogramowania.
-Niezmienność egzekwuje baza zamiast konwencji: jedna migracja zamroziła kolumnę ładunku
-i nadała hashowi treści charakter write-once, późniejsza zablokowała usuwanie, także
-kaskadą z wersji planu, i zamroziła powiązanie wejścia z wersją, do której należy.
+Wejścia solvera są utrwalane przy każdym uruchomieniu w dedykowanej tabeli, która przechowuje pełny ładunek
+w formacie JSON wraz z jego skrótem, jest zapisywana wyłącznie instrukcją INSERT przez pięć serwisów
+wywołujących solver i jest odczytywana z powrotem przez warstwę harmonogramowania. Baza danych egzekwuje
+niezmienność tych zapisów bez polegania na konwencji: jedna migracja zamroziła kolumnę ładunku i nadała
+skrótowi treści charakter jednokrotnego zapisu, a późniejsza zablokowała usuwanie, także kaskadowe z wersji
+planu, i zamroziła powiązanie wejścia z wersją, do której należy.
 
-Dwa ograniczenia są opisane, a nie po cichu pominięte. Planów sprzed kanonizacji nie da
-się odtworzyć, przy czym powodem jest kolejność, a nie brak danych: wejścia istnieją,
-tyle że te same wejścia dawały różne plany. Hashe migawek zapisane przed tą datą
-zawierają losowy identyfikator, co czyni je nieporównywalnymi z czymkolwiek, również
-między sobą.
+Dokumentacja opisuje dwa ograniczenia tego rozwiązania, z których pierwsze polega na tym, że planów sprzed
+kanonizacji nie można odtworzyć, ponieważ te same wejścia, choć zachowane, dawały różne plany w zależności
+od kolejności danych. Drugie ograniczenie dotyczy skrótów migawek zapisanych przed tą datą: zawierają one
+losowy identyfikator, przez co nie można ich porównywać z niczym, również między sobą.
 
-Pomiar potraktowałem z tą samą ostrożnością, ponieważ liczba pozycji w planie
-wyglądała na oczywistą metrykę regresyjną do momentu, w którym ją zmierzyłem:
-identyczna treść migawki podana w innej kolejności dawała od 144 do 168 pozycji przy
-niezmienionej wartości funkcji celu, czyli rozrzut rzędu szesnastu procent. Testy
-regresyjne porównują sztuki, ważone niepokrycie i pokrycie per źródło, a liczbę pozycji
-traktuję jako szum do czasu, aż model dostanie człon czasowy.
+Pomiar potraktowałem z tą samą ostrożnością, ponieważ liczba pozycji w planie wyglądała na oczywistą
+metrykę regresyjną do chwili, w której ją zmierzyłem. Identyczna treść migawki podana w innej kolejności
+dawała liczby pozycji różniące się o około szesnaście procent przy niezmienionej wartości funkcji celu.
+Testy regresyjne porównują więc sztuki, ważone niepokrycie i pokrycie według źródła, a liczbę pozycji
+traktuję jako szum do czasu, aż model otrzyma człon czasowy.
 
-Strona hali trzyma tę samą dyscyplinę w innym materiale. Model dziedzinowy jest zgodny z
-ISA-95, dzięki czemu słowa zasób, operacja i zlecenie znaczą jedno w rozmowie z
-automatykiem, w interfejsie i w schemacie bazy. Sieć operacyjna jest odseparowana od IT,
-jedynym przejściem są edge gateway i OPC UA w trybie sign and encrypt, a telemetria
-ląduje w składzie szeregów czasowych obok danych biznesowych, nie w środku nich.
+Część systemu obsługująca halę produkcyjną podlega tej samej dyscyplinie. Model dziedzinowy jest zgodny z
+ISA-95, dzięki czemu pojęcia zasobu, operacji i zlecenia mają jedno znaczenie w rozmowie z automatykiem, w
+interfejsie i w schemacie bazy danych. Sieć operacyjna jest odseparowana od sieci IT, a jedynym przejściem
+między nimi jest brama brzegowa z OPC UA w trybie podpisu i szyfrowania, natomiast telemetria trafia do
+osobnej bazy szeregów czasowych przechowywanej obok danych biznesowych.
 
 ## Rezultat
 
-Platforma pracuje produkcyjnie jako cienki deployment na współdzielonej infrastrukturze,
-a moduły planistyczny i utrzymania ruchu rozwijają się równolegle w dwóch strumieniach
-pracujących pod ścisłymi granicami modułów i na jednym łańcuchu migracji. Pokrywa ją
-około 367 modułów testowych, w tym testy własnościowe solvera i testy integracyjne na
-kontenerach. Wejścia solvera utrwalam od wiosny 2026, kanonizacja weszła latem tego
-samego roku i od niej odtwarzalność obowiązuje w przód.
+Platforma działa produkcyjnie jako lekkie wdrożenie na współdzielonej infrastrukturze, a moduły
+planistyczny i utrzymania ruchu są rozwijane równolegle przez dwa strumienie prac przy ścisłych granicach
+modułów i na jednym łańcuchu migracji. Pokrywa ją około 367 modułów testowych, w tym testy własnościowe
+solvera i testy integracyjne uruchamiane w kontenerach. Wejścia solvera są utrwalane od wiosny 2026 roku,
+kanonizacja weszła latem tego samego roku i od tej chwili odtwarzalność obejmuje każdy kolejny plan.
 
 ## Wnioski
 
-Odtwarzalność jest własnością całego potoku, nie solvera. Solver był deterministyczny od
-pierwszego dnia; brakowało gwarancji, że te same fakty biznesowe dotrą do niego w tym
-samym kształcie, a ta gwarancja mieszka w serializacji, w składowaniu i w ograniczeniach
-bazy danych.
+Odtwarzalność jest własnością całego potoku przetwarzania, a nie samego solvera. Solver był
+deterministyczny od pierwszego dnia, a brakowało gwarancji, że te same fakty biznesowe dotrą do niego w tej
+samej postaci; tę gwarancję zapewniają serializacja, sposób składowania i ograniczenia bazy danych.
 
-Drugi wniosek dotyczy tego, przeciwko jakim błędom warto projektować. W systemie
-optymalizacyjnym kosztowna klasa usterki produkuje wiarygodny artefakt z poprawnymi
-metadanymi, bo nic dalej w łańcuchu nie ma powodu go kwestionować. Testy wyłapują
-wyniki, które wyglądają źle, więc pracą opłacalną na wczesnym etapie jest likwidacja
-ścieżek, na których zły wynik może wyglądać dobrze.
+Z projektu wynika także wskazówka, przed którymi błędami należy zabezpieczać system w pierwszej
+kolejności. W systemie optymalizacyjnym najkosztowniejsza klasa usterek wytwarza wiarygodny artefakt z
+poprawnymi metadanymi, którego nic dalej w łańcuchu nie ma powodu kwestionować. Testy wychwytują wyniki,
+które wyglądają źle, dlatego na wczesnym etapie najbardziej opłaca się likwidować ścieżki, na których
+błędny wynik może wyglądać poprawnie.

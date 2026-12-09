@@ -3,13 +3,15 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { BlueprintFigure } from "@/components/blueprint-figure";
+import { ClosingNote, RelatedLinks } from "@/components/closing-note";
 import { BreadcrumbJsonLd, ServiceJsonLd } from "@/components/seo/json-ld";
 import { Container, PageHeader } from "@/components/layout-primitives";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { assetIfExists } from "@/lib/assets";
+import { insightsForPractice, workForPractice } from "@/lib/content";
 import { PRACTICE_SLUGS, type PracticeSlug } from "@/lib/routes";
-import { buildAlternates, buildOpenGraph } from "@/lib/seo";
+import { buildAlternates, buildOpenGraph, snippet } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -24,15 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!PRACTICE_SLUGS.includes(slug as PracticeSlug)) return {};
   const t = await getTranslations({ locale, namespace: `practice.items.${slug}` });
   const path = `/practice/${slug}`;
+  const description = snippet(t("lead"));
   return {
     title: t("title"),
-    description: t("lead").slice(0, 300),
+    description,
     alternates: buildAlternates(locale, path),
     ...buildOpenGraph({
       locale,
       path,
       title: t("title"),
-      description: t("lead").slice(0, 300),
+      description,
       image: assetIfExists(`/img/practice/${slug}.webp`),
     }),
   };
@@ -51,6 +54,21 @@ export default async function PracticeAreaPage({ params }: Props) {
   const tItems = await getTranslations("practice.items");
   const artifacts = t.raw("artifacts") as string[];
   const others = PRACTICE_SLUGS.filter((s) => s !== slug);
+
+  const relatedWork = workForPractice(locale, t("short"))
+    .slice(0, 4)
+    .map((w) => ({
+      href: `/work/${w.slug}`,
+      title: w.frontmatter.title,
+      kicker: w.frontmatter.sector,
+    }));
+  const relatedInsights = insightsForPractice(locale, slug as PracticeSlug)
+    .slice(0, 4)
+    .map((i) => ({
+      href: `/insights/${i.slug}`,
+      title: i.frontmatter.title,
+      kicker: i.frontmatter.topic,
+    }));
 
   return (
     <>
@@ -107,6 +125,10 @@ export default async function PracticeAreaPage({ params }: Props) {
             </ul>
           </aside>
         </div>
+
+        <RelatedLinks label={tc("relatedWork")} items={relatedWork} />
+        <RelatedLinks label={tc("relatedInsights")} items={relatedInsights} />
+        <ClosingNote />
 
         <nav className="mt-20 border-t border-border pt-8">
           <p className="sheet-label">{tn("practice")}</p>

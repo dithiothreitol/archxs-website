@@ -1,49 +1,49 @@
 {
   "meta": {
     "site": {
-      "title": "ArchXS: exactly as much architecture as needed",
-      "description": "A boutique advisory and engineering practice built on architecture on demand: architectural effort proportional to risk, the rest of the effort in a working system. Enterprise architecture, processes, security, applied AI, physical AI, blockchain and Web3, software delivery.",
-      "keywords": "architecture on demand, architecture as a service, just enough architecture, enterprise architecture, IT advisory, architecture review, applied AI, AI adoption, business process automation, cybersecurity architecture, digital identity, Keycloak SPI, physical AI, industrial robotics, blockchain, Web3, smart contracts, IT governance, fractional CTO, ISO 42010, ArchiMate"
+      "title": "ArchXS: IT architecture and enterprise AI delivery",
+      "description": "Architecture advisory and software delivery with AI agents, covering enterprise architecture, business processes, security and AI systems running in production.",
+      "keywords": "enterprise architecture, architecture advisory, architecture on demand, architecture as a service, enterprise AI adoption, AI agents, agentic software engineering, AI-assisted software delivery, human-in-the-loop, AI governance, EU AI Act, business process automation, cybersecurity architecture, digital identity, Keycloak SPI, KSeF, ISA-95, MES, APS, physical AI, blockchain, IT governance, architecture review"
     },
     "practice": {
-      "title": "Practice areas",
-      "description": "The seven areas I work in: enterprise architecture, business processes, cybersecurity and identity, applied AI, physical AI, blockchain and Web3, and software delivery."
+      "title": "Practice areas: architecture, security and AI",
+      "description": "Seven practice areas: enterprise architecture, business processes, cybersecurity and identity, applied AI, physical AI, blockchain and software delivery."
     },
     "work": {
-      "title": "Work",
-      "description": "Selected work: a national-scale blockchain product, a core banking replacement, a regulated fintech platform, digital identity, architecture governance."
+      "title": "Work and case studies",
+      "description": "Selected work, including a core banking replacement, a national blockchain product, a regulated fintech and an internal systems platform for a manufacturer."
     },
     "insights": {
-      "title": "Writing",
-      "description": "Essays on enterprise architecture, putting AI into production, compliance and digital identity, written from inside the systems, not above them."
+      "title": "Writing on IT architecture and AI adoption",
+      "description": "Essays on enterprise architecture, AI adoption, working with AI agents, regulatory compliance and digital identity, grounded in hands-on delivery experience."
     },
     "method": {
       "title": "Architecture on demand: the method",
-      "description": "The ArchXS method: architectural effort proportional to risk, the last responsible moment, executable architecture in CI, a decision log as the minimal artifact. With its lineage: Fairbanks, fitness functions, Nygard's ADRs."
+      "description": "A method in which architectural effort matches the risk of a decision, architecture is checked in CI and decisions are kept in a decision log."
     },
     "engage": {
       "title": "Working together",
-      "description": "Shapes of engagement with ArchXS: a diagnostic, architecture on demand (effort sized to one decision), architecture as a service (standing oversight without a staff architect), ongoing advisory, delivery."
+      "description": "Forms of engagement, including a diagnostic, architecture on demand for a single decision, standing architectural oversight, ongoing advisory and delivery."
     },
     "resources": {
       "title": "Resources",
-      "description": "Open tooling and materials: an enterprise architecture toolchain, Keycloak extensions, an accounting assistant for sole traders, an LLM evaluation arena."
+      "description": "Open tooling and materials, including an enterprise architecture toolchain, Keycloak extensions, an accounting assistant and an LLM evaluation arena."
     },
     "about": {
       "title": "The practice",
-      "description": "ArchXS is a boutique advisory and engineering practice combining large-scale enterprise architecture with uninterrupted hands-on delivery."
+      "description": "ArchXS combines large-scale enterprise architecture with software delivery assisted by AI agents, carried from the first concept to the running system."
     },
     "contact": {
       "title": "Contact",
-      "description": "Email and a contact form. I reply within two working days; if I am not the right address, I say so plainly."
+      "description": "Contact by email or through the form, with a reply within two working days of receiving the message."
     },
     "privacy": {
       "title": "Privacy",
-      "description": "How I process personal data submitted through the contact form, and what this site collects."
+      "description": "How personal data submitted through the contact form is processed, and which data this site collects."
     },
     "terms": {
       "title": "Legal notice",
-      "description": "Terms of use for archxs.com, the scope of the information published here, and details of the entity behind the practice."
+      "description": "Terms of use for archxs.com, the scope of the information published on it, and details of the entity running the practice."
     }
   },
   "nav": {
@@ -60,7 +60,7 @@
     "toggleTheme": "Toggle theme"
   },
   "footer": {
-    "blurb": "A boutique advisory and engineering practice. Exactly as much architecture as needed. Working code settles the rest.",
+    "blurb": "An advisory and engineering practice that gives architecture as much attention as the risk of a decision requires and puts the remaining effort into a working system.",
     "navigate": "Navigate",
     "contact": "Contact",
     "privacy": "Privacy",
@@ -75,11 +75,18 @@
     "period": "Period",
     "capabilities": "Areas",
     "stack": "Technology and standards",
-    "anonymisedNote": "Described by sector, no organisation name and no identifying detail.",
-    "takeaways": "Key takeaways",
+    "anonymisedNote": "Described without the organisation's name and without details that would make it recognisable.",
+    "takeaways": "Key points",
     "published": "Published",
     "updated": "Updated",
+    "author": "Author",
     "minutes": "min read",
-    "figure": "Fig."
+    "figure": "Fig.",
+    "relatedWork": "Related work",
+    "relatedInsights": "Related writing",
+    "contactLabel": "Contact",
+    "closingBody": "A conversation about a similar undertaking is best started with a short message to <email>contact@archxs.com</email> describing the situation, its scale and the expected time frame, to which I reply within two working days.",
+    "feedTitle": "ArchXS: writing",
+    "feedDescription": "Essays on enterprise architecture, AI adoption and software delivery with AI agents."
   }
 }

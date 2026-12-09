@@ -1,14 +1,18 @@
 ---
 title: "Wymiana systemu centralnego jako problem organizacyjny"
-summary: "Jak przeprowadzić największą transformację technologiczną w historii banku, gdy trudność nie leży w nowym systemie, lecz w liczbie równoległych decyzji i zależności między zespołami."
+summary: "Przy wymianie systemu centralnego w państwowym banku rozwoju główną trudnością była liczba równoległych decyzji i zależności między zespołami, które trzeba było utrzymać w spójności przez cały program."
+seoTitle: "Wymiana systemu core banking w banku rozwoju"
+seoDescription: "Studium pokazuje, jak rada architektury, kontrakty integracyjne i osobny strumień migracji danych utrzymały spójność zespołów przy wymianie core bankingu."
 sector: "Bankowość rozwojowa, sektor publiczny"
 period: "2017–2021"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Organizacja IT"
-    value: "300+ osób"
+    value: "Ponad 300 osób"
   - label: "Równoległe zespoły projektowe"
-    value: "10+"
+    value: "Ponad 10"
   - label: "Zakres"
     value: "Wymiana systemu centralnego"
 capabilities:
@@ -27,59 +31,67 @@ order: 1
 
 ## Kontekst
 
-Państwowy bank rozwoju, organizacja IT liczona w setkach osób, ponad 300, i portfel systemów rosnący
-przez dwie dekady wokół jednego systemu centralnego. Prowadziłem w tej organizacji praktykę
-architektury korporacyjnej i przewodniczyłem Architecture Review Board, przez który przechodziły
-wszystkie istotne decyzje technologiczne. W tym czasie bank zdecydował się na wymianę core bankingu:
-największą transformację technologiczną w swojej historii.
+W państwowym banku rozwoju, którego organizacja IT liczyła ponad 300 osób, portfel systemów przez dwie
+dekady rozrastał się wokół jednego systemu centralnego. Prowadziłem w tym banku praktykę architektury
+korporacyjnej i przewodniczyłem radzie architektury (Architecture Review Board), przez którą przechodziły
+wszystkie istotne decyzje technologiczne. W tym okresie bank zdecydował się na wymianę systemu
+centralnego (core banking), czyli na największą transformację technologiczną w swojej historii.
 
 ## Problem
 
-System centralny w banku nie jest aplikacją, którą się podmienia. Jest miejscem, w którym przez lata
-osiadła wiedza o produktach, wyjątkach i procesach, w tym ta, która nigdy nie została zapisana nigdzie
-poza kodem i danymi. Wokół niego działa kilkadziesiąt integracji, sprawozdawczość i procesy, których
-właściciele biznesowi nie wiedzą, że zależą od core'u, dopóki nie przestanie działać.
+System centralny banku nie jest aplikacją, którą można wymienić jak każdą inną, ponieważ przez lata
+zgromadziła się w nim wiedza o produktach, wyjątkach i procesach, w tym wiedza, która nigdy nie została
+zapisana nigdzie poza kodem i danymi. Wokół niego działa kilkadziesiąt integracji, sprawozdawczość oraz
+procesy, których właściciele biznesowi nie są świadomi zależności od systemu centralnego, dopóki ten nie
+przestanie działać.
 
-Naturalny odruch, potraktować to jako duży projekt wdrożeniowy z jednym dostawcą i jednym planem,
-zawodzi z powodu arytmetyki, nie technologii. Ponad 10 zespołów projektowych pracowało równolegle,
-z różnymi dostawcami i różnymi cyklami. Każdy z nich musiał podejmować decyzje szybciej, niż jakikolwiek
-centralny plan potrafił je zatwierdzić. Bez wspólnych ram te decyzje rozjeżdżają się cicho i spotykają
-dopiero na testach integracyjnych, czyli w najdroższym możliwym momencie.
+Potraktowanie wymiany jako jednego dużego projektu wdrożeniowego z jednym dostawcą i jednym planem
+zawodzi z przyczyn arytmetycznych, niezależnie od zastosowanej technologii. Ponad dziesięć zespołów
+projektowych pracowało równolegle, z różnymi dostawcami i w różnych cyklach, a każdy z nich musiał
+podejmować decyzje szybciej, niż jakikolwiek centralny plan był w stanie je zatwierdzić. Bez wspólnych
+ram decyzje te niepostrzeżenie stają się niespójne, a rozbieżności ujawniają się dopiero na testach
+integracyjnych, czyli w najdroższym możliwym momencie.
 
-Drugi problem był mierzalny dopiero późno: migracja danych. W planach zajmuje jedną linię, a w praktyce
-jest miejscem, gdzie ujawnia się każda rozbieżność między modelem starym a nowym, rekordy bez
-odpowiednika, historia w formatach, których nowy model nie przewiduje, dane poprawne technicznie
-i bezużyteczne merytorycznie.
+Drugim problemem, który dał się zmierzyć dopiero w późnej fazie, była migracja danych. W planach
+zajmuje ona jeden wiersz, a w praktyce ujawnia każdą rozbieżność między starym i nowym modelem: rekordy
+bez odpowiednika, historię zapisaną w formatach, których nowy model nie przewiduje, oraz dane poprawne
+technicznie i zarazem bezużyteczne merytorycznie.
 
 ## Podejście
 
-Rolą architektury było utrzymanie jednej, wspólnej mapy zależności
-i wąskiego zestawu decyzji, które nie podlegają negocjacji lokalnej: kontrakty integracyjne, model
-danych referencyjnych, granice odpowiedzialności między systemem centralnym a satelitami. Wszystko poza
-tym zestawem zostawałem w zespołach.
+Rolą architektury było utrzymanie jednej wspólnej mapy zależności oraz wąskiego zestawu decyzji, które
+nie podlegały negocjacjom na poziomie zespołów: kontraktów integracyjnych, modelu danych referencyjnych
+i granic odpowiedzialności między systemem centralnym a systemami satelitarnymi; wszystkie
+pozostałe decyzje zostawiałem w zespołach.
 
-Architecture Review Board bardzo łatwo staje się wąskim gardłem, każdy projekt czeka na czwartkowe
-posiedzenie. Rozwiązałem to za pomocą trzech reguł. Decyzje odwracalne nie wymagają rady; wymagają zapisu.
-Do rady wchodzi to, co jest kosztowne do odwrócenia lub przekracza granicę między zespołami. Wniosek niekompletny wraca do wnioskodawcy przed posiedzeniem, wraz z informacją, czego brakuje. Rada, która głównie mówi „nie", w ciągu kwartału przestaje dostawać wnioski, projekty
-przestają pytać, a decyzje architektoniczne dzieją się i tak, tylko poza rejestrem.
+Rada architektury łatwo staje się wąskim gardłem, gdy każdy projekt czeka na czwartkowe posiedzenie,
+dlatego wprowadziłem trzy reguły. Decyzje odwracalne nie wymagają udziału rady, wymagają natomiast
+zapisu w rejestrze. Do rady trafiają decyzje kosztowne do odwrócenia lub przekraczające granice między
+zespołami. Niekompletny wniosek wraca do wnioskodawcy jeszcze przed posiedzeniem, razem z informacją,
+czego w nim brakuje. Rada, która przeważnie odmawia, w ciągu kwartału przestaje otrzymywać wnioski,
+ponieważ projekty przestają o cokolwiek pytać, a decyzje architektoniczne i tak zapadają, tyle że poza
+rejestrem.
 
-Migrację danych potraktowałem jako strumień prac z własnym cyklem, a nie jako etap końcowy wdrożenia:
-próbne przebiegi na produkcyjnych wolumenach od wczesnej fazy, uzgodnienia liczbowe podpisywane przez
-biznes, a nie przez IT, i jawna decyzja o tym, czego nie migruję do nowego core'u, lecz zostawiam
-w archiwum z dostępem do odczytu. Ta ostatnia decyzja była politycznie najtrudniejsza i technicznie
-najbardziej opłacalna.
+Prowadziłem migrację danych jako osobny strumień prac z własnym cyklem, zamiast odkładać ją na końcowy
+etap wdrożenia. Obejmował on próbne przebiegi na produkcyjnych wolumenach od wczesnej fazy projektu,
+uzgodnienia liczbowe zatwierdzane podpisem przez stronę biznesową zamiast przez IT oraz jawną decyzję
+o tym, które dane pozostaną w archiwum dostępnym do odczytu i nie zostaną przeniesione do nowego systemu
+centralnego. Ta ostatnia decyzja była politycznie najtrudniejsza i technicznie najbardziej opłacalna.
 
 ## Rezultat
 
-Bank przeszedł wymianę systemu centralnego z zachowaną koordynacją architektoniczną w ponad 10 zespołach
-i wielu dostawcach, przy organizacji IT liczącej ponad 300 osób. Trwalszym efektem niż samo wdrożenie
-było to, że rejestr decyzji architektonicznych i kontrakty integracyjne przetrwały projekt i stały się
-punktem wejścia dla kolejnych zmian.
+Bank przeprowadził wymianę systemu centralnego, utrzymując koordynację architektoniczną w ponad
+dziesięciu zespołach i u wielu dostawców, przy organizacji IT liczącej ponad 300 osób. Trwalszym
+efektem od samego wdrożenia okazało się to, że rejestr decyzji architektonicznych i kontrakty
+integracyjne przetrwały projekt i stały się punktem wyjścia dla kolejnych zmian.
 
 ## Wnioski
 
-Wymiana core'u jest problemem organizacyjnym, który ma techniczny objaw. Rozstrzyga się nie na wyborze
-dostawcy, lecz na tym, czy organizacja potrafi utrzymać spójność decyzji podejmowanych równolegle
-w kilkunastu miejscach.
+Wymiana systemu centralnego jest problemem organizacyjnym o technicznych objawach. Jej powodzenie
+zależy w mniejszym stopniu od wyboru dostawcy niż od tego, czy organizacja potrafi utrzymać spójność
+decyzji podejmowanych równolegle w kilkunastu miejscach.
 
-Governance architektoniczne działa tylko wtedy, gdy jest szybsze niż obejście go. Rada, do której trzeba czekać dwa tygodnie, przestaje być kontrolą i staje się zachętą do podejmowania decyzji bez niej. A plan transformacji, który poświęca migracji danych mniej uwagi niż wyborowi platformy, sprowadza się do kolejności wydatków.
+Governance architektoniczne działa tylko wtedy, gdy jest szybsze niż jego obejście, ponieważ rada, na
+której decyzję trzeba czekać dwa tygodnie, zachęca do podejmowania decyzji z jej pominięciem. Plan
+transformacji, który poświęca migracji danych mniej uwagi niż wyborowi platformy, określa w praktyce
+jedynie kolejność wydatków.

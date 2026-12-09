@@ -1,14 +1,18 @@
 ---
 title: "Replacing a core banking system is an organisational problem"
-summary: "How to run the largest technology transformation in a bank's history when the difficulty lies not in the new system but in the volume of parallel decisions and cross-team dependencies."
+summary: "In replacing the core system of a state development bank, the main difficulty was the number of parallel decisions and cross-team dependencies that had to be kept consistent throughout the programme."
+seoTitle: "Core banking replacement in a development bank"
+seoDescription: "The case shows how a review board, integration contracts and a separate data migration stream kept parallel teams aligned in a core banking replacement."
 sector: "Development banking, public sector"
 period: "2017–2021"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "IT organisation"
-    value: "300+ people"
+    value: "Over 300 people"
   - label: "Parallel project teams"
-    value: "10+"
+    value: "More than 10"
   - label: "Scope"
     value: "Core system replacement"
 capabilities:
@@ -27,62 +31,67 @@ order: 1
 
 ## Context
 
-A state development bank, an IT organisation of more than 300 people, and an application portfolio that
-had grown for two decades around a single core system. I ran the enterprise architecture practice there
-and chaired the Architecture Review Board, through which every material technology decision passed.
-During that period the bank committed to replacing its core banking platform: the largest technology
-transformation in its history.
+At a state development bank whose IT organisation numbered more than 300 people, the application
+portfolio had grown for two decades around a single core system. I ran the bank's enterprise architecture
+practice and chaired its Architecture Review Board, through which every material technology decision
+passed. During that period the bank decided to replace its core banking system, which was the largest
+technology transformation in its history.
 
 ## Problem
 
-A core banking system is not an application you swap out. It is where years of knowledge about products,
-exceptions and processes have settled, including the knowledge that was never written down anywhere
-except in the code and the data. Dozens of integrations, regulatory reporting and business processes
-depend on it, and their business owners tend to discover that dependency only when the core stops
-responding.
+A bank's core system is not an application that can be swapped out like any other, because over the years it has
+accumulated knowledge about products, exceptions and processes, including knowledge that was never
+recorded anywhere other than in the code and the data. Dozens of integrations, regulatory reporting and
+business processes depend on it, and their business owners are often unaware of that dependency until
+the core system stops working.
 
-The instinctive response, treat it as one large implementation project, one vendor, one plan, fails on
-arithmetic rather than technology. More than ten project teams worked in parallel, across different
-vendors and different cadences. Each of them had to make decisions faster than any central plan could
-approve them. Without shared constraints those decisions diverge quietly and meet for the first time
-during integration testing, which is the most expensive place available.
+Treating the replacement as one large implementation project with one vendor and one plan fails for
+arithmetical reasons, whatever the technology involved. More than ten project teams worked in parallel,
+with different vendors and on different cycles, and each of them had to make decisions faster than any
+central plan could approve them. Without shared constraints, those decisions quietly become inconsistent,
+and the discrepancies surface only during integration testing, which is the most expensive moment
+possible.
 
-The second problem only became measurable late: data migration. It occupies one line in a plan, and in
-practice it is where every mismatch between the old and the new model surfaces, records with no
-counterpart, history in formats the new model does not anticipate, data that is technically valid and
-substantively useless.
+The second problem, which became measurable only at a late stage, was data migration. In a plan it takes
+up a single line, while in practice it exposes every discrepancy between the old and the new model:
+records with no counterpart, history stored in formats that the new model does not anticipate, and data
+that are technically valid and at the same time useless in substance.
 
 ## Approach
 
-Architecture's job was not to design on behalf of the teams. It was to hold one shared map of
-dependencies and a narrow set of decisions that were not open to local negotiation: integration
-contracts, the reference data model, and the boundary of responsibility between the core and its
-satellites. Everything outside that set stayed with the teams.
+The role of architecture was to maintain one shared map of dependencies and a narrow set of decisions
+that were not open to negotiation at team level: the integration contracts, the reference data model and
+the boundaries of responsibility between the core system and its satellite systems; I left all other
+decisions with the teams.
 
-An Architecture Review Board becomes a bottleneck very easily, every project waits for Thursday. I
-handled that with three rules. Reversible decisions do not need the board; they need a record. The board
-takes what is expensive to reverse or what crosses a team boundary. An incomplete submission is not
-rejected in session but returned earlier, with a statement of what is missing. A board that mostly says
-no stops receiving submissions within a quarter, projects stop asking, and the architectural decisions
-happen anyway, outside the register.
+An architecture review board easily becomes a bottleneck when every project waits for the Thursday
+meeting, so I introduced three rules. Reversible decisions do not require the board, although they do
+require an entry in the register. The board takes decisions that are expensive to reverse or that cross
+team boundaries. An incomplete submission goes back to its author before the meeting, together with a
+statement of what it lacks. A board that mostly refuses stops receiving submissions within a quarter,
+because projects stop asking at all, and architectural decisions are taken anyway, only outside the
+register.
 
-I treated data migration as a work stream with its own cadence rather than a final implementation phase:
-trial runs at production volumes from an early stage, reconciliation figures signed off by the business
-rather than by IT, and an explicit decision about what would not be migrated into the new core but left
-in a read-only archive. That last decision was the hardest politically and the most profitable
-technically.
+I ran data migration as a separate work stream with its own cycle instead of leaving it to the final
+stage of implementation. It comprised trial runs at production volumes from an early phase of the
+project, reconciliation figures signed off by the business side instead of by IT, and an explicit
+decision about which data would remain in a read-only archive and would not be moved into the new core
+system. That last decision was the hardest politically and the most profitable technically.
 
 ## Outcome
 
-The bank went through a core system replacement with architectural coordination maintained across more
-than ten teams and multiple vendors, in an IT organisation of over 300 people. More durable than the
-implementation itself was that the architecture decision register and the integration contracts outlived
-the programme and became the entry point for subsequent change.
+The bank completed the replacement of its core system with architectural coordination maintained across
+more than ten teams and several vendors, in an IT organisation of more than 300 people. A more durable
+effect than the implementation itself was that the architecture decision register and the integration
+contracts outlived the project and became the starting point for subsequent changes.
 
 ## What it taught me
 
-Replacing a core is an organisational problem with a technical symptom. It is settled not by the choice of
-vendor but by whether the organisation can keep decisions coherent when a dozen groups are making them at
-the same time.
+Replacing a core system is an organisational problem with technical symptoms. Its success depends less on
+the choice of vendor than on whether the organisation can keep decisions consistent when they are taken
+in parallel in a dozen or more places.
 
-Architecture governance works only while it is faster than the route around it. A board with a two-week queue stops being a control and becomes an incentive to decide without it. And a transformation plan that gives data migration less attention than platform selection amounts to a sequence of spending.
+Architecture governance works only when it is faster than the way around it, because a board whose
+decision takes two weeks encourages people to decide without it. A transformation plan that gives data
+migration less attention than platform selection in practice determines nothing more than the order of
+spending.

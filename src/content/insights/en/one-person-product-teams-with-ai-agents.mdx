@@ -1,0 +1,85 @@
+---
+title: "One-person product teams in software delivery with AI agents"
+seoTitle: "One-person product teams with AI agents"
+description: "A way of organising software delivery in which one person working with AI agents runs each system, and shared patterns and one stack keep owners interchangeable."
+seoDescription: "How to organise software delivery with AI agents in one-person product teams while keeping the owner of each system replaceable without halting its work."
+takeaways:
+  - "One person working with AI agents can run a whole system, from agreeing requirements with its users to deployment and maintenance."
+  - "Owners stay interchangeable because every system uses shared patterns, one technology stack and the same shared services."
+  - "Agents write most of the code and tests, and the owner decides on each release after reviewing their output."
+  - "The measure of success is handing a system to another person without interrupting its development, which has already happened several times in practice."
+date: "2026-12-09"
+topic: "Software delivery"
+practice:
+  - "software-delivery"
+  - "applied-ai"
+  - "enterprise-architecture"
+readingMinutes: 6
+---
+
+In a manufacturing company I organised software delivery with AI agents in one-person product teams,
+each responsible for a selected area of the business. The premise of this organisation is that one person
+working with agents runs an entire system, and that someone else can take it over when needed, because
+everyone follows shared patterns and one technology stack.
+
+## What is a one-person product team?
+
+Every system has one owner, who carries it from agreeing requirements with its future users, through
+design and implementation, to deployment and subsequent maintenance. The owner is therefore responsible
+for the whole life cycle of the system, and the role combines tasks that a traditional team divides
+between an analyst, an architect, developers and the person in charge of releases.
+
+This scope of responsibility is possible because AI agents working directly in the repository write most
+of the code and tests. The owner assigns their tasks, reviews the results and decides on each release,
+which shifts the owner's attention from writing code to talking with users, making design decisions and
+assessing what the agents have prepared. This way of working is increasingly described as agentic
+software engineering, in which an agent carries out successive steps on its own within an assigned task
+while a person remains responsible for direction and acceptance.
+
+## What keeps the owner replaceable?
+
+An organisation built on one person per system would be fragile if every owner built a system to personal
+preference, because that person's departure or move to another area would halt development until someone
+else understood how the system was built. The owner therefore uses technology and rules agreed for all
+systems, most systems are built on the same stack and use single sign-on with one identity provider, and
+systems that use language models reach them through a shared gateway that provides consistent cost control
+and observability of every call.
+
+The second element is the set of project instructions for agents kept in each repository, which describe
+the conventions and constraints that apply to the system. A person taking over a system therefore finds
+familiar solutions in it, and the agent they work with applies the same rules from the first session as it
+did for the previous owner.
+
+## Where does the agent's responsibility end?
+
+The agent prepares code, tests and documentation, while the decision about what goes into use belongs to
+the owner. In systems where a language model prepares proposals with business or regulatory effect, the
+rule is that a person approves the proposal, and in some of them this requirement is also written into
+the instructions for agents. In systems that process business data, changes to the data are recorded in
+an audit log, so that it is possible to establish who changed the state of the system and on what basis.
+
+Other people may also make changes to a system, but only after the owner has accepted the architecture
+decision and then the change itself before it is merged. Contributions from many people therefore do not
+change who is responsible for the system, and the owner keeps track of everything that happens in it.
+
+## How does the scope of work grow?
+
+New people joined gradually and usually took on areas that nobody had covered before, so the scope of work
+grew with the number of people rather than by adding people to existing systems. Today it includes
+production planning, maintenance, warehouse management, finance and human resources, among others. Every
+new area receives the platform's shared services from the start, so its owner deals only with what is
+specific to the domain.
+
+## What does the success of this organisation depend on?
+
+The model requires several conditions that have to be met from the outset. The shared stack and shared
+services must exist before further systems appear, because unifying them later means rebuilding what
+already works. The owner must be in direct contact with the users of the system, since the owner turns
+their needs into tasks for the agents. Reviewing the agents' output must also remain the owner's duty, even
+when new versions are produced quickly.
+
+Practice so far confirms the premise, because systems, including the largest ones, have passed to another
+person several times, usually when the previous owner moved on to a new area, and their development
+continued without interruption. Shared patterns have also allowed new people to deliver their first
+solution within a few weeks of starting, which I regard as the best confirmation that the owner's
+replaceability follows from the design of this organisation.

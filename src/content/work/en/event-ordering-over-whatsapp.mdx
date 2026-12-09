@@ -1,18 +1,22 @@
 ---
 title: "An order that begins as a WhatsApp message and ends in the ERP"
-summary: "How to turn free-text requests for trade fair and sampling stock into ERP order lines, where every proposed product carries a confidence and a quoted fragment of the original message, and the catalogue is frozen at the moment of extraction."
-sector: "Pet food manufacturing, trade fairs and sampling"
+seoTitle: "WhatsApp orders into the ERP with AI extraction"
+summary: "Free-text requests for trade fair and sampling stock reach the ERP as order lines, and every proposal carries a confidence score, a quotation from the message and a snapshot of the catalogue."
+seoDescription: "I describe how a WhatsApp message becomes ERP order lines, with a confidence score, a quoted source fragment and confirmation by a person."
+sector: "Manufacturing company, trade fairs and sampling"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Entry point"
-    value: "A message in natural language, no form to fill in"
+    value: "A message in natural language, with no form to fill in"
   - label: "Every proposal"
     value: "Carries a confidence score and a quoted fragment of the request"
   - label: "Reproducibility"
-    value: "Catalogue snapshot taken at extraction, model and prompt logged"
+    value: "Catalogue snapshot taken at extraction, with the model and prompt logged"
   - label: "Boundary"
-    value: "Separate bounded context, read-only on the planning schema"
+    value: "Separate bounded context with read-only access to the planning schema"
 capabilities:
   - "Applied AI"
   - "Business processes"
@@ -30,82 +34,74 @@ order: 21
 
 ## Context
 
-A manufacturer sends product to trade fairs and sampling events throughout the year. An
-events coordinator needs stock at a stand on a particular date, and the request arrives
-as a message: a fair, its dates, some product codes, and some descriptions of product
-the coordinator knows by sight rather than by code.
+A manufacturing company sends stock to trade fairs and sampling events throughout the year. An events
+coordinator needs stock at a stand by a particular date, and the request arrives as a message containing
+the name of the fair, its dates, a few product codes and a few descriptions of products the coordinator
+knows by sight without knowing their codes.
 
-Before this work the orders department retyped those requests from one spreadsheet into
-another, caught or missed typing errors in short product codes, lost items described in
-prose because they were not given as codes, left no trace in the company data of which
-event an order belonged to, and sent no status back.
+Before this work, the orders department retyped such requests from one spreadsheet into another, caught
+or missed typing errors in short product codes and lost items described in words because no code had
+been given for them. The company data kept no record of which event an order belonged to, and the person
+making the request received no information about its status.
 
 ## Problem
 
-The tempting response is a form. Give the coordinator a catalogue, a picker and required
-fields, and the ambiguity disappears at the point of entry. It also moves the whole
-burden onto somebody who is standing in a warehouse or travelling to a venue, and the
-request will continue to arrive as a message regardless, because that is how the work
-actually happens.
+A form with a catalogue, a search field and required fields removes ambiguity at the point of entry, yet
+it shifts the whole effort onto someone who is standing in a warehouse or travelling to a venue. Requests
+would continue to arrive as messages regardless, because that is how the work is done in practice.
 
-Accepting free text means accepting a matching problem. A phrase describing a wet dog
-food in a particular can size and flavour has to become a specific product code, and a
-model asked to do that will produce a code with complete confidence whether or not the
-product exists.
+Accepting requests as free text means having to solve a matching problem. A description of a specific
+product in a given pack size and variant has to be turned into a specific product code, and a model asked
+to make that match will produce a code with complete confidence whether or not the product exists.
 
 ## Approach
 
-The message itself is the interface, so the coordinator writes what they need, the
-system extracts the event, the dates and the items, maps each item onto a product from
-the catalogue and comes back on the same channel with an interactive list asking for
-confirmation. Every proposed mapping carries a confidence score and a quoted fragment of
-the original message that produced it, so a reviewer sees what the model was reading
-rather than only what it concluded. Proposals below the confidence threshold go to the
-orders department for acceptance instead of back to the coordinator.
+The message itself serves as the interface: the coordinator describes what is needed, and the system
+extracts the event, the dates and the items, assigns a catalogue product to each item and replies on the
+same channel with an interactive list for confirmation. Every proposed match carries a confidence score
+and a quotation from the original message on which it is based, so the reviewer sees both what the model
+read and what it concluded from it. Proposals below the confidence threshold go to the orders department
+for acceptance instead of returning to the person who made the request.
 
-The AI proposes and does not decide, which in this domain has a precise meaning: no
-order line reaches the ERP without a human confirmation, and the confirmation is
-recorded against a person.
+The principle that AI proposes and a person decides has a precise meaning in this domain: no order line
+reaches the ERP without confirmation by a person, and each confirmation is recorded against a named
+individual.
 
-Reproducibility is handled the way it is elsewhere in the estate. The product catalogue
-is snapshotted at the moment of extraction, so a mapping can be re-examined later
-against the catalogue as it stood rather than as it is now, and the model, the prompt
-and the response are logged through the tracing layer. Message templates are versioned,
-because a change in wording changes what people send back.
+Reproducibility is handled in the same way as in the other systems: the product catalogue is frozen in a
+snapshot at the moment of extraction, so a match can later be examined against the catalogue as it stood
+at that moment, and the model, the prompt and the response are recorded by the tracing layer. Message
+templates are versioned, because a change in wording affects what people write back.
 
-The system is built as a separate bounded context alongside the planning platform rather
-than inside it, and the reasoning is worth stating. The domain language is different,
-the release cycle is different, and the security surface is materially different,
-because this application exposes a public webhook to a messaging provider while the
-planning platform does not. The catalogue and the order status are read through the
-planning platform's stable read interface, and this system never writes to that schema
-or to the ERP directly.
+I built the system as a separate bounded context beside the planning platform, outside its structure.
+The reasons are a different domain language, a different release cycle and a materially different attack
+surface, since this application exposes a public webhook to the messaging provider and the planning
+platform has no such endpoint. I read the catalogue and the order status through the planning platform's
+stable read interface, and this system never writes to that platform's schema or directly to the ERP.
 
-Privacy was treated as a design input rather than a review item. The coordinators are
-employees and their telephone numbers are personal data, so message contents are not
-held in logs in clear form and the tracing layer carries the appropriate classification.
+Privacy was a design requirement from the start of the work, because the coordinators are employees and
+their telephone numbers are personal data. Message contents are not held in logs in clear form, and the
+tracing layer carries the appropriate data classification.
 
-Delivery was staged so that value arrived before the integration did. The first phase
-produces the spreadsheet the orders department already imports, which removes the
-retyping immediately, and the later phase writes the order to the ERP through an outbox
-with idempotency. Status from the ERP travels back to the coordinator on the channel
-they started on.
+I staged delivery so that the benefit arrived before the integration. The first phase produces the
+spreadsheet the orders department was already importing, which ends the retyping at once, and a later
+phase writes the order to the ERP through an outbox with idempotency. The status from the ERP returns to
+the person who made the request on the same channel they used to send it.
 
 ## Outcome
 
-A request that used to be retyped between two spreadsheets now arrives, is mapped, is
-confirmed by the people accountable for it and lands in the ERP under the event customer
-and series, with a trace connecting the order to the event it was for and a status that
-returns to the person who asked.
+A request that used to be retyped between two spreadsheets is now received, matched against the
+catalogue, confirmed by the people accountable for it and recorded in the ERP under the correct customer
+and in the series reserved for events. The order remains linked to the event it concerns, and the status
+returns to the person who submitted the request.
 
 ## What it taught me
 
-Meeting people on the channel they already use costs more engineering than a form and
-removes a failure mode a form cannot address, which is the request that never gets
-entered at all. The extraction problem is real, and it is a better problem than the
-compliance problem of asking busy people to use software they resent.
+Serving people on the channel they already use takes more engineering than a form, yet it eliminates a
+failure mode that a form does not prevent, namely the request that never gets entered at all. The
+extraction problem is real, and it is a better problem to work on than the compliance problem of
+persuading busy people to use software they dislike.
 
-The second lesson is that a confidence score alone is not reviewable. A number attached
-to a proposal tells a reviewer how sure the model claims to be, and the quoted fragment
-of the source tells them whether that claim is worth anything. Shipping the second
-alongside the first is what makes a review faster than redoing the work.
+A confidence score alone is not sufficient for a review. The number attached to a proposal tells the
+reviewer how much certainty the model claims, and the quotation from the source shows whether that claim
+is worth anything. Only when both are provided together does a review take less time than doing the same
+work again.

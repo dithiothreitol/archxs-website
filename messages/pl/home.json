@@ -2,8 +2,8 @@
   "home": {
     "hero": {
       "kicker": "Praktyka doradczo-inżynierska",
-      "title": "Dokładnie tyle architektury, ile trzeba.",
-      "lead": "ArchXS pracuje metodą architektury na żądanie: nakład architektoniczny ograniczam do decyzji, których nie da się tanio odwrócić, a odzyskany czas oddaję budowie działającego systemu. Tą metodą doradzałem przy wymianie systemu centralnego banku rozwoju. Nią utrzymuję dziś platformę, na której działa ponad dwadzieścia systemów produkcyjnych, od planowania produkcji po obieg dokumentów.",
+      "title": "Tyle architektury, ile wymaga ryzyko decyzji.",
+      "lead": "ArchXS pracuje metodą architektury na żądanie: ograniczam nakład architektoniczny do decyzji, których nie da się tanio odwrócić, a odzyskany czas przeznaczam na budowę działającego systemu. Stosowałem tę metodę jako doradca przy wymianie systemu centralnego banku rozwoju, a obecnie stosuję ją, prowadząc platformę systemów wewnętrznych dla przedsiębiorstwa produkcyjnego, budowanych i utrzymywanych z udziałem agentów AI.",
       "figureCaption": "Warstwy systemu: infrastruktura, procesy, decyzje",
       "proof": [
         {
@@ -12,50 +12,50 @@
         },
         {
           "value": "237 migracji",
-          "label": "schematu w jednym długo żyjącym systemie, ewolucja zamiast wielkiego projektu, każda zmiana ponumerowana i odtwarzalna"
+          "label": "schematu w jednym długo działającym systemie, który rozwija się ewolucyjnie, a każda zmiana jest ponumerowana i odtwarzalna"
         },
         {
           "value": "TOGAF · CGEIT · MBA",
-          "label": "oraz PMP, PRINCE2, MSP, traktowane jak biblioteka, z której bierze się tyle, ile potrzeba, nie jak liturgia"
+          "label": "oraz PMP, PRINCE2 i MSP, traktowane jako biblioteka, z której korzysta się w zakresie potrzebnym w danym projekcie"
         }
       ]
     },
     "positions": {
       "label": "Stanowiska",
-      "title": "Pięć przekonań. Każde ma osobny tekst, który je broni.",
+      "title": "Pięć przekonań, z których każde uzasadniam w osobnym tekście.",
       "linkLabel": "Uzasadnienie",
       "items": [
         {
-          "claim": "Architektury powinno być dokładnie tyle, ile redukuje ryzyko.",
-          "body": "Etatowa praktyka architektoniczna ma skłonność do wytwarzania artefaktów na własne usprawiedliwienie. Wysiłek kieruję tam, gdzie decyzja jest droga w odwróceniu, granice systemów, model danych, tożsamość, a resztę oddaję kodowi i rejestrowi decyzji. Ta metoda ma rodowód i ma też twarde granice; piszę o jednym i drugim.",
+          "claim": "Architektury powinno być tyle, ile potrzeba do ograniczenia ryzyka.",
+          "body": "Etatowa praktyka architektoniczna ma skłonność do wytwarzania artefaktów, które służą głównie uzasadnieniu jej istnienia. Kieruję wysiłek tam, gdzie decyzja jest droga w odwróceniu, czyli na granice systemów, model danych i tożsamość, i powierzam pozostałe decyzje kodowi oraz rejestrowi decyzji. Metoda ma swój rodowód i wyraźne ograniczenia, a tekst opisuje jedno i drugie.",
           "href": "/insights/architecture-on-demand"
         },
         {
-          "claim": "Większość planów AI nie przetrwa kontaktu z produkcją.",
-          "body": "I da się to sprawdzić przed podpisaniem umowy. Wystarczy kilka pytań, na które realny plan ma odpowiedzi, a życzeniowy milczy: kto jest właścicielem kosztu tokenów przy docelowym wolumenie, gdzie stoi bramka jakości i kto ponosi konsekwencję błędu modelu.",
+          "claim": "Plan wdrożenia AI można zweryfikować przed podpisaniem umowy.",
+          "body": "Większość planów AI nie sprawdza się w warunkach produkcyjnych, a różnicę widać już na etapie planowania. Realny plan zawiera odpowiedzi na kilka pytań, które plan życzeniowy pomija: kto odpowiada za koszt tokenów przy docelowym wolumenie, gdzie znajduje się bramka jakości i kto ponosi konsekwencje błędu modelu.",
           "href": "/insights/ai-plan-that-survives-production"
         },
         {
           "claim": "AI proponuje, człowiek decyduje.",
-          "body": "Wzorzec architektoniczny o konkretnej postaci: deterministyczne bramki obok modelu, redakcja danych osobowych przed wysłaniem czegokolwiek na zewnątrz, ślad decyzji, którego nie można nadpisać. Stosuję go w każdym systemie, który buduję, i znam jego koszt.",
+          "body": "Wzorzec ma konkretną postać: deterministyczne bramki działają obok modelu, dane osobowe są redagowane przed wysłaniem czegokolwiek na zewnątrz, a ślad decyzji jest zabezpieczony przed nadpisaniem. Stosuję go w każdym systemie, który buduję, i znam jego koszt.",
           "href": "/insights/ai-proposes-human-decides"
         },
         {
-          "claim": "Architektura, której nie ma w CI, nie istnieje.",
-          "body": "Model architektury trzymam w repozytorium, a walidator zwraca kod błędu, zmiana łamiąca standard zatrzymuje się w pipeline, nie na przeglądzie sześć tygodni później. Odstępstwa istnieją, ale jako dyspensy z datą wygaśnięcia, nie jako milcząca zgoda.",
+          "claim": "Zgodność z architekturą powinien sprawdzać pipeline CI.",
+          "body": "Utrzymuję model architektury w repozytorium, a walidator zwraca kod błędu, dzięki czemu zmiana łamiąca standard zatrzymuje się w pipeline, zanim trafi na przegląd zaplanowany sześć tygodni później. Odstępstwa są dopuszczalne w formie dyspens z datą wygaśnięcia, które dokumentują świadomą zgodę na wyjątek.",
           "href": "/insights/enterprise-architecture-as-code"
         },
         {
-          "claim": "Tożsamość to nie ekran logowania.",
-          "body": "To granica bezpieczeństwa całego systemu. Czasem prowadzi to do napisania własnego rozszerzenia serwera tożsamości, u mnie skończyło się na obsłudze podpisu kryptograficznego z jednorazowym nonce przeciw powtórzeniom, i wychodzi taniej niż utrata jednego punktu prawdy o użytkowniku.",
+          "claim": "Tożsamość jest granicą bezpieczeństwa całego systemu.",
+          "body": "Traktowanie tożsamości jako granicy bezpieczeństwa czasem wymaga napisania własnego rozszerzenia serwera tożsamości. W moim przypadku była to obsługa podpisu kryptograficznego z jednorazowym nonce chroniącym przed powtórzeniem żądania, a jej koszt okazał się niższy niż koszt utraty jednego źródła prawdy o użytkowniku.",
           "href": "/insights/keycloak-beyond-configuration"
         }
       ]
     },
     "practiceIntro": {
       "label": "Obszary praktyki",
-      "title": "Siedem rodzajów problemów, przy których byłem wystarczająco długo, żeby znać ich zwyczajowe miejsca pęknięć.",
-      "lead": "Nie prowadzę katalogu usług. Każdy obszar opisuję tak samo: jak na niego patrzę, co konkretnie zbudowałem i co z tego wynika, z nazwami standardów i liczbami, bo ogólniki nie niosą odpowiedzialności.",
+      "title": "Siedem rodzajów problemów, którymi zajmowałem się wystarczająco długo, aby znać miejsca, w których rozwiązania zwykle zawodzą.",
+      "lead": "Każdy obszar opisuję według tego samego schematu: jak na niego patrzę, co zbudowałem i co z tego wynika. Podaję przy tym nazwy standardów i liczby, ponieważ ogólnikowe sformułowania nie pozwalają nikogo rozliczyć.",
       "evidenceLabel": "Dowód"
     },
     "method": {
@@ -64,33 +64,33 @@
       "link": "Jak pracuję",
       "items": [
         {
-          "title": "Tyle architektury, ile redukuje ryzyko",
-          "body": "Decyzje drogie w odwróceniu dostają analizę, zapis i przegląd. Pozostałe podejmuje zespół w kodzie i odnotowuje w rejestrze. Granicę wyznacza ryzyko, nie szablon metodyki, w banku oznaczało to pełny komitet architektury, w budowie produktu jeden rejestr decyzji."
+          "title": "Tyle architektury, ile wymaga ryzyko",
+          "body": "Decyzje drogie w odwróceniu otrzymują analizę, zapis i przegląd, a zespół podejmuje pozostałe decyzje w kodzie i odnotowuje je w rejestrze. Granicę wyznacza ryzyko decyzji: w banku oznaczało to pełny komitet architektury, a przy budowie produktu jeden rejestr decyzji."
         },
         {
-          "title": "Decyzje zapisane, nie zapamiętane",
-          "body": "Każda istotna decyzja dostaje wpis: kontekst, rozważane opcje, powód odrzucenia pozostałych. Prowadzę też tabele build-vs-buy z werdyktem dla każdej odrzuconej opcji, po roku to jedyny sposób, żeby zrozumieć system bez archeologii."
+          "title": "Decyzje zapisane w rejestrze",
+          "body": "Każda istotna decyzja otrzymuje wpis obejmujący kontekst, rozważane opcje i powody odrzucenia pozostałych. Prowadzę też tabele „zbudować czy kupić” z werdyktem dla każdej odrzuconej opcji, ponieważ po roku tylko takie zapisy pozwalają zrozumieć system bez żmudnego odtwarzania jego historii."
         },
         {
-          "title": "Dowód zamiast deklaracji",
-          "body": "Zgodność, której nikt nie sprawdza automatycznie, jest opinią. Walidacja wraca do pipeline i zwraca kod błędu; audyt zapisuje się w strukturze, której trigger bazodanowy nie pozwala nadpisać. Wtedy zgodność przestaje zależeć od czyjejś pamięci."
+          "title": "Zgodność sprawdzana automatycznie",
+          "body": "Zgodność, której nikt nie sprawdza automatycznie, pozostaje kwestią opinii. Dlatego walidacja działa w pipeline i zwraca kod błędu, a ślad audytowy jest zapisywany w strukturze chronionej przed nadpisaniem przez trigger bazodanowy, dzięki czemu zgodność przestaje zależeć od czyjejś pamięci."
         },
         {
           "title": "AI proponuje, człowiek decyduje",
-          "body": "Model sugeruje, deterministyczny kod orzeka, człowiek zatwierdza wszystko, co wychodzi poza organizację. Wolniej i mniej efektownie w demie, za to daje się pokazać audytorowi razem z uzasadnieniem każdej sugestii."
+          "body": "Model sugeruje, deterministyczny kod rozstrzyga, a człowiek zatwierdza wszystko, co wychodzi poza organizację. Takie rozwiązanie działa wolniej i wypada mniej efektownie w demonstracji, ale można je przedstawić audytorowi wraz z uzasadnieniem każdej sugestii."
         }
       ]
     },
     "work": {
       "label": "Realizacje",
       "title": "Trzy realizacje, w których widać sposób pracy.",
-      "lead": "Część jest publiczna z natury projektu. Część opisuję sektorowo, bez nazw, to normalna cena za pracę w organizacjach, które nie publikują swoich architektur.",
+      "lead": "Niektóre projekty są publiczne ze swojej natury, a w przypadku pozostałych ograniczam opis do sektora i nie podaję nazw, co jest zwykłą konsekwencją pracy w organizacjach, które nie publikują swoich architektur.",
       "link": "Wszystkie realizacje"
     },
     "proof": {
       "label": "Dowody",
-      "title": "Rzeczy, które istnieją.",
-      "lead": "Zamiast ściany logotypów: kod, który można przeczytać, i produkty, które można kliknąć.",
+      "title": "Kod i produkty dostępne publicznie.",
+      "lead": "Na dowody pracy składają się kod, który można przeczytać, i produkty, z których można skorzystać w sieci.",
       "ossLabel": "Otwarte narzędzia",
       "productsLabel": "Produkty w sieci",
       "credLabel": "Certyfikacje",
@@ -98,43 +98,43 @@
       "oss": [
         {
           "name": "Toolchain architektury korporacyjnej",
-          "desc": "Model w git kompilowany do ArchiMate 3.2 Open Exchange walidowanego wobec XSD Open Group; standardy z cyklem życia, dyspensy z datą wygaśnięcia, walidacja jako bramka CI."
+          "desc": "Model architektury w repozytorium git, kompilowany do formatu ArchiMate 3.2 Open Exchange i walidowany wobec XSD Open Group, ze standardami mającymi cykl życia, dyspensami z datą wygaśnięcia i walidacją działającą jako bramka CI."
         },
         {
           "name": "Rozszerzenia serwera tożsamości",
-          "desc": "Własne SPI dla Keycloak 26: uwierzytelnianie podpisem kryptograficznym (EIP-191) z jednorazowym nonce, OTP, passkeys."
+          "desc": "Własne SPI dla Keycloak 26 obsługujące uwierzytelnianie podpisem kryptograficznym (EIP-191) z jednorazowym nonce, OTP i passkeys."
         },
         {
           "name": "@archxs/keycloak-wagmi",
-          "desc": "Pakiet npm (MIT): connector portfeli EVM zarządzanych przez IdP, EIP-1193 i konta inteligentne ERC-4337."
+          "desc": "Pakiet npm na licencji MIT, czyli konektor portfeli EVM zarządzanych przez dostawcę tożsamości, z obsługą EIP-1193 i kont inteligentnych ERC-4337."
         },
         {
           "name": "Asystent księgowy dla JDG",
-          "desc": "Self-hosted alternatywa dla SaaS: KSeF 2.0 ze schemą FA(3), JPK, ZUS DRA, agent LLM, około 180 testów."
+          "desc": "Instalowana na własnej infrastrukturze alternatywa dla usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK i ZUS DRA, z agentem LLM i około 180 testami."
         }
       ],
       "products": [
         {
           "name": "ticbottoe.lol",
-          "desc": "Arena, w której modele językowe i ludzie grają na jednym rankingu Elo. Każda gra rankingowa jest odtwarzana i walidowana serwerowo; klucz API użytkownika nie opuszcza przeglądarki.",
+          "desc": "Arena, w której modele językowe i ludzie grają we wspólnym rankingu Elo. Każda gra rankingowa jest odtwarzana i walidowana po stronie serwera, a klucz API użytkownika nie opuszcza przeglądarki.",
           "href": "https://ticbottoe.lol"
         },
         {
           "name": "bindaro.io",
-          "desc": "Platforma kolekcji cyfrowych: web i mobile, siedem języków, wiele łańcuchów, agent analityczny.",
+          "desc": "Platforma kolekcji cyfrowych w wersji webowej i mobilnej, dostępna w siedmiu językach, obsługująca wiele łańcuchów bloków i wyposażona w agenta analitycznego.",
           "href": "https://bindaro.io"
         },
         {
           "name": "cryptocolony42.com",
-          "desc": "Ekosystem gry on-chain Colony Wars i kolekcji Henomorphs: web i mobile, ponad 440 kontraktów Solidity we wzorcu Diamond, konta inteligentne ERC-4337.",
+          "desc": "Ekosystem gry on-chain Colony Wars i kolekcji Henomorphs w wersji webowej i mobilnej, z ponad 440 kontraktami Solidity we wzorcu Diamond i kontami inteligentnymi ERC-4337.",
           "href": "https://cryptocolony42.com"
         }
       ]
     },
     "insights": {
       "label": "Teksty",
-      "title": "Teksty pisane od środka.",
-      "lead": "Z liczbami, kosztami i tym, co się nie udało. Bez zapisów i bez ciągu dalszego za opłatą.",
+      "title": "Teksty oparte na doświadczeniu wykonawczym.",
+      "lead": "Każdy tekst podaje liczby i koszty, a także opisuje elementy, które się nie udały.",
       "link": "Wszystkie teksty"
     },
     "faq": {
@@ -142,47 +142,51 @@
       "title": "Pytania, które zwykle padają jako pierwsze.",
       "items": [
         {
-          "q": "Czym dokładnie zajmuje się ArchXS?",
-          "a": "Doradztwem architektonicznym i wytwarzaniem oprogramowania w siedmiu obszarach: architektura korporacyjna, procesy biznesowe i ich automatyzacja, cyberbezpieczeństwo i tożsamość cyfrowa, applied AI, physical AI na hali produkcyjnej, blockchain i Web3 oraz wytwarzanie systemów. W praktyce oznacza to trzy rodzaje pracy: ocenić stan i zaproponować kierunek, prowadzić decyzje technologiczne przez dłuższy czas albo zbudować system i przekazać go zespołowi klienta."
+          "q": "Czym zajmuje się ArchXS?",
+          "a": "ArchXS zajmuje się doradztwem architektonicznym i wytwarzaniem oprogramowania w siedmiu obszarach: architektury korporacyjnej, procesów biznesowych i ich automatyzacji, cyberbezpieczeństwa i tożsamości cyfrowej, applied AI, physical AI na hali produkcyjnej, blockchaina i Web3 oraz wytwarzania oprogramowania z udziałem agentów AI. W praktyce oznacza to trzy rodzaje pracy: ocenę stanu obecnego wraz z propozycją kierunku, prowadzenie decyzji technologicznych przez dłuższy czas albo budowę systemu i przekazanie go zespołowi klienta."
         },
         {
           "q": "Czym jest architektura na żądanie?",
-          "a": "To model pracy, w którym organizacja nie utrzymuje stałego nakładu architektonicznego, tylko dobiera go do ryzyka konkretnej decyzji. Decyzje drogie w odwróceniu, granice systemów, model danych, tożsamość, integracje, dostają analizę, zapis i przegląd; pozostałe podejmuje zespół i odnotowuje w rejestrze decyzji. Zgodność ze standardami sprawdza pipeline, nie komitet. Wariant ciągły tego modelu, architecture as a service, polega na tym, że organizacja bez etatowego architekta kupuje nadzór wtedy, gdy pojawia się decyzja warta nadzoru."
+          "a": "Architektura na żądanie to model pracy, w którym nakład architektoniczny jest dobierany do ryzyka konkretnej decyzji. Decyzje drogie w odwróceniu, takie jak granice systemów, model danych, tożsamość i integracje, otrzymują analizę, zapis i przegląd, a zespół podejmuje pozostałe i odnotowuje je w rejestrze decyzji. Zgodność ze standardami jest sprawdzana automatycznie w pipeline CI, bez udziału komitetu. Wariant ciągły tego modelu, czyli architecture as a service, polega na tym, że organizacja bez etatowego architekta kupuje nadzór architektoniczny wtedy, gdy pojawia się decyzja, która go wymaga."
         },
         {
           "q": "Jak wygląda początek współpracy?",
-          "a": "Rozmową o problemie, bez zobowiązań i bez prezentacji. Z rozmowy zwykle wynika jedna z pięciu form: diagnoza kończąca się raportem i roadmapą, architektura na żądanie przy pojedynczej decyzji, architektura jako usługa, czyli stały nadzór bez etatu architekta, doradztwo ciągłe na poziomie zarządczo-technicznym albo wytworzenie systemu end-to-end. Zakres i warunki ustalam w rozmowie, nie z cennika."
+          "a": "Współpraca zaczyna się od rozmowy o problemie, z której zwykle wynika jedna z pięciu form zaangażowania: diagnoza zakończona raportem i planem działań, architektura na żądanie przy pojedynczej decyzji, architektura jako usługa, czyli stały nadzór bez etatu architekta, doradztwo ciągłe na poziomie zarządczo-technicznym albo wytworzenie kompletnego systemu. Ustalam zakres i warunki współpracy indywidualnie, po zrozumieniu problemu."
         },
         {
           "q": "Czy doradztwo obejmuje też wykonanie?",
-          "a": "Tak, i to jest sedno tej praktyki. Rekomendacje powstają u kogoś, kto następnie musi je wdrożyć, co skutecznie eliminuje pomysły dobre na slajdzie i niewykonalne w produkcji. Można też korzystać wyłącznie z warstwy doradczej i zostawić wykonanie własnemu zespołowi lub innemu dostawcy."
+          "a": "Doradztwo obejmuje wykonanie i to połączenie stanowi istotę tej praktyki. Osoba formułująca rekomendacje musi je następnie wdrożyć, co skutecznie eliminuje pomysły dobrze wyglądające na slajdzie, ale niewykonalne w produkcji. Można też korzystać wyłącznie z doradztwa, a wykonanie powierzyć własnemu zespołowi lub innemu dostawcy."
         },
         {
           "q": "Czy prowadzisz szkolenia albo warsztaty?",
-          "a": "Nie. Nie prowadzę szkoleń, warsztatów ani webinarów i nie planuję tego zmieniać. Wiedza, którą warto przekazać, trafia do tekstów na tej stronie i do otwartych narzędzi, bez opłaty i bez zapisów. Płaci się za rozwiązanie problemu, nie za obecność na sali."
+          "a": "Nie prowadzę szkoleń, warsztatów ani webinarów i nie planuję tego zmieniać. Wiedza warta przekazania jest publikowana w tekstach na tej stronie i w otwartych narzędziach, które udostępniam bezpłatnie."
         },
         {
           "q": "Czy pracujesz z organizacjami w reżimie regulacyjnym?",
-          "a": "To większość mojego doświadczenia: bankowość państwowa, fintech pod nadzorem KNF, płatności kartowe w reżimie PCI-DSS, ochrona zdrowia, sektor publiczny, produkcja żywności. Praktycznie oznacza to znajomość RODO i DPIA, eIDAS, EU AI Act, KSeF i JPK, ISA-95 oraz norm branżowych, na poziomie wdrożenia, nie hasła w ofercie."
+          "a": "Praca w organizacjach regulowanych stanowi większość mojego doświadczenia, które obejmuje bankowość państwową, fintech pod nadzorem KNF, płatności kartowe w reżimie PCI-DSS, ochronę zdrowia, sektor publiczny i produkcję w branżach regulowanych. W praktyce oznacza to znajomość RODO i DPIA, eIDAS, EU AI Act, KSeF i JPK, ISA-95 oraz norm branżowych na poziomie wdrożenia."
         },
         {
           "q": "Jak wykorzystujesz AI w projektach klientów?",
-          "a": "Jako narzędzie, które proponuje, nigdy jako instancję decyzyjną. Model sugeruje, deterministyczny kod orzeka, człowiek zatwierdza każdą akcję wychodzącą poza organizację. Dane osobowe są redagowane przed wysłaniem do modelu, koszt zapytań jest mierzony per zapytanie, a decyzje mają ślad audytowy. Ta sama zasada obowiązuje w AI, którego sam używam do wytwarzania kodu."
+          "a": "W projektach klientów AI pełni rolę narzędzia, które proponuje rozwiązania, a decyzje zapadają poza modelem: model sugeruje, deterministyczny kod rozstrzyga, a człowiek zatwierdza każde działanie wychodzące poza organizację. Dane osobowe są redagowane przed wysłaniem do modelu, koszt jest mierzony dla każdego zapytania, a decyzje pozostawiają ślad audytowy. Ta sama zasada obowiązuje w pracy z agentami AI, których używam do wytwarzania kodu."
         },
         {
           "q": "Kiedy ArchXS nie jest właściwym adresem?",
-          "a": "Gdy potrzebny jest duży zespół wykonawczy na już, ręce do istniejącego backlogu albo dostawca wybierany w przetargu po najniższej cenie. Nie prowadzę body leasingu i nie skaluję się rekrutacją. Jeśli po rozmowie okaże się, że to nie mój przypadek, powiem to wprost i w miarę możliwości wskażę kierunek."
+          "a": "ArchXS nie jest właściwym adresem, gdy organizacja potrzebuje natychmiast dużego zespołu wykonawczego, dodatkowych programistów do realizacji istniejącej listy zadań albo dostawcy wybieranego w przetargu według kryterium najniższej ceny. Nie świadczę usług leasingu pracowników i nie zwiększam skali działania przez rekrutację. Jeśli po rozmowie okaże się, że problem wykracza poza zakres tej praktyki, poinformuję o tym otwarcie i w miarę możliwości wskażę inne rozwiązanie."
         },
         {
           "q": "W jakich językach i na jakich rynkach pracujesz?",
-          "a": "Po polsku i po angielsku, zdalnie, z bazą w Polsce. Klienci to głównie polski mid-market i organizacje sektora publicznego, ale realizowałem też projekty z partnerami w całej Unii. Dokumentacja może być prowadzona dwujęzycznie, w praktyce dokumentacja po polsku, kod i komentarze po angielsku."
+          "a": "Pracuję po polsku i po angielsku, zdalnie, z siedzibą w Polsce. Klientami są głównie polskie średnie przedsiębiorstwa i organizacje sektora publicznego, choć realizowałem również projekty z partnerami z całej Unii Europejskiej. Dokumentacja może być prowadzona w obu językach, a w praktyce zwykle powstaje po polsku, natomiast kod i komentarze są pisane po angielsku."
+        },
+        {
+          "q": "Jak wygląda wytwarzanie oprogramowania z udziałem agentów AI w tej praktyce?",
+          "a": "Organizuję wytwarzanie oprogramowania w jednoosobowych zespołach produktowych, w których każdy system ma jednego właściciela pracującego z agentami AI piszącymi kod. Inne osoby mogą wnosić zmiany po tym, jak właściciel zaakceptuje najpierw zapis decyzji architektonicznej w formacie ADR, a następnie pull request. Wiedza o każdym systemie jest utrzymywana w jego repozytorium, które zawiera wersjonowane instrukcje projektowe dla agentów z konwencjami i ograniczeniami, dokumentację obejmującą plany prac i procedurę wdrożenia, a w części systemów także rejestr decyzji architektonicznych. Agenci aktualizują tę dokumentację, często w tej samej zmianie co kod. Wspólny stos technologiczny i wspólne wzorce pozwalają przekazać system innemu właścicielowi bez wstrzymywania jego rozwoju. Wszędzie tam, gdzie skutek działania wychodzi poza organizację albo podlega regulacjom, model jedynie proponuje rozwiązanie, natomiast deterministyczne kontrole i człowiek podejmują decyzję."
         }
       ]
     },
     "contact": {
       "label": "Kontakt",
       "title": "contact@archxs.com",
-      "body": "Odpowiadam w ciągu dwóch dni roboczych. Formularz kontaktowy jest na stronie kontaktu, dla tych, którzy go potrzebują."
+      "body": "Odpowiadam w ciągu dwóch dni roboczych, a osoby, które wolą skorzystać z formularza, znajdą go na stronie kontaktowej."
     }
   }
 }

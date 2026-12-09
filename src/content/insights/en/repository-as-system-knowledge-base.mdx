@@ -1,0 +1,71 @@
+---
+title: "The repository as the knowledge base of a system built with AI agents"
+seoTitle: "The repository as a knowledge base for AI agents"
+description: "Knowledge about a system built with AI agents is kept in its repository, because an agent relies on what was written down and the repository is shared by everyone."
+seoDescription: "How to keep knowledge about a system in its repository so that AI agents and future owners work to the same rules, instructions and architecture decisions."
+takeaways:
+  - "An agent in a new session relies only on what has been written down, so knowledge about a system has to live in a place shared by all people and agents."
+  - "The repository holds versioned project instructions for agents, work plans, the deployment procedure and, in some systems, an architecture decision record."
+  - "An agent that knows the reasons behind a decision applies it more accurately in cases its record does not cover."
+  - "Documentation kept in the repository reduces the need for coordination, so such an organisation should not be wrapped in further roles and approval levels."
+date: "2026-12-23"
+topic: "Software delivery"
+practice:
+  - "software-delivery"
+  - "applied-ai"
+  - "enterprise-architecture"
+readingMinutes: 5
+draft: true
+---
+
+In an organisation where one person working with AI agents is responsible for each system, knowledge
+about the system is kept in its repository. The reason is that an agent in a new session relies only on
+what has been written down, and the repository is a place shared by every person and agent working on the
+system, including its future owner.
+
+## Why must knowledge about a system live in its repository?
+
+Agentic tools load a project instruction file, such as AGENTS.md or CLAUDE.md, at the start of a session
+and read the other files in the repository when a task requires them. Some tools also keep local notes
+from earlier sessions, but these stay on one person's computer and are not available to anyone else.
+Whatever was agreed in a meeting, in a chat or in one person's notes therefore does not exist for the agent
+working with another owner, and often not for the same agent in its next session either. Choosing and
+maintaining these materials is part of what is now called context engineering.
+
+## What does the repository of a system contain?
+
+The repository holds versioned project instructions for agents, which define the conventions and
+constraints that apply to the project, and documentation covering work plans and the deployment procedure.
+The instructions describe, among other things, naming, testing rules, module boundaries and the actions an
+agent does not take without the owner's consent, and because they are versioned with the code, changes to
+them share its history and follow the same acceptance rules as changes to the code.
+
+In some systems we also keep an architecture decision record with the reasoning behind each decision. An
+agent that knows the reasons behind a decision applies it more accurately in cases its record does not
+cover, because it can judge whether a new situation meets the same assumptions that led to the original
+ruling.
+
+## Who keeps the documentation up to date?
+
+Agents update the documentation as they go, often in the same change that modifies the code, so the
+description of the system does not drift away from its actual state. Recording what has been agreed with
+users is the owner's task, because the owner talks to them and decides which of those agreements become
+rules of the system.
+
+## How does the repository make handing over a system easier?
+
+A new owner works from the same documentation as the agent, and the agent receives the same project rules
+from its first session regardless of who assigns its tasks. This reduces the share of undocumented
+knowledge held only by the previous owner and makes it possible to hand a system over without interrupting
+its development, which has already happened several times in the organisation described here.
+
+## How do several people work on one system?
+
+Other people may also make changes to a system, but only after the owner has accepted the architecture
+decision and then the change itself before it is merged. Contributions from many people therefore do not
+change who is responsible for the system, and an accepted decision goes into the repository, where from
+that moment it binds everyone who works on the system, agents included.
+
+Documentation kept in the repository makes it possible to limit the remaining coordination, so I add no
+further roles or approval levels, and I regard not over-organising such an organisation as the most
+important thing about it.

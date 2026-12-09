@@ -1,0 +1,134 @@
+---
+title: "Sklep zoologiczny, do którego wraca się także między zakupami"
+seoTitle: "Marketplace zoologiczny z programem lojalności"
+summary: "Marketplace z artykułami dla zwierząt daje powód do powrotu między zakupami i pozostaje przede wszystkim sklepem, a jego funkcje zdrowotne kończą się tam, gdzie kończą się kompetencje odpowiedzialnych ludzi."
+seoDescription: "Opisuję marketplace z artykułami dla zwierząt, w którym aktywność i lojalność prowadzą do zakupów, a funkcje zdrowotne ograniczono do kompetencji zespołu."
+sector: "Marketplace konsumencki"
+period: "2026"
+date: "2026-11-14"
+updated: "2026-12-09"
+disclosure: "anonymised"
+metrics:
+  - label: "Wdrożenie produkcyjne"
+    value: "Aplikacja webowa oraz aplikacje mobilne na obu platformach"
+  - label: "Backend domenowy"
+    value: "Około 60 modułów i 249 migracji schematu obok hostowanego silnika handlowego"
+  - label: "Ekonomia punktów"
+    value: "Cztery waluty utrzymywane osobno i jeden zaprojektowany dzienny pomost między nimi"
+  - label: "Wytwarzanie"
+    value: "Około 2 700 commitów w ciągu ośmiu miesięcy, trzy wersje językowe"
+capabilities:
+  - "Procesy biznesowe"
+  - "Wytwarzanie oprogramowania"
+  - "Architektura korporacyjna"
+  - "Applied AI"
+stack:
+  - "Quarkus, Java 21, GraphQL"
+  - "Hostowany silnik commerce za adapterem"
+  - "Next.js 16, Expo, Tamagui"
+  - "Keycloak, dedykowany realm"
+  - "PostgreSQL"
+  - "Cykliczne płatności kartą"
+  - "Expo Push, Web Push"
+order: 13
+---
+
+## Kontekst
+
+Sprzedawca artykułów dla zwierząt potrzebował produktu, który oferowałby więcej niż sklep internetowy.
+Powstała platforma łączy katalog i kasę z regularnymi dostawami i programem lojalnościowym, a wokół nich
+oferuje profile zwierząt, spacery rejestrowane w aplikacji, wspólne spacery i spotkania zwierząt ze
+znajomymi, lokalne rankingi, mapę miejsc przyjaznych zwierzętom, kanał społecznościowy, dokumentację
+zdrowia z przypomnieniami, konsultacje ze specjalistami w ramach subskrypcji opieki, wystawy, skaner kodów
+kreskowych i doradcę żywieniowego. Działa w przeglądarce oraz jako natywna aplikacja na obu platformach
+mobilnych i jest budowana z jednej bazy kodu w trzech wersjach językowych.
+
+## Problem
+
+Artykuły kupowane regularnie stanowią większość zakupów w tej kategorii, a klient porównuje przy nich
+ceny, ponieważ co miesiąc kupuje ten sam produkt i sprawdza, gdzie jest najtańszy. Duże międzynarodowe
+platformy handlowe wygrywają to porównanie szerokością asortymentu i ceną, a jednofunkcyjne aplikacje dla
+właścicieli zwierząt zajmują ich czas między zakupami. Sprzedawca, który sprzedaje wyłącznie te artykuły,
+jest wybierany raz w miesiącu i tylko ze względu na cenę.
+
+Zewnętrzny przegląd doświadczenia użytkownika zaproponował rozwiązanie obarczone błędem w przeciwnym
+kierunku, czyli aplikację skupioną na zwierzęciu, w której sklep jest dodatkiem, a ekranem głównym jest
+pulpit opiekuna zamiast katalogu. Taki układ dobrze wygląda w opisie, ale oddaliłby miejsce, w którym
+firma zarabia, o dwa stuknięcia od ekranu, który klient widzi po otwarciu aplikacji. Produkt
+z sześćdziesięcioma modułami ma również drugi, mniej widoczny problem: wszystkie funkcje konkurują o ten
+sam ekran główny, a bez ustalonej kolejności ważności każdy nowy ekran rozstrzyga ten spór od nowa,
+według własnych kryteriów.
+
+## Podejście
+
+Produkt kieruje się nadrzędną zasadą „najpierw marketplace, pupil jako soczewka”, zgodnie z którą sklep
+pozostaje głównym doświadczeniem użytkownika. Aktywność, mapa, społeczność, lojalność i zdrowie dają powód
+do powrotu między zakupami, a każda z tych funkcji musi prowadzić z powrotem do zakupów w najwyżej dwóch
+stuknięciach, czyli do karty produktu, regularnej dostawy albo doradcy żywieniowego. Na tej podstawie
+odrzucono propozycję pulpitu, a z tego samego przeglądu przejęto trafne elementy: zwykłe słowa w miejsce
+nazw wewnętrznych, dzięki czemu klient widzi „regularne dostawy” zamiast „autoship”, oraz informacje
+o zwierzęciu przeniesione do sklepu, zamiast sklepu przeniesionego do aplikacji o zwierzęciu.
+
+Profil zwierzęcia nadaje sklepowi osobisty charakter, ponieważ na podstawie wagi zwierzęcia i wielkości
+opakowania karta produktu podaje, na ile dni opakowanie wystarczy temu konkretnemu zwierzęciu, a pulpit
+pokazuje, na ile dni starczy pozostałego zapasu i kiedy przyjedzie następna dostawa. Dopasowanie do
+zwierzęcia jest widoczne na karcie produktu oraz jako filtr „dla mojego pupila” na listach produktów, z tymi
+samymi regułami dotyczącymi alergenów co w doradcy żywieniowym. Jest prezentowane jako poziom jakościowy
+z uzasadnieniem, nigdy jako procent, ponieważ wartość w rodzaju „dopasowanie 92%” byłaby twierdzeniem
+o produkcie, którego nie da się niczym obronić. Zasady kolejności produktów na listach są wyjaśnione
+zwykłym językiem, łącznie z informacją, że za wyższą pozycję nikt nie płaci. Wszystkie funkcje działają
+dla kotów tak samo jak dla psów, a przestrzeganie tej pozornie oczywistej reguły wymaga kontroli nawet tak
+drobnych elementów jak tytuł mapy, który łatwo zapisać jako „miejsca dla psów”.
+
+Dwa backendy dzielą między siebie pracę: hostowany silnik handlowy odpowiada za produkty, koszyki,
+zamówienia i zaplecze sklepu, a backend domenowy za wszystko, co jest specyficzne dla tego produktu.
+Aplikacje komunikują się wyłącznie z backendem domenowym, który łączy się z silnikiem przez adapter.
+Silnik został już raz wymieniony, w pierwszych tygodniach projektu, i dzięki temu układowi zmiana nie
+wyszła poza serwer.
+
+Mechanizmy zaangażowania tworzą ekonomię, dlatego zostały zaprojektowane i poddane audytowi jak system
+ekonomiczny. Punkty lojalnościowe, doświadczenie, odznaki i serie są osobnymi walutami, doświadczenia nie
+można kupić za punkty, a jedynym pomostem między aktywnością a nagrodami jest jedna zaprojektowana nagroda
+dzienna. Audyt całej tej warstwy wykrył błędy typowe dla takich ekonomii: recenzje produktów, których nikt
+nie kupił, przynosiły punkty, a spacer z deklarowanym tempem kilometra na sekundę mógł zająć pierwsze
+miejsce w lokalnym rankingu. Punkty wymagają teraz potwierdzonego zakupu, a spacer w nieprawdopodobnym
+tempie jest nadal zapisywany, ale nie może wygrać rankingu. Funkcja pokazująca, kto spaceruje w pobliżu,
+zaokrągla położenie do siatki o boku 500 metrów i stosuje minimalną liczebność grupy, losowe przesunięcie
+oraz termin ważności danych.
+
+Obszar zdrowia przeszedł największą zmianę kierunku i była to zmiana właściwa. Pierwsza wersja
+przedstawiała konsultacje jako opiekę weterynaryjną i oferowała ocenę objawów i zmian skórnych przez AI,
+a także podpowiedzi dotyczące szczepień i interakcji leków oraz podsumowania wizyt. Na konsultacje
+odpowiadają specjaliści od zachowania, żywienia i szkolenia, którzy nie są weterynarzami, dlatego
+formularz przestał przyjmować pytania zdrowotne, a teksty opisujące usługę konsekwentnie używają słowa
+„specjalista”. Następnie funkcje zdrowotne oparte na AI zostały całkowicie wycofane, a w ich miejscu
+pojawiła się statyczna strona opisująca sytuacje, w których opiekun powinien zadzwonić do całodobowej
+placówki, wraz z wyszukiwarką takich placówek. Ostrzeżenia dotyczące leków pochodzą obecnie z reguł
+zamiast z modelu, a receptę wystawia weterynarz, z którego usług korzysta opiekun, i weryfikuje ją
+człowiek.
+
+## Rezultat
+
+Platforma działa produkcyjnie w przeglądarce i w sklepach z aplikacjami mobilnymi, a hostowany silnik
+handlowy pozostaje zapleczem sklepu. Na platformę składa się około sześćdziesięciu modułów domenowych
+i 249 migracji schematu, a jej wytworzenie zajęło niewielkiemu zespołowi około 2 700 commitów w ciągu
+ośmiu miesięcy.
+
+Niektóre ograniczenia wynikają z reguł ustalanych przez podmioty zewnętrzne: subskrypcja opieki jest
+opłacana kartą poza App Store, dlatego aplikacja na iOS jej nie pokazuje, natomiast członkowie, którzy
+dołączyli przez przeglądarkę albo na Androidzie, zachowują korzyści, ponieważ przyznaje je serwer.
+Strategia samego sprzedawcy przewiduje głębszą personalizację w kolejnej fazie, a dotychczasowe zmiany
+w duchu „najpierw pupil” świadomie eksponują logikę, która już istniała, bez wprowadzania nowych mechanik.
+
+## Wnioski
+
+W produkcie z wieloma funkcjami decyzja o kolejności ważności ma największe konsekwencje projektowe
+i powinna być zapisana tak, aby żaden ekran nie musiał jej ustalać od nowa. Zasada „najpierw marketplace,
+pupil jako soczewka” rozstrzygnęła dziesiątki sporów, w tym decyzję o odrzuceniu dobrze uargumentowanego
+przeglądu.
+
+Równie ważna jak kolejność funkcji okazała się decyzja o usunięciu jednej z nich. Funkcje zdrowotne oparte
+na AI działały w tym sensie, że udzielały wiarygodnie brzmiących odpowiedzi, a ich usunięcie było właściwą
+decyzją produktową, ponieważ nikt po stronie usługi nie mógł wziąć odpowiedzialności za te odpowiedzi.
+Granicę produktu związanego z opieką wyznaczają kompetencje ludzi, którzy stoją za jego poradami, a nie
+możliwości modelu.

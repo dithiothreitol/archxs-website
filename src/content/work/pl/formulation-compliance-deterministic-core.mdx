@@ -1,0 +1,123 @@
+---
+title: "Werdykty zgodności, których laboratorium obroni w audycie certyfikacyjnym"
+seoTitle: "Deterministyczna walidacja zgodności receptur"
+summary: "Deterministyczny rdzeń zgodności oddziela przepisy od asystenta AI, który interpretuje, orkiestruje i objaśnia, a werdykt o zgodności receptury wydaje kod dający za każdym razem ten sam wynik."
+seoDescription: "Pokazuję architekturę, w której asystent AI objaśnia przepisy, a werdykt o zgodności receptury wydaje deterministyczny kod możliwy do obrony w audycie."
+sector: "Przedsiębiorstwo produkcyjne, badania i rozwój oraz jakość"
+period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
+disclosure: "anonymised"
+metrics:
+  - label: "Werdykty"
+    value: "Deterministyczne, identyczne przy każdym uruchomieniu dla tych samych danych"
+  - label: "Zakres regulacyjny"
+    value: "Wytyczne branżowe i akty prawa UE dotyczące składu i etykietowania"
+  - label: "Postać reguł"
+    value: "Dane strukturalne zamiast plików PDF z wytycznymi w indeksie wyszukiwania"
+  - label: "Ochrona receptur"
+    value: "Wrażliwe wnioskowanie na modelu lokalnym albo na cechach strukturalnych zamiast pełnej receptury"
+capabilities:
+  - "Applied AI"
+  - "Procesy biznesowe"
+  - "Architektura korporacyjna"
+  - "Wytwarzanie oprogramowania"
+stack:
+  - "Python, FastAPI"
+  - "Next.js 15, Recharts"
+  - "PostgreSQL z pgvector"
+  - "ChromaDB do wyszukiwania regulacyjnego"
+  - "Brama LiteLLM, Langfuse"
+  - "Keycloak, RBAC deny-by-default"
+  - "Procedury wersjonowane jako kod"
+order: 10
+---
+
+## Kontekst
+
+Dział technologii i jakości przedsiębiorstwa produkcyjnego opracowuje, waliduje i kontroluje receptury
+wyrobów. Praca jest rozłożona między silnik układania receptur o najniższym koszcie (least-cost), system
+ERP przechowujący dane surowców, stanów i cen, system laboratoryjny, arkusze kalkulacyjne oraz rozległą
+wiedzę ekspercką, którą dysponują konkretne osoby. Brakowało warstwy pomiędzy tymi systemami, która
+egzekwowałaby zgodność, utrwalała procedury, łączyła dane jakościowe i prezentowała je w postaci czytelnej
+dla osoby kierującej działem.
+
+## Problem
+
+Receptury podlegają wytycznym branżowym oraz aktom prawa UE dotyczącym składu i etykietowania. Werdykt
+o zgodności jest badany podczas audytu certyfikacyjnego systemu zarządzania jakością, co stawia
+dwa wymagania, których wygodna architektura nie spełni. Werdykt musi być identyczny przy każdym
+uruchomieniu dla tych samych danych wejściowych i musi dać się prześledzić do konkretnej reguły, która go
+wydała.
+
+Model językowy odpowiadający na podstawie korpusu przepisów działa szybko i płynnie, radzi sobie także
+z niewygodnymi pytaniami, ale audytor nie jest w stanie prześledzić żadnej z jego odpowiedzi do konkretnego
+limitu w przepisie. Dział technologii i jakości jest rozliczany z różnicy między odpowiedzią, która brzmi
+poprawnie, a odpowiedzią, której można bronić.
+
+## Podejście
+
+Warstwy są jawnie nazwane, a ich rozdział egzekwuje to, w którym miejscu repozytorium znajduje się kod.
+Konektory integracyjne tworzą najniższą warstwę i sięgają do silnika receptur, do ERP, do systemu
+laboratoryjnego, a docelowo także na halę produkcyjną. Nad nimi znajduje się deterministyczny rdzeń
+zgodności napisany zwykłym kodem, który obejmuje walidację składu względem wytycznych, tolerancje,
+limity dodatków i zanieczyszczeń, skład deklaracji na etykiecie, porównanie z partią wzorcową oraz modele
+predykcyjne. Wyżej działa warstwa agentowa, która wybiera procedurę do uruchomienia, orkiestruje ją,
+odpowiada na pytania na podstawie korpusu regulacyjnego i objaśnia wynik słowami przydatnymi dla
+technologa. Na samej górze znajduje się interfejs użytkownika, przy czym model nigdy nie wydaje werdyktu
+zgodności, a każdy werdykt zawiera odwołanie do reguły, z której wynika.
+
+Reguły przechowuję jako dane strukturalne zamiast tekstu wytycznych w indeksie wyszukiwania, z dwóch
+niezależnych powodów, które prowadzą do tego samego wniosku. Warunki licencyjne przypisane do treści
+wytycznych ograniczają zakres dopuszczalnego powielania, a walidator odczytujący limity zapisane
+strukturalnie za każdym razem zwraca tę samą odpowiedź, czego wyszukiwanie w tekście ciągłym nie zapewnia.
+Wdrożenie tej decyzji wymagało więcej pracy niż wczytanie katalogu plików PDF, ale to dzięki niej werdykty
+dają się obronić.
+
+Procedury są wersjonowane jako kod w repozytorium i wykonywane przez agenta, przy czym twarde bramki są
+zapisane w kodzie deterministycznym, poza treścią promptu. Ma to korzystną konsekwencję dla nadzoru:
+pełnomocnik do spraw jakości, przeglądając taką procedurę, zatwierdza zmianę standardowej procedury
+operacyjnej, a jego przegląd zostawia taki sam ślad jak każda inna zmiana w kodzie.
+
+Granice zakresu wytyczyłem świadomie i zapisałem je w dokumentacji projektu. Silnik receptur o najniższym
+koszcie pozostaje w dotychczasowym miejscu, sterowanie liniami w czasie rzeczywistym należy do systemów
+procesowych, a księgowość i logistyka pozostają w ERP. Wartość tej warstwy leży w luce między tamtymi
+systemami, a platforma, która próbowałaby wchłonąć którykolwiek z nich, wydałaby budżet na odtworzenie
+czegoś, co już działa.
+
+Ochrona własności intelektualnej zawartej w recepturach ukształtowała kilka decyzji jednocześnie. Całe
+wnioskowanie modeli przechodzi przez bramę, receptury wrażliwe trafiają do modelu hostowanego lokalnie,
+a tam, gdzie pełna receptura nie jest potrzebna, system przekazuje zamiast niej jej cechy strukturalne.
+Z tego samego powodu pamięć receptur, która pozwala działowi badawczemu korzystać z własnej historii,
+opiera się na osadzeniach tych samych cech strukturalnych, przechowywanych w bazie obok danych
+biznesowych. Współdzielona infrastruktura jest w całości utrzymywana we własnym zakresie, więc jedynym
+punktem styku z modelem zewnętrznym pozostaje brama, która podlega jawnemu nadzorowi.
+
+Dwie kolejne kontrole działają symetrycznie po deterministycznej i probabilistycznej stronie systemu.
+Walidatory są objęte testami wzorcowymi (golden tests), a warstwę wyszukiwania i modelu obejmuje zestaw
+ewaluacyjny działający jako bramka ciągłej integracji, dzięki czemu spadek jakości odpowiedzi jest
+wykrywany tak samo jak regresja w sprawdzeniu limitu. Kontrola dostępu obejmuje trzy poziomy: bramkę roli
+dla aplikacji, role funkcyjne zdefiniowane jako role złożone oraz szczegółowe uprawnienia na poziomie
+modułu i akcji. Na każdym poziomie obowiązuje domyślna odmowa dostępu, co pozwala zmieniać zakres roli
+w dostawcy tożsamości bez zmian w kodzie.
+
+## Rezultat
+
+Poprzednik tej platformy, wąski weryfikator zgodności, działa już produkcyjnie w zespole jakości, a jego
+reguły i użytkownicy zostaną przeniesieni na nową platformę. Pełna platforma istnieje jako projekt
+wykonawczy obejmujący architekturę, model danych, API, katalog widżetów analitycznych, mapę modułów
+i gotowe fragmenty konfiguracji wdrożeniowej. Pierwsza faza obejmuje asystenta regulacyjnego z zestawem
+ewaluacyjnym, walidator receptury, asystenta deklaracji etykietowej, deterministyczny tryb symulacji
+„co jeśli” dla technologa oraz pierwszy zestaw widżetów pulpitu.
+
+## Wnioski
+
+Granica między tym, co może powiedzieć model, a tym, o czym rozstrzyga wyłącznie kod, jest centralną
+decyzją projektową w dziedzinie regulowanej, a wytyczenie jej na początku kosztuje mniej niż wytyczanie jej
+w trakcie audytu. Wszystkie pozostałe elementy tej architektury wynikają z przebiegu tej granicy.
+
+Mniej oczywisty wniosek dotyczy wpływu prawa na inżynierię: warunki licencyjne przypisane do tekstu
+wytycznych ukształtowały architekturę równie bezpośrednio jak dowolne ograniczenie techniczne, ponieważ
+wykluczyły podejście, które w innym przypadku zostałoby wybrane, i wymusiły zapis reguł w postaci
+strukturalnej. Ta postać okazała się przy tym lepszym rozwiązaniem inżynierskim, czego na początku prac
+nikt nie przewidział.

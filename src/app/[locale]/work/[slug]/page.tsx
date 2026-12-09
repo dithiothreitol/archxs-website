@@ -3,13 +3,21 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { BlueprintFigure } from "@/components/blueprint-figure";
-import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
+import { Byline, ClosingNote, RelatedLinks } from "@/components/closing-note";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { Container, PageHeader, Prose } from "@/components/layout-primitives";
 import { Mdx } from "@/components/mdx";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { assetIfExists } from "@/lib/assets";
-import { getWorkItem, localesForSlug, slugsForLocale } from "@/lib/content";
+import {
+  getInsights,
+  getWorkItem,
+  lastModified,
+  localesForSlug,
+  slugsForLocale,
+} from "@/lib/content";
+import { PRACTICE_SLUGS } from "@/lib/routes";
 import { buildAlternatesFor, buildOpenGraph } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -26,9 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return {};
   const path = `/work/${slug}`;
   const image = assetIfExists(`/img/work/${slug}.webp`);
+  const fm = item.frontmatter;
+  const description = fm.seoDescription ?? fm.summary;
   return {
-    title: item.frontmatter.title,
-    description: item.frontmatter.summary,
+    title: fm.seoTitle ?? fm.title,
+    description,
     alternates: buildAlternatesFor(
       locale,
       path,
@@ -37,9 +47,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...buildOpenGraph({
       locale,
       path,
-      title: item.frontmatter.title,
-      description: item.frontmatter.summary,
+      type: "article",
+      title: fm.title,
+      description,
       image,
+      publishedTime: fm.date,
+      modifiedTime: lastModified(fm),
     }),
   };
 }
@@ -53,10 +66,35 @@ export default async function WorkItemPage({ params }: Props) {
 
   const t = await getTranslations("common");
   const tn = await getTranslations("nav");
+  const tItems = await getTranslations("practice.items");
   const { frontmatter: fm } = item;
+
+  // Capabilities carry the practice areas' short names; map them back to
+  // slugs to find essays in the same areas.
+  const areas = PRACTICE_SLUGS.filter((s) =>
+    (fm.capabilities ?? []).includes(tItems(`${s}.short`)),
+  );
+  const related = getInsights(locale)
+    .filter((i) => (i.frontmatter.practice ?? []).some((p) => areas.includes(p)))
+    .slice(0, 2)
+    .map((i) => ({
+      href: `/insights/${i.slug}`,
+      title: i.frontmatter.title,
+      kicker: i.frontmatter.topic,
+    }));
 
   return (
     <>
+      <ArticleJsonLd
+        locale={locale}
+        title={fm.title}
+        description={fm.seoDescription ?? fm.summary}
+        path={`/work/${slug}`}
+        datePublished={fm.date}
+        dateModified={fm.updated}
+        image={assetIfExists(`/img/work/${slug}.webp`)}
+        keywords={fm.capabilities}
+      />
       <BreadcrumbJsonLd
         locale={locale}
         items={[
@@ -71,18 +109,21 @@ export default async function WorkItemPage({ params }: Props) {
         title={fm.title}
         lead={fm.summary}
         meta={
-          fm.metrics?.length ? (
-            <dl className="grid gap-6 sm:grid-cols-3 lg:max-w-3xl">
-              {fm.metrics.map((m) => (
-                <div key={m.label} className="border-t border-border pt-3">
-                  <dd className="font-mono text-sm">{m.value}</dd>
-                  <dt className="mt-1 text-xs leading-snug text-muted-foreground">
-                    {m.label}
-                  </dt>
-                </div>
-              ))}
-            </dl>
-          ) : null
+          <>
+            {fm.metrics?.length ? (
+              <dl className="mb-8 grid gap-6 sm:grid-cols-3 lg:max-w-3xl">
+                {fm.metrics.map((m) => (
+                  <div key={m.label} className="border-t border-border pt-3">
+                    <dd className="font-mono text-sm">{m.value}</dd>
+                    <dt className="mt-1 text-xs leading-snug text-muted-foreground">
+                      {m.label}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {fm.date && <Byline date={fm.date} updated={fm.updated} />}
+          </>
         }
       />
 
@@ -101,6 +142,7 @@ export default async function WorkItemPage({ params }: Props) {
             <Prose>
               <Mdx source={item.body} />
             </Prose>
+            <ClosingNote />
           </article>
 
           <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
@@ -144,6 +186,8 @@ export default async function WorkItemPage({ params }: Props) {
             )}
           </aside>
         </div>
+
+        <RelatedLinks label={t("relatedInsights")} items={related} />
 
         <p className="mt-16 border-t border-border pt-8">
           <Link

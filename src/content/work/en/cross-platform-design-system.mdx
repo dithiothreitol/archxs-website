@@ -1,18 +1,22 @@
 ---
 title: "A design system where the review is performed by a script"
-summary: "How to run one component library across a web application and a native one, in two brands and two colour schemes, when the defects that matter most are invisible in any single screenshot and live in the relationship between two tokens."
-sector: "Consumer marketplace, pet care"
+seoTitle: "Cross-platform design system for web and native"
+summary: "One component library serves a web application and a native one, multiple brands and two colour schemes, and defects invisible in any single screenshot are caught by scripts that check relationships between tokens."
+seoDescription: "I describe how audit scripts in continuous integration catch contrast, typography and shadow defects in a component library shared by web and mobile."
+sector: "Consumer marketplace"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "One shared library"
-    value: "62 domain areas used by both web and native"
+    value: "62 domain areas used by both the web and the native application"
   - label: "Contrast gating"
-    value: "Every ink and surface pair scored in four brand and scheme variants"
+    value: "Every foreground and surface pair scored in every combination of brand and colour scheme"
   - label: "End-to-end"
     value: "78 browser specs and 42 native flows on shared test identifiers"
   - label: "Merge gates"
-    value: "Five audit scripts that have to report zero"
+    value: "Five audit scripts that have to report zero violations"
 capabilities:
   - "Software delivery"
   - "Enterprise architecture"
@@ -31,101 +35,94 @@ order: 25
 
 ## Context
 
-A consumer marketplace is delivered as a web application and a native mobile application
-from a single repository, in two brands and three languages, with a shared component
-package sitting underneath both. The product surface is wide: catalogue and checkout, an
-account area, loyalty and quests, community features, content and a set of care tools,
-spread across sixty-two domain areas in the shared package.
+A consumer marketplace is delivered as a web application and a native mobile application from a single
+repository, with a separate theme for each brand and in three languages, and both applications draw on a
+shared component package. The product covers a wide range of features: catalogue and checkout, an account
+area, a loyalty programme and quests, community features, content and a set of care tools, spread across
+sixty-two domain areas in the shared package.
 
 ## Problem
 
-A cross-platform design system fails in ways that no individual screenshot reveals. The
-example that shaped the tooling here is what the team took to calling the half-flip. A
-surface token changes between light and dark while the ink token sitting on top of it
-stays where it was, or the reverse happens. Each token is entirely defensible on its
-own, and it is the pairing that breaks, so a review that examines tokens one at a time
-will approve it and a designer checking the light theme will never see it.
+The defects of a cross-platform design system are often invisible in any single screenshot. The tooling
+described below was built in response to what the team took to calling the half-flip: a surface token
+changes between light and dark mode while the foreground token sitting on it stays the same, or the
+reverse happens. Each of those tokens is fully justified on its own, and the inconsistency arises only in
+the pairing, so a review that examines tokens one at a time will approve it and a designer working in
+light mode will never notice it.
 
-Multiply that by two brands and two colour schemes and the number of combinations passes
-what anybody will check by hand, on a product where components are added weekly. The
-same shape of problem recurs elsewhere. A radius written as a raw pixel value looks
-right until the scale changes. A hand-rolled shadow looks right until it sits next to
-one from the elevation helpers. A font weight written in the wrong order silently loses
-to the framework.
+Once every brand and both colour schemes are taken into account, the number of combinations exceeds what
+can be checked by hand, particularly as new components are added to the product every week. The same kind
+of problem recurs elsewhere: a radius written as a raw pixel value stops fitting when the scale changes, a
+hand-built shadow stands out against shadows produced by the elevation helpers, and a font weight written
+in the wrong order is silently overridden by the framework.
 
 ## Approach
 
-Every visual value comes from a theme token. Hex and rgba literals are prohibited in
-components, spacing and radii are written as tokens, and a token that does not yet exist
-is added to the shared theme factory with a sensible default before being overridden per
-brand. That rule is necessary and nowhere near sufficient, so the interesting work went
-into the checks that run beside it.
+Every visual value comes from a theme token, and hex and rgba literals are prohibited in components. I
+write spacing and radii as tokens, and a token that does not yet exist is added to the shared theme
+factory with a sensible default before it is overridden for a particular brand. The rule is necessary and
+far from sufficient, so the most interesting part of the work went into the checks that run alongside it.
 
-A contrast checker gates the WCAG AA pairs, and its companion is the one that earns its
-keep. Instead of reading a hand-written matrix of intended pairs, it reads every ink and
-surface pairing out of the JSX itself and scores each one in all four combinations of
-colour scheme and brand, which is precisely what catches the half-flip. Its automatic
-fix rewrites a token literal only where the replacement clears AA for every usage of
-that literal, so a repair cannot quietly trade one failure for another somewhere else in
-the codebase. Decorative border advisories are listed separately and do not gate, and
-exemptions live in a list with a written reason attached to each entry.
+A contrast checker ensures that colour pairs meet WCAG AA, yet its companion tool proved more valuable.
+Instead of reading a hand-written matrix of intended pairs, the companion extracts every pairing of
+foreground colour and surface directly from the JSX and scores it in all combinations of colour scheme and
+brand, which is where the half-flip shows up. Its automatic fix changes a token literal only where the
+replacement meets AA at every place the literal is used, so that a repair cannot silently exchange one
+failure for another elsewhere in the codebase. Advisory notes on decorative borders are listed separately
+and do not block a merge, and exemptions are kept in a list where every entry has a recorded reason.
 
-One pattern falls out of that checker rather than being imposed on it. Where a component
-varies its fill by state or by tone, the fill and its inks are kept in one record per
-tone. That is the right way to write the component in any case, and it is also what lets
-the checker align an ink with the surface it will actually sit on.
+One design pattern emerged from the work of that checker without being imposed from above. Where a
+component varies its fill by state or by tone, I keep the fill and its matching foreground colours in one
+record per tone. That is the right way to write the component regardless of the checker, and it also lets
+the checker align a foreground colour with the surface on which it will actually appear.
 
-Three further gates cover the failures that recur. Raw pixel radii in the shared package
-must stay at zero, with computed and circular geometry left numeric by design.
-Hand-rolled shadow recipes outside the elevation helpers must stay at zero, since
-neutral drop shadows and brand-aware coloured emphasis are two different things and
-deserve two different helpers.
+Three further gates cover classes of defect that keep recurring in the code. The number of radii written
+in raw pixels in the shared package must be zero, with computed and circular geometry deliberately left
+numeric. The number of hand-built shadow definitions outside the elevation helpers must also be zero,
+because a neutral drop shadow and a deliberate brand-coloured emphasis are two different things that
+require two different helpers.
 
-The typography gate is worth describing, because the constraint behind it is the kind
-that no amount of care survives at scale. The framework re-derives font weight from font
-metrics, and both the size token and the font family re-derive it, which means whichever
-of the three is written last wins. The rule is simply that weight comes after the other
-two, and where a component varies size and weight together they live in one styled
-variant holding both. A rule that subtle cannot be maintained by review, so an audit
-script holds it at zero and the reasoning is written down beside the numbers.
+The typography gate stems from a constraint that no amount of care can sustain at scale. The framework
+derives font weight from font metrics, and both the size token and the font family derive it again, so
+whichever of the three values is written last takes effect. The rule states that weight is written after
+the other two values, and where a component changes size and weight together, both values sit in a single
+style variant. Code review cannot sustain a rule that subtle, so an audit script that requires zero
+violations enforces it, and the reasoning is recorded beside the figures.
 
-Navigation received the same treatment from the other direction. Any element whose press
-navigates renders as a real anchor on the web through a shared primitive that carries
-both an href and a press handler, so middle-click, ctrl-click and crawlers behave as a
-visitor expects while a plain left click still routes client-side. Elements that open a
-sheet or mutate state stay press-only and are given no decorative href, and on native
-the primitive degrades to an ordinary pressable.
+I applied the same discipline to navigation: every element whose press triggers navigation renders on the
+web as a real link through a shared primitive that carries both the address and the press handler. As a
+result, a middle click, a Ctrl-click and search engine crawlers behave as a visitor expects, while an
+ordinary left click still uses client-side routing. Elements that open a sheet or change state respond to
+a press only and receive no decorative address, and on the native platform the primitive reduces to an
+ordinary pressable element.
 
-Testing shares its vocabulary across the two platforms. Every scene carries a test
-identifier on its root, and that single value serves as a Playwright selector on the web
-and as a Maestro accessibility identifier on native. A new scene cannot merge without
-the identifier, a browser spec and a native flow, which is why there are 78 of the
-former and 42 of the latter rather than a thorough web suite and an aspiration for
-mobile.
+Tests on both platforms share a vocabulary: every scene has a test identifier on its root element, and the
+same value serves as a Playwright selector on the web and as a Maestro accessibility identifier on the
+native platform. A new scene cannot be merged into the main branch without the identifier, a browser spec
+and a native flow, which is why there are 78 browser specs and 42 native flows instead of a thorough web
+suite and mere intentions on the mobile side.
 
-Forms follow one canonical field metric defined in two primitives, and every validation
-predicate lives in a single module, so that no component redefines an email, phone or
-tax-number expression of its own. A new field cannot merge without the canonical
-primitive, enforcement of the required flag where it applies, and an inline error
-message that exists in all three languages.
+Forms use a single canonical field metric defined in two primitives, and every validation predicate sits
+in one module, so that no component defines its own expression for an email address, a phone number or a
+tax number. A new field cannot be merged without the canonical primitive, enforcement of the required flag
+where it applies, and an inline error message available in all three languages.
 
 ## Outcome
 
-The shared package covers sixty-two domain areas used identically by web and native, in
-two brands with separate typeface pairings and in three languages. The gates run in
-continuous integration and are expected to report zero, and each one came from a class
-of defect that had already shipped once.
+The shared package covers sixty-two domain areas used identically by the web and the native application,
+with a separate typeface pairing for each brand and in three languages. The gates run in continuous
+integration and are expected to report zero violations, and each of them was introduced in response to a
+class of defect that had already reached production at least once.
 
 ## What it taught me
 
-A design system is enforced by the checks that ship with it. A written specification
-describes the intent and a linting rule describes what the codebase actually contains,
-and on a product where components arrive weekly only the second of those keeps its
-accuracy.
+A design system is enforced by the checks that are deployed with it. A written specification describes
+the intention and a linting rule describes what the code actually contains, and on a product to which new
+components are added every week only the linting rule stays accurate.
 
-The more transferable lesson concerns what the useful checks look at. Almost every rule
-that mattered here is about a relationship between two values rather than about a value:
-an ink against the surface beneath it, a weight against the size and family declared
-before it, a radius against the scale it belongs to. Checks written against single
-values pass a codebase that is quietly inconsistent, and the inconsistency surfaces on
-somebody's phone, in dark mode, in the brand nobody was looking at.
+The more transferable lesson concerns what useful checks examine, because almost every rule that mattered
+here describes a relationship between two values rather than a single value: a foreground colour against
+the surface beneath it, a font weight against the size and family declared before it, or a radius against
+the scale to which it belongs. Checks that evaluate single values let through code whose inconsistency
+goes unnoticed until it appears in front of a user, in the combination of mode and brand that nobody
+checked.

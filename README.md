@@ -92,11 +92,30 @@ instead of a broken image.
 
 - Self-referencing canonicals plus a full hreflang cluster, derived from the same
   flag as the routing so the canonical always matches the URL actually served.
-- JSON-LD: `ProfessionalService`, `Person` (founder), `Service`, `Article`,
+- JSON-LD: one site-wide graph with `ProfessionalService` and `Person` (founder)
+  on every page, plus `Service`, `Article` (essays and case studies),
   `FAQPage`, `BreadcrumbList`.
-- `robots.ts` explicitly allows AI crawlers; `public/llms.txt` summarises the
-  site for language models. Both are deliberate: being quotable is a
-  distribution channel.
+- `robots.ts` explicitly allows AI crawlers; `out/llms.txt` summarises the site
+  for language models and is generated from the content by
+  `scripts/post-static-build.ts`, so it cannot drift. Both are deliberate: being
+  quotable is a distribution channel.
+- The root URL serves the Polish home page as static HTML (no React), so
+  crawlers that do not run JavaScript read real content; browsers are sent to
+  `/pl/` or `/en/` by language.
+- Sitemap `lastmod` comes from frontmatter (`updated`, else `date`), never from
+  the build time. Bump `updated` when a text changes in substance, and
+  `REVISION.updated` in `src/lib/constants.ts` when site copy in `messages/`
+  changes.
+- Essays: visible author and dates, RSS at `/{locale}/rss.xml`.
+- Renamed slugs keep a redirect stub (`WORK_REDIRECTS` in
+  `scripts/post-static-build.ts`) for about three months, until search engines
+  have indexed the new address; the entries carry their removal date.
+- After each deploy the workflow notifies IndexNow about pages whose `lastmod`
+  is within the last 14 days (`scripts/indexnow.ts`; the key file in `public/`
+  is public by design).
+- Search titles: `seoTitle` (≤ 51 characters, the layout appends " | ArchXS")
+  and `seoDescription` (120–155 characters) in frontmatter; without them the
+  visible title and lead are used.
 - The FAQ JSON-LD must stay in sync with the rendered accordion — structured data
   is only valid while the questions are visible on the page.
 

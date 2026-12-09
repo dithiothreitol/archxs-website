@@ -1,115 +1,126 @@
 ---
 title: "Czego nie widać w planach wdrożenia KSeF"
-description: "Integracja z KSeF 2.0 rozstrzyga się nie na schemie FA(3), a na deduplikacji, idempotencji i uznaniu, że faktura jest zdarzeniem prawnym, nie plikiem."
+seoTitle: "Wdrożenie KSeF 2.0: deduplikacja i idempotencja"
+description: "Powodzenie integracji z KSeF 2.0 zależy od deduplikacji, idempotencji i traktowania faktury jako zdarzenia prawnego, a schemat FA(3) to najłatwiejsza część."
+seoDescription: "Artykuł omawia deduplikację, idempotencję, bramkę zgodności z parserem odpornym na XXE i rolę modelu w dekretacji przy integracji z KSeF 2.0."
 takeaways:
-  - "Dokument odebrany z KSeF ma numer i datę nadane poza moim systemem, więc aplikacja księgowa jest jego odbiorcą, nie właścicielem."
-  - "Deduplikacja i idempotencja nie są optymalizacją wydajności: bez nich ten sam dokument trafia do ksiąg dwa razy i nie da się tego wycofać erratą."
-  - "Parser XML czytający dokumenty ze źródła, którego nie kontroluję, jest powierzchnią ataku, więc XXE wyłącza się na poziomie biblioteki, nie polityki."
-  - "Dekretacja wykonana przez model jest propozycją do zatwierdzenia, bo odpowiedzialności podatkowej nie da się przenieść na coś, co jej nie poniesie."
+  - "Dokument odebrany z KSeF ma numer i datę nadane poza moim systemem, dlatego aplikacja księgowa jest jego odbiorcą i musi umieć wykazać, co z nim zrobiła."
+  - "Deduplikacja i idempotencja są warunkiem poprawności ksiąg, ponieważ bez nich ten sam dokument trafia do ksiąg dwukrotnie i nie da się tego wycofać erratą."
+  - "Parser XML czytający dokumenty ze źródła, którego nie kontroluję, jest powierzchnią ataku, dlatego ochronę przed XXE zapewnia sama biblioteka parsera."
+  - "Dekretacja wykonana przez model jest propozycją do zatwierdzenia, ponieważ nie da się przenieść odpowiedzialności podatkowej na coś, co jej nie poniesie."
 date: "2026-07-08"
+updated: "2026-12-09"
 topic: "Compliance"
+practice:
+  - "business-process-automation"
+  - "cybersecurity-identity"
 readingMinutes: 6
 ---
 
-Wdrożenie KSeF przestaje być projektem integracyjnym w momencie, w którym faktura okazuje się nie plikiem,
-a zdarzeniem prawnym z numerem i datą nadanymi poza moim systemem. Schema FA(3) jest najłatwiejszą
-częścią pracy. Trudne jest to, co następuje po odebraniu dokumentu: ustalenie, czy widziałem go już
-wcześniej, czy wolno go zaksięgować i kto odpowiada za skutek tej decyzji.
+Wdrożenie KSeF 2.0 przestaje być projektem integracyjnym, gdy okazuje się, że faktura nie jest plikiem, lecz
+zdarzeniem prawnym z numerem i datą nadanymi poza systemem odbiorcy. Schemat FA(3) stanowi najłatwiejszą
+część pracy, a powodzenie zależy od tego, co następuje po odebraniu dokumentu: od ustalenia, czy system już
+go przetworzył, czy wolno go zaksięgować i kto odpowiada za skutek tej decyzji.
 
-## Faktura jest zdarzeniem, nie plikiem
+## Faktura jako zdarzenie prawne
 
-Plany wdrożenia opisują KSeF jako kanał wymiany: wystawiam XML, wysyłam, odbieram. Opis jest poprawny
-i prawie bezużyteczny, bo pomija to, co zmienia się w modelu danych. Dokument potwierdzony przez system
-centralny istnieje w obiegu prawnym niezależnie od stanu mojej aplikacji. Nie ma wersji roboczej,
-nie ma cofnięcia, nie ma „poprawię przy zamknięciu miesiąca". System księgowy przestaje być właścicielem
-faktury i staje się jej odbiorcą, który musi umieć udowodnić, co z nią zrobił i kiedy.
+Plany wdrożenia opisują KSeF jako kanał wymiany, w którym system wystawia dokument XML, wysyła go i odbiera
+dokumenty od kontrahentów. Taki opis jest poprawny, ale prawie bezużyteczny, ponieważ pomija zmiany w modelu
+danych. Dokument potwierdzony przez system centralny istnieje w obiegu prawnym niezależnie od stanu mojej
+aplikacji. Nie ma on wersji roboczej i nie da się go wycofać ani poprawić przy zamknięciu miesiąca. System
+księgowy przestaje być właścicielem faktury i staje się jej odbiorcą, który musi umieć udowodnić, co z nią
+zrobił i kiedy.
 
-Ta zmiana dotyka trzech rzeczy naraz. Pobieranie przestaje być jednym zadaniem cyklicznym, bo strumień jest per
-NIP, każdy podmiot ma własny stan, własny znacznik postępu i własny zakres uprawnień; u mnie obsługa
-wielu podmiotów opiera się na Row-Level Security w PostgreSQL i regułach ABAC per NIP, a nie na filtrze
-w zapytaniu aplikacyjnym. Model dokumentu przestaje być wewnętrzną sprawą, bo jego kształt narzuca XSD,
-którego nie negocjuję. A ślad audytowy przestaje być logiem diagnostycznym: prowadzę go jako
-łańcuch skrótów SHA-256 tylko do dopisywania, z triggerem bazodanowym blokującym UPDATE i DELETE,
-bo w sporze z organem znaczenie ma nie to, co system pokazuje dziś, lecz to, czego nie mógł zmienić.
+Zmiana roli systemu księgowego dotyczy jednocześnie trzech obszarów: pobierania, modelu dokumentu i śladu
+audytowego. Pobieranie przestaje być pojedynczym zadaniem cyklicznym, ponieważ strumień dokumentów jest
+odrębny dla każdego NIP-u, a każdy podmiot ma własny stan, własny znacznik postępu i własny zakres uprawnień.
+W moim wdrożeniu zabezpieczenia na poziomie wierszy (Row-Level Security) w PostgreSQL oraz reguły ABAC
+przypisane do NIP-u zapewniają separację wielu podmiotów, która dzięki temu nie zależy od filtra w zapytaniu
+aplikacji. Model dokumentu przestaje być sprawą wewnętrzną, ponieważ schemat XSD, którego nie można
+negocjować, narzuca jego strukturę. Ślad audytowy przestaje z kolei być logiem diagnostycznym: prowadzę go
+jako łańcuch skrótów SHA-256, do którego można wyłącznie dopisywać, z wyzwalaczem bazy danych blokującym
+operacje UPDATE i DELETE, ponieważ w sporze z organem podatkowym znaczenie ma to, czego system nie mógł
+zmienić.
 
-## Dlaczego deduplikacja jest wymogiem, a nie optymalizacją
+## Dlaczego deduplikacja jest wymogiem poprawności
 
-W typowej integracji deduplikacja pojawia się w backlogu jako usprawnienie: mniej pracy, mniej hałasu.
-Przy fakturach ustrukturyzowanych jest odwrotnie, to warunek poprawności księgi. Pobieranie z systemu
-centralnego jest operacją sieciową, więc będzie się powtarzać: po timeoucie, po restarcie procesu,
-po ręcznym ponowieniu przez operatora, po zmianie zakresu dat. Jeśli ta sama faktura wejdzie dwukrotnie,
-efektem jest zdublowany koszt w rozliczeniu i deklaracja, której
-nie da się obronić.
+W typowej integracji deduplikacja trafia do backlogu jako usprawnienie, które ogranicza pracę i szum
+informacyjny. Przy fakturach ustrukturyzowanych deduplikacja jest warunkiem poprawności ksiąg, ponieważ
+pobieranie z systemu centralnego jest operacją sieciową i będzie się powtarzać po przekroczeniu limitu czasu,
+po restarcie procesu, po ręcznym ponowieniu przez operatora i po zmianie zakresu dat. Jeśli ta sama faktura
+wejdzie do systemu dwukrotnie, efektem jest zdublowany koszt w rozliczeniu i deklaracja, której nie da się
+obronić.
 
-Dlatego przyjmuję, że pobranie jest idempotentne z założenia, a nie w wyniku ostrożności operatora.
-Tożsamość dokumentu bierze się z numeru KSeF, nie z nazwy pliku ani z pary numer plus kontrahent.
-Ponowne przetworzenie tego samego dokumentu jest legalną, oczekiwaną operacją bez efektu ubocznego.
-Import jest transakcyjny: dokument albo istnieje w księgach w całości, albo nie istnieje wcale, bo stan
-częściowy jest tu gorszy niż brak stanu. Ta sama zasada dotyczy generowania JPK_V7M(3), deklaracja
-odtworzona z tych samych danych musi być identyczna, inaczej zamiast generatora powstaje kolejne źródło rozbieżności.
+Dlatego projektuję pobieranie jako idempotentne z założenia, niezależnie od ostrożności operatora. Tożsamość
+dokumentu jest wyznaczana wyłącznie przez numer KSeF, bez udziału nazwy pliku czy pary złożonej z numeru
+faktury i kontrahenta. Ponowne przetworzenie tego samego dokumentu jest dozwoloną i oczekiwaną operacją bez
+skutków ubocznych. Import jest transakcyjny: dokument istnieje w księgach w całości albo nie istnieje wcale,
+ponieważ stan częściowy jest tu gorszy niż brak stanu. Ta sama zasada dotyczy generowania JPK_V7M(3):
+deklaracja odtworzona z tych samych danych musi być identyczna, w przeciwnym razie generator staje się
+kolejnym źródłem rozbieżności.
 
-Idempotencja jest też jedynym mechanizmem, który pozwala bezpiecznie ponawiać komunikację z bramką MF.
-Kanał REST z szyfrowaniem AES i RSA zachowuje się jak każdy inny kanał zdalny: czasem odpowiada wolno,
-czasem nie odpowiada wcale, a brak odpowiedzi nie znaczy, że operacja się nie wykonała. System, który
-tego nie zakłada, na produkcji rozstrzyga tę niepewność ręcznie, w piątek po południu.
+Idempotencja jest też jedynym mechanizmem, który pozwala bezpiecznie ponawiać komunikację z bramką
+Ministerstwa Finansów. Kanał REST z szyfrowaniem AES i RSA zachowuje się jak każdy inny kanał zdalny: czasem
+odpowiada wolno, czasem nie odpowiada wcale, a brak odpowiedzi nie oznacza, że operacja się nie wykonała.
+System zaprojektowany bez tego założenia musi rozstrzygać tę niepewność ręcznie, już w środowisku
+produkcyjnym.
 
 ## Co robi bramka zgodności i dlaczego parser jest jej częścią
 
-Między odebraniem dokumentu a jego zaksięgowaniem umieściłem bramkę, przez którą nic nie przechodzi
-bez sprawdzenia. Wykonuje walidację XSD wobec schemy FA(3), kontrolę sumy kontrolnej NIP (mod 11),
-sprawdzenie kontrahenta na białej liście KAS, rozpoznanie przypadków mechanizmu podzielonej płatności
-i deduplikację. Każde z tych sprawdzeń istnieje, bo jego brak ma konkretny koszt: odliczenie zakwestionowane
-z powodu numeru rachunku spoza wykazu, płatność wykonana bez MPP tam, gdzie był obowiązkowy, korekta
-deklaracji z powodu dokumentu policzonego dwa razy.
+Między odebraniem dokumentu a jego zaksięgowaniem umieściłem bramkę, przez którą nic nie przechodzi bez
+sprawdzenia. Bramka wykonuje walidację względem schematu XSD FA(3), kontrolę sumy kontrolnej NIP-u (modulo
+11), sprawdzenie kontrahenta na białej liście KAS, rozpoznanie przypadków objętych mechanizmem podzielonej
+płatności oraz deduplikację. Każde z tych sprawdzeń istnieje, ponieważ jego brak ma konkretny koszt:
+odliczenie zakwestionowane z powodu numeru rachunku spoza wykazu, płatność wykonaną bez MPP tam, gdzie
+mechanizm był obowiązkowy, albo korektę deklaracji z powodu dokumentu policzonego dwa razy.
 
-Parser XML jest częścią tej samej bramki, nie warstwą poniżej. Dokument przychodzi ze źródła, którego
-nie kontroluję, a XML jest formatem z historią: encje zewnętrzne, rozwijanie encji, odwołania do
-zasobów lokalnych. Parser skonfigurowany domyślnie potrafi przy odpowiednio przygotowanym pliku
-przeczytać plik z dysku serwera albo wykonać żądanie sieciowe z jego wnętrza. Używam więc parsera
-odpornego na XXE na poziomie biblioteki (defusedxml), a nie zapisu w polityce bezpieczeństwa, że
-„nie przetwarzam niezaufanych plików". Ta sama logika dotyczy załączników: skan antywirusowy
-działa fail-closed, więc plik nieprzeskanowany jest plikiem odrzuconym, a nie plikiem
-przyjętym warunkowo. Typy MIME są na liście dozwolonych, nie na liście zakazanych.
+Parser XML należy do tej samej bramki, ponieważ dokument przychodzi ze źródła, którego nie kontroluję, a XML
+jest formatem z historią podatności związanych z encjami zewnętrznymi, rozwijaniem encji i odwołaniami do
+zasobów lokalnych. Parser w konfiguracji domyślnej potrafi przy odpowiednio przygotowanym pliku odczytać
+plik z dysku serwera albo wykonać żądanie sieciowe z wnętrza systemu. Biblioteka odporna na ten atak
+(defusedxml) zapewnia więc ochronę przed XXE, ponieważ sama deklaracja w polityce bezpieczeństwa, że system
+nie przetwarza niezaufanych plików, byłaby niewystarczająca. Ta sama logika dotyczy załączników: skaner antywirusowy
+działa w trybie fail-closed, więc plik, którego nie przeskanowano, zostaje odrzucony, a lista dozwolonych
+określa dopuszczalne typy MIME.
 
-Warto zauważyć, kto tu jest adresatem. Żadne z tych sprawdzeń nie chroni przed atakiem
-ukierunkowanym na organizację. Chronią przed rutyną: przed dokumentem wprowadzonym w pośpiechu,
-przed ponowieniem po awarii, przed uploadem z komputera, którego nikt nie sprawdzał.
+Sprawdzenia te nie chronią przed atakiem wymierzonym w konkretną organizację, ponieważ ich zadaniem jest
+ochrona przed skutkami rutyny: dokumentem wprowadzonym w pośpiechu, ponowieniem po awarii albo plikiem
+przesłanym z komputera, którego nikt nie sprawdzał.
 
 ## Gdzie kończy się rola modelu
 
-Dekretacja to najbardziej oczywisty kandydat na automatyzację i najgorsze miejsce na pełną automatyzację.
-W obiegu dokumentów, który utrzymuję, model podpowiada konto, wymiar kosztowy i przypisanie do
-projektu, ale wynik jest propozycją, którą zatwierdza człowiek. Nie z powodu ostrożności, lecz
-z powodu podziału odpowiedzialności: skutek błędnej dekretacji jest podatkowy i ponosi go podatnik,
-a nie dostawca modelu. Automat, który księguje samodzielnie, nie usuwa tej odpowiedzialności, usuwa
-tylko moment, w którym ktoś ją świadomie przyjął.
+Dekretacja jest najbardziej oczywistym kandydatem do automatyzacji, a zarazem najgorszym miejscem na
+automatyzację pełną. W utrzymywanym przeze mnie systemie obiegu dokumentów model podpowiada konto, wymiar
+kosztowy i przypisanie do projektu, a wynik pozostaje propozycją zatwierdzaną przez człowieka. Wynika to z
+podziału odpowiedzialności: skutek błędnej dekretacji ma charakter podatkowy i obciąża podatnika, a dostawca
+modelu nie odpowiada za ten skutek. Automat księgujący samodzielnie pozostawia tę odpowiedzialność na
+miejscu i usuwa jedynie moment, w którym ktoś ją świadomie przyjmuje.
 
-Reszta konstrukcji wynika z tej samej zasady. Przed wysłaniem czegokolwiek do modelu następuje
-redakcja danych osobowych, bo dokument księgowy zawiera więcej niż kwoty. Routing OCR idzie od modelu
-tańszego do frontierowego tylko wtedy, gdy pewność odczytu jest niska, bo koszt per dokument jest
-parametrem projektu, nie ciekawostką. A wszystko, co model zaproponował i co człowiek zatwierdził,
-zostaje w tym samym łańcuchu audytowym, w którym leżą faktury.
+Pozostałe elementy konstrukcji wynikają z tej samej zasady: przed wysłaniem czegokolwiek do modelu system
+usuwa dane osobowe, ponieważ dokument księgowy zawiera więcej niż kwoty. Odczyt OCR jest kierowany z
+tańszego modelu do najmocniejszego dostępnego modelu tylko wtedy, gdy pewność odczytu jest niska, ponieważ
+koszt przetworzenia dokumentu jest parametrem projektu. Wszystkie propozycje modelu i zatwierdzenia
+człowieka trafiają do tego samego łańcucha audytowego, w którym zapisane są faktury.
 
 ## Czego nie da się dokupić
 
-Konektor kupuje się w tygodniach i jest to realna oszczędność, której nie ma powodu lekceważyć: transport,
-autoryzacja, obsługa schemy, ponawianie. Nie kupuje się natomiast trzech rzeczy, a to one decydują
-o powodzeniu wdrożenia.
+Konektor można pozyskać w ciągu kilku tygodni, a oszczędność w zakresie transportu, autoryzacji, obsługi
+schematu i ponawiania jest realna i nie ma powodu jej lekceważyć. Trzy elementy, których nie można kupić,
+decydują jednak o powodzeniu wdrożenia.
 
-Pierwsza to odwzorowanie własnego modelu dokumentów na semantykę FA(3). Schema jest sztywna,
-a rzeczywistość firmy nie: rabaty, zaliczki, korekty wielopozycyjne, sprzedaż w walutach, usługi
-rozliczane w cyklach. Każda z tych rzeczy ma poprawne przedstawienie w schemie i kilka
-niepoprawnych, które przechodzą walidację.
+Pierwszy z nich to odwzorowanie własnego modelu dokumentów na semantykę FA(3). Schemat jest sztywny,
+natomiast praktyka firmy obejmuje rabaty, zaliczki, korekty wielopozycyjne, sprzedaż w walutach obcych i
+usługi rozliczane cyklicznie. Każdy z tych przypadków ma w schemacie poprawne przedstawienie i kilka
+niepoprawnych, które mimo to przechodzą walidację.
 
-Druga z nich to jakość danych podstawowych. Bramka zgodności nie naprawia rejestru kontrahentów, ona go
-ujawnia. Wdrożenia rozjeżdżają się nie na integracji, ale na kilkuset rekordach z błędnym NIP-em,
-zdublowanym kontrahentem i rachunkiem, którego nie ma w wykazie.
+Drugi element to jakość danych podstawowych, ponieważ bramka zgodności ujawnia błędy w rejestrze
+kontrahentów, ale ich nie naprawia. Wdrożenia załamują się na kilkuset rekordach z błędnym NIP-em,
+zdublowanym kontrahentem albo rachunkiem, którego nie ma w wykazie.
 
-Trzecia to decyzja organizacyjna: kto zatwierdza, w jakim czasie, i co się dzieje, gdy nie zatwierdzi.
-Systemu obiegu nie da się skonfigurować bez odpowiedzi na to pytanie, a odpowiedź nie jest techniczna.
-Zespoły, które traktują KSeF jako zadanie integracyjne, dochodzą do tego pytania na końcu, kiedy
-harmonogram jest już wykorzystany na formaty.
+Trzeci element to decyzja organizacyjna określająca, kto zatwierdza dokumenty, w jakim czasie i co się
+dzieje, gdy zatwierdzenie nie nastąpi. Bez tej decyzji nie da się skonfigurować systemu obiegu dokumentów, a
+sama decyzja nie ma charakteru technicznego. Zespoły, które traktują KSeF jako zadanie integracyjne,
+docierają do tej kwestii na końcu, gdy harmonogram został już wyczerpany na pracę nad formatami.
 
-Sprawdzalnym testem gotowości nie jest udana wysyłka pierwszej faktury. Jest nim odpowiedź na pytanie,
-co zrobi system, gdy ta sama faktura przyjdzie po raz drugi, i czy da się pokazać, kto rozstrzygnął,
-że wolno ją zaksięgować.
+Sprawdzalnym testem gotowości jest odpowiedź na pytanie, co zrobi system, gdy ta sama faktura przyjdzie po
+raz drugi, oraz możliwość wskazania, kto rozstrzygnął, że wolno ją zaksięgować.

@@ -1,18 +1,22 @@
 ---
 title: "Accounting automation in which the model never supplies a number"
-summary: "How to automate invoice handling for a group of companies under mandatory national e-invoicing, where every amount comes from the structured XML rather than from a model, and a database trigger rather than a policy prevents an unapproved posting."
-sector: "Group of companies, finance and accounting"
+seoTitle: "Invoice automation under KSeF e-invoicing with AI"
+summary: "Invoice handling for a group of companies under Poland's mandatory KSeF e-invoicing was automated so that every amount comes from the structured XML and a database trigger prevents posting without approval."
+seoDescription: "This case study describes KSeF invoice automation in which amounts come from the XML and a database trigger blocks any posting without human approval."
+sector: "Manufacturing group, finance and accounting"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Numbers from AI"
-    value: "None: every amount is read from the structured invoice XML"
+    value: "None; every amount is read from the structured invoice XML"
   - label: "Compliance gate"
-    value: "Deterministic checks run before an invoice reaches a person"
+    value: "Deterministic checks before an invoice reaches a person"
   - label: "Authentication"
-    value: "Two paths built in parallel against a known token expiry"
+    value: "Two paths built in parallel because of a known token expiry date"
   - label: "Isolation"
-    value: "Multi-tenant per tax identifier with row-level security"
+    value: "Multi-tenancy by tax identification number with row-level security in PostgreSQL"
 capabilities:
   - "Business processes"
   - "Applied AI"
@@ -32,87 +36,77 @@ order: 8
 
 ## Context
 
-A group of limited companies handles cost and sales invoices across several tax
-identifiers, with intercompany transactions between them. The national e-invoicing
-system became mandatory during the period covered here, arriving for large taxpayers in
-February 2026 and for everyone else in April, with the grace period on penalties closing
-at the end of that year. Structured reporting obligations were phasing in alongside it,
-and the accounting act, the split payment mechanism and the taxpayer whitelist all
-continued to apply as before.
+A group of limited liability companies handles cost and sales invoices under several tax identification
+numbers, including transactions within the group. During the period described, use of KSeF, the Polish
+national e-invoicing system, became mandatory for large taxpayers from February 2026 and for everyone else
+from April, with the grace period on penalties running until the end of that year. Reporting obligations
+were phased in alongside it, while the accounting act, the split payment mechanism and the VAT taxpayer
+white list continued to apply unchanged.
 
 ## Problem
 
-Invoice automation attracts a particular shape of AI product: a model reads the
-document, proposes the posting, extracts the amounts and, where confidence is high
-enough, books it. Every part of that except the last is reasonable, and the last part is
-where the design goes wrong for reasons that have nothing to do with model quality.
+Invoice automation attracts AI products of a characteristic design, in which a model reads the document,
+proposes the posting, extracts the amounts and, where its confidence is high enough, books the document.
+Every element of that design apart from the last is reasonable, and the last one undermines the project for
+reasons unrelated to the quality of the model.
 
-Amounts and identifiers do not need to be extracted at all once invoices arrive as
-structured XML, so asking a model for them introduces a class of error that the format
-had already eliminated. Retrieval over a corpus of tax rules hallucinates at rates that
-are tolerable in a summary and unacceptable on a tax operation. And the accounting act
-places responsibility for a posting on a person, which is not a preference that an
-automation can negotiate.
+Invoices arrive as structured XML, so amounts and identifiers do not need to be extracted at all, and asking
+a model for them introduces a class of error that the format had already eliminated. Retrieval over a
+corpus of tax rules hallucinates at a rate that is tolerable in a summary and unacceptable in a tax
+operation. The accounting act also places responsibility for each posting on a person, and automation
+cannot change that requirement.
 
 ## Approach
 
-The first decision is stated as a rule about data rather than as a principle. The model
-proposes a posting, a category, a split-payment flag or a summary, and every operation
-with a tax consequence requires human acceptance. That is enforced where it cannot be
-bypassed: the suggestion record carries an approval field that stays null until somebody
-decides, and a database trigger blocks posting while it is null. A policy document would
-have expressed the same intention and a future deadline would eventually have found a
-way around it.
+I stated the first decision as a rule about data: the model proposes a posting, a category, a split payment
+flag or a summary, and every operation with tax consequences requires human acceptance. The rule is
+enforced where it cannot be bypassed, because the suggestion record carries an approval field that stays
+empty until a person decides, and a database trigger blocks posting while the field is empty. A policy
+document would have expressed the same intention, yet under the pressure of a later deadline somebody would
+eventually have found a way around it.
 
-Numbers never come from the model. Amounts, tax rates and counterparty identifiers are
-read from the structured invoice XML, which removes the possibility of a hallucinated
-figure rather than mitigating it. Where the system answers questions about regulation it
-cites its sources, and retrieval runs under least privilege so that a question cannot
-reach documents the asker may not see.
+Numbers never come from the model, because amounts, tax rates and counterparty identifiers are read from
+the structured invoice XML, which rules out a hallucinated value entirely. Where the system answers
+questions about regulations it cites its sources, and retrieval follows the principle of least privilege so
+that a question cannot reach documents the person asking is not permitted to see.
 
-A deterministic compliance gate runs before an invoice reaches anybody's queue. Checksum
-validation on tax identifiers, the taxpayer whitelist, the split payment obligation,
-duplicate detection, schema validation of the structured invoice and the reporting code
-are all computed without a model, so the person opening the invoice sees the risks
-already flagged. That ordering is the difference between an accountant reviewing an
-invoice and an accountant investigating one.
+A deterministic compliance gate runs before an invoice reaches anybody's queue. Checksum validation of tax
+identification numbers, the white list check, the split payment obligation, duplicate detection, schema
+validation of the structured invoice and the reporting code are all computed without a model, so the
+person opening the invoice sees the risks already flagged. That order of work distinguishes an accountant
+reviewing an invoice from an accountant who has to investigate it.
 
-Authentication to the national system was built along two paths from the start. Token
-authentication works until the end of 2026 and certificate authentication with XAdES-BES
-signatures is required from the start of 2027, and building only the first would have
-guaranteed a rushed migration against a fixed public deadline. The private key is
-isolated in a dedicated signing service, and the token path is scheduled for removal
-rather than left in place.
+From the start I built two authentication paths to the national system. Token authentication works until
+the end of 2026 and certificate authentication with XAdES-BES signatures is required from the start of
+2027, so building only the first path would have meant a rushed migration against a fixed, publicly
+announced deadline. The private key is isolated in a dedicated signing service, and the token path is
+scheduled for removal.
 
-Retrieval of invoices runs by polling per tax identifier, because the national system
-offers no webhooks and is pull-only, with an outbox and idempotency keyed on the invoice
-reference so that a repeated poll cannot duplicate a document. Multi-tenancy runs on the
-tax identifier with row-level security in Postgres and a single workflow engine
-providing logical isolation, which keeps the operational surface to one deployment while
-keeping the companies apart in the data.
+Invoices are retrieved by polling the system for each tax identification number, because the national
+system offers no webhooks and works only on a pull model; an outbox and idempotency keyed on the invoice
+number ensure that a repeated poll cannot duplicate a document. Multi-tenancy rests on the tax
+identification number, with row-level security in PostgreSQL and a single workflow engine providing logical
+isolation, which keeps the operational footprint to one deployment while the data of the individual
+companies stays separate.
 
-The positioning under the AI Act was a deliberate choice rather than an afterthought.
-Keeping the model out of decisions holds the system in the limited-risk class, outside
-Annex III, so the obligations reduce to transparency and the ordinary duties of a
-deployer. A management system for AI was adopted voluntarily on top of that as evidence
-of diligence.
+I settled the system's classification under the AI Act deliberately at the design stage. Because the model
+takes no decisions, the system falls into the limited-risk category, outside Annex III, and the obligations
+reduce to transparency and the standard duties of a deployer. On top of that I voluntarily adopted an AI
+management system as evidence of due diligence.
 
 ## Outcome
 
-The automation is built as modules inside the existing document workflow platform rather
-than as a new system, reusing its repository, its workflow engine, its signature
-service, its identity provider and its model gateway, with the signing service as the
-only genuinely new component. Cost invoices, sales invoices, posting proposals,
-reporting and the receivables process run through the same audited path.
+The automation is being built as a set of modules inside the existing document workflow platform and
+reuses its repository, workflow engine, e-signature service, identity provider and model gateway, with a
+dedicated signing service holding the private key as the only new component. Cost invoices, sales invoices,
+posting proposals, reporting and the receivables process all follow the same audited path.
 
 ## What it taught me
 
-The most valuable constraint in this project was refusing to let a model produce a
-number that a structured format already contained. Hallucination is discussed as a
-property of models, and in practice it is often a property of an architecture that asked
-a model for something it had no need to ask.
+The most valuable constraint in this project was refusing to let a model produce a number that the
+structured format already contained. Hallucination is discussed as a property of models, while in practice
+it is often a property of an architecture that asked a model for something it had no need to ask.
 
-The second lesson concerns deadlines that belong to somebody else. Two authentication
-paths cost more than one, and the alternative was a migration scheduled by a public
-authority for a date the project could not move. Building against the later requirement
-from the beginning converted a future emergency into ordinary work.
+A separate observation concerns deadlines set by outside bodies. Two authentication paths cost more than
+one, and the alternative was a migration on a date fixed by a public authority, which the project could not
+move. Building for the later requirement from the beginning turned a future emergency into ordinary work.

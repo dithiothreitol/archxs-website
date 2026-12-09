@@ -1,117 +1,119 @@
 ---
 title: "Architecture on demand"
-description: "Architectural effort is a cost and needs a justification. The justification is risk: the measure of how much architecture is needed is the cost of reversing a decision, not the size of the project."
+seoTitle: "Architecture on demand and the cost of reversal"
+description: "Architectural effort is a cost that needs a justification, and the justification is risk: the measure is the cost of reversing a decision, not project size."
+seoDescription: "The essay explains how to match architectural effort to the cost of reversing a decision, defer choices with a retreat path and enforce standards in CI."
 takeaways:
-  - "The measure of how much architecture is needed is the cost of reversing the decision, not the size of the project or a methodology's artifact catalogue."
+  - "The measure of how much architecture is needed is the cost of reversing a decision, regardless of project size or a methodology's artefact catalogue."
   - "Decisions are deferred to the last responsible moment, but every deferred decision has a written retreat path."
-  - "A standard no machine checks is an opinion. Architecture validation belongs in the pipeline and should be able to stop the build."
-  - "Architecture on demand has limits: a regulatory programme or a multi-team transformation needs a standing practice, not an on-call one."
+  - "A machine should check conformance to a standard, so architecture validation belongs in the CI pipeline and should be able to stop the build."
+  - "Architecture on demand has limits, because a regulatory programme or a transformation spanning many teams needs a standing architecture practice."
 date: "2026-07-15"
+updated: "2026-12-09"
 topic: "Architecture"
+practice:
+  - "enterprise-architecture"
+  - "software-delivery"
 readingMinutes: 7
 ---
 
-Architecture on demand is a working model in which an organisation does not maintain a fixed
-architectural overhead but matches the effort to the risk of each decision. Decisions that are
-expensive to reverse get analysis, a record and a review. The rest are made by the team and noted
-in a decision log. Conformance to standards is checked by the pipeline, not by a committee.
-Architecture understood this way is a service available when it is needed, not a staff position
-that has to justify itself.
+Architecture on demand is a working model in which an organisation matches architectural effort to each
+decision's risk, measured by the cost of reversing it. Decisions that are expensive to reverse receive
+analysis, a record and a review, while the team makes the rest and notes them in a decision log, and the CI
+pipeline checks conformance to standards.
 
-I have worked by this method since the practice began, and I have applied it in environments
-that usually consider it too light: a state bank, a regulated fintech, a manufacturing company.
-This essay describes where it comes from, what it looks like in practice, and where it stops working.
+Architecture understood this way becomes a service available when it is needed. I have worked by this
+method since the practice began and have applied it in environments that usually consider it too light: a
+state bank, a regulated fintech and a manufacturing company. The essay describes where the method comes
+from, how it is applied and where it stops working.
 
 ## Where architectural excess comes from
 
-A full-scale architecture practice has a built-in tendency to excess, and it does not come from bad
-faith. Framework methodologies, TOGAF first among them, define catalogues of artifacts, and a
-salaried architecture team has a natural need to show output. The result is documents that protect
-nothing: models out of date on publication day, traceability matrices nobody reads, standards with
-no enforcement mechanism. I hold certificates in these methodologies myself and treat them as a
-library to draw from as needed. The problem is not TOGAF; it is reading it as a list of obligations
-instead of a menu.
+A full-scale architecture practice has a built-in tendency towards excess that does not stem from bad faith.
+Framework methodologies, with TOGAF first among them, define catalogues of artefacts, and a salaried
+architecture team has a natural need to show output. The result is documents that protect nothing: models
+out of date on the day of publication, traceability matrices nobody reads, and standards with no enforcement
+mechanism. I hold certificates in these methodologies myself and treat them as a library from which one
+takes as much as is needed. The problem arises when TOGAF is read as a list of obligations instead of a menu.
 
-The cost of excess is double. The first part is obvious: people's time. The second is worse: the
-organisation learns that architecture means bureaucracy, and starts routing around it. Real
-architectural decisions then happen in code, unrecorded and unreviewed, while the official model
-describes a system that does not exist.
+The cost of excess is always double: the first component is people's time, and the second, more serious one
+is that the organisation learns to equate architecture with bureaucracy and starts routing around it. Real
+architectural decisions are then made in code, unrecorded and unreviewed, while the official model describes
+a system that does not exist.
 
 ## The criterion: the cost of reversing a decision
 
-George Fairbanks called this approach just enough architecture: architectural effort is justified
-only where it reduces a risk the organisation cannot afford to carry. Martin Fowler put the same
-thing more briefly, defining architecture as the decisions that are hard to change later. Both
-definitions yield a practical test: before I spend a week analysing something, I ask what it
-would cost to reverse that decision in a year.
+George Fairbanks called this approach “just enough architecture”: architectural effort is justified only
+where it reduces a risk the organisation cannot afford to bear. Martin Fowler put the same idea more briefly
+by defining architecture as the decisions that are hard to change later. Both definitions yield a practical
+criterion: before I spend a week analysing something, I ask what it would cost to reverse that decision a
+year from now.
 
-System boundaries, the data model, how identity is handled, the integration pattern: these are
-expensive to reverse, and they get the full ritual. The choice of a date-formatting library is not
-such a decision and should not pass through a committee. It sounds banal, yet most architecture
-processes I have seen do not distinguish the two and put both decisions through the same form.
+Decisions about system boundaries, the data model, the handling of identity and the integration pattern are
+expensive to reverse, so they go through the full procedure. Choosing a date-formatting library is not such
+a decision and should not pass through a committee. This sounds banal, yet most architecture processes I
+know do not distinguish between the two and handle both decisions with the same form.
 
-In practice it looks like this. Designing a warehouse system, I analysed the options in a
-build-vs-buy table with a verdict against every rejected entry, and the first database migration
-carried the foundations that cannot be added cheaply later: a warehouse identifier on every
-aggregate, location as its own entity, the outbox pattern for integrations. The rest of the system
-waits for proof of need. The opposite example, at scale: my longest-lived system has 237 numbered
-schema migrations. It did not grow from a grand data model designed up front; it grew from a
-discipline in which every change is small, recorded and reproducible. That is architecture too,
-only executable.
+When designing a warehouse system, I compared the options in a build-or-buy table with a verdict against
+every rejected entry, and I included in the first database migration the foundations that cannot be added
+cheaply later: a warehouse identifier on every aggregate, location as a separate entity, and the outbox
+pattern for integrations. The remaining parts of the system wait for proof that they are needed. An example
+from the other end of the scale is my longest-running system, which has 237 numbered schema migrations. That
+system grew out of a discipline in which every change is small, recorded and reproducible, without a large
+data model designed up front. Such discipline is also architecture, expressed in executable form.
 
 ## The last responsible moment
 
-The second rule I owe to Mary and Tom Poppendieck's lean software development: a decision is
-deferred until further delay would start removing options. The most expensive architectures I have
-seen were built from answers to questions nobody had asked yet: an abstraction layer over a database
-that was never replaced, configurability nobody ever configured, microservices in a system run by
-three people.
+The second rule comes from Mary and Tom Poppendieck's lean software development: a decision is deferred until
+further delay would start removing options. The most expensive architectures I have seen grew out of answers
+to questions nobody had yet asked, for example an abstraction layer over a database that was never replaced,
+configurability that nobody ever used, or microservices in a system run by three people.
 
-None of that amounts to drift, because every deferred decision here has a written retreat path: since I am postponing the choice, I note what would force it and which way I would retreat, down to
-fallback versions of dependencies. The difference between deferral and neglect is that deferral
-is written down.
+Deferral does not mean drift, however, because each decision I defer has a written retreat path. When I
+postpone a choice, I note what would have to happen to force it and which way I would then retreat, down to
+fallback versions of dependencies. Only such a record distinguishes deferring a decision from neglecting it.
 
 ## Architecture that checks itself
 
-The third rule is the least comfortable and the most effective: a standard no machine checks is an
-opinion with good meeting attendance. Neal Ford and Rebecca Parsons's evolutionary architecture
-calls the control mechanism fitness functions. In my hands it took the shape of an open toolchain
-in which the architecture model lives in a git repository: a purpose-built description language
-compiled to ArchiMate 3.2 Open Exchange and validated against the Open Group schemas, an
-architecture description generated in the shape of ISO/IEC/IEEE 42010, an application portfolio,
-standards with a lifecycle. The validate command returns an exit code, so it works as a CI gate:
-a change that breaks a standard stops in the pipeline before anyone can defend it in a meeting.
+The third rule is the least comfortable and at the same time the most effective: a machine has to check
+conformance to a standard, because a standard that no automated check verifies has no enforcement mechanism.
+In Neal Ford and Rebecca Parsons's evolutionary architecture this control mechanism is called a fitness
+function. In my practice it has taken the form of an open toolchain in which the architecture model is kept
+in a git repository. The toolchain comprises a purpose-built description language compiled to ArchiMate 3.2
+in the Open Exchange format and validated against the Open Group schemas, an architecture description
+generated in the structure of ISO/IEC/IEEE 42010, an application portfolio, and standards with a lifecycle.
+The `validate` command returns an error code, so it works as a CI gate: a change that breaks a standard is
+stopped in the pipeline before anyone has a chance to defend it in a meeting.
 
-The most important part of this mechanism is social, not technical: deviations are legal. A team
-may depart from a standard, but the departure exists as a dispensation with an expiry date, after
-which validation starts complaining again. That turns permanent exceptions into decisions with a
-deadline, and relieves the architect of the gatekeeper role that must be argued with.
+The most important element of this mechanism is social: deviations are permitted. A team may depart from a
+standard, but the departure exists as a dispensation with an expiry date, after which validation reports the
+violation again. Permanent exceptions thus become decisions with a deadline, and the architect no longer
+plays the gatekeeper who has to be persuaded.
 
-Of the decision record, described by Michael Nygard as the architecture decision record, I keep
-the minimum: context, options considered, why the others were rejected. Diagrams go stale, while the reasons behind decisions keep their value.
+I keep the architecture decision record, as described by Michael Nygard, to a minimum: the context, the
+options considered and the reasons for rejecting the others. The reason for this limit is that diagrams go
+out of date over time, while the recorded reasons for a decision retain their value.
 
 ## Architecture as a service
 
-The continuous variant of this method I call architecture as a service. An organisation that does
-not have and does not need a staff architect maintains architecture the way it maintains legal
-counsel: oversight is available, the standards and gates run by themselves, and a person appears
-when a decision worth a person appears. In practice that means reviewing changes with architectural
-consequences, maintaining the decision and dispensation registers, and being present for the
-decisions that are expensive to reverse. The cost is a fraction of a salary, and the quality of
-decisions is often higher than with a staff position, because the oversight does not have to
-justify its existence by producing artifacts.
+In the continuous variant, which I call architecture as a service, an organisation that has no staff
+architect and does not need one maintains architecture the way it maintains legal counsel: oversight is
+available, standards and gates run on their own, and a person becomes involved when a decision requires one.
+In practice this means reviewing changes with architectural consequences, maintaining the registers of
+decisions and dispensations, and taking part in decisions that are expensive to reverse. The cost is a
+fraction of a salary, and the quality of decisions is often higher than with a staff position, because the
+oversight does not have to justify its existence by producing artefacts.
 
 ## Where the method stops working
 
-Honesty requires naming the limits of the method. Architecture on demand does not mean architecture never; it
-means a dose proportional to risk. There are situations where the proportional dose is a full-time
-practice. I led the architecture of a core system replacement at a bank where more than ten teams
-were concurrently changing the foundation everything else stands on. A standing architecture board
-operated there, with a chair, a weekly rhythm and a mandate to stop projects, and that was the right
-dose, because the cost of a wrong decision was measured in years and hundreds of millions. The same
-goes for a programme under a regulator's supervision: some artifacts simply must exist, regardless
-of my opinion of their usefulness.
+Architecture on demand means effort proportional to risk, and in some situations proportional effort means a
+full-time practice. I led the architecture of a core system replacement at a bank where more than ten teams
+were simultaneously changing the foundation on which everything else rests. The programme had a standing
+architecture board with a chair, a weekly meeting rhythm and a mandate to halt projects. That level of effort
+was appropriate, because the cost of a wrong decision was measured in years and hundreds of millions. The
+same applies to a programme under a regulator's supervision, in which some artefacts must exist regardless of
+my opinion of their usefulness.
 
-The rule stays the same in both worlds. I do not ask what the methodology prescribes. I ask what
-happens if this decision turns out to be wrong, and what the retreat will cost. Architecture exists
-so that the answer is never: nobody knows.
+The same rule nevertheless applies in both situations: instead of asking what the methodology prescribes, I
+ask what will happen if the decision turns out to be wrong and what the retreat will cost. The purpose of
+architecture is to ensure that this question always has an answer.

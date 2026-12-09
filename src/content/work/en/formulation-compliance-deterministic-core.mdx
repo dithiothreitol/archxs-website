@@ -1,0 +1,121 @@
+---
+title: "Compliance verdicts a laboratory can defend in a certification audit"
+seoTitle: "Deterministic compliance checks for formulations"
+summary: "A deterministic compliance core separates regulation from an AI assistant that interprets, orchestrates and explains, while the verdict on a formulation comes from code that gives the same result every time."
+seoDescription: "I show an architecture in which an AI assistant explains regulation and deterministic code issues formulation verdicts that can be defended in an audit."
+sector: "Manufacturing company, R&D and quality"
+period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
+disclosure: "anonymised"
+metrics:
+  - label: "Verdicts"
+    value: "Deterministic, identical on every run for the same inputs"
+  - label: "Regulatory scope"
+    value: "Industry guidelines and EU legislation on composition and labelling"
+  - label: "Rule representation"
+    value: "Structured data in place of guideline PDFs in a retrieval index"
+  - label: "Formulation IP"
+    value: "Sensitive inference on a local model or on structural features in place of the full formulation"
+capabilities:
+  - "Applied AI"
+  - "Business processes"
+  - "Enterprise architecture"
+  - "Software delivery"
+stack:
+  - "Python, FastAPI"
+  - "Next.js 15, Recharts"
+  - "PostgreSQL with pgvector"
+  - "ChromaDB for regulatory retrieval"
+  - "LiteLLM gateway, Langfuse"
+  - "Keycloak, deny-by-default RBAC"
+  - "Procedures versioned as code"
+order: 10
+---
+
+## Context
+
+The technology and quality department of a manufacturing company develops, validates and controls
+product formulations. The work is spread across a least-cost formulation engine, an ERP holding
+materials, stock and prices, a laboratory system, spreadsheets and a considerable body of expertise held
+by particular individuals. What was missing was a layer between those systems that would enforce
+compliance, record the procedures, join the quality data and present it in a form the head of the
+department can read.
+
+## Problem
+
+Formulations are governed by industry guidelines and by EU legislation on composition and labelling. A
+verdict of compliance is examined during a quality management certification audit, which sets two
+requirements that a convenient architecture will fail. The verdict has to be identical on every run for
+the same inputs, and it has to be traceable to the specific rule that produced it.
+
+A language model answering from a corpus of regulation is quick and fluent and copes with awkward
+questions as well, yet an auditor cannot trace any of its answers back to a specific limit in a
+regulation. The technology and quality department is held to account for the difference between an
+answer that sounds right and an answer that can be defended.
+
+## Approach
+
+The layers are named explicitly, and their separation is enforced by where the code sits in the
+repository. Integration connectors form the lowest layer, reaching the formulation engine, the ERP, the
+laboratory system and eventually the plant floor. Above them sits a deterministic compliance core written
+as ordinary code, which covers composition validation against the guidelines, tolerances, limits on
+additives and contaminants, label declaration composition, comparison with a golden batch and the
+predictive models. Higher up, an agent layer chooses which procedure to run, orchestrates it, answers
+questions from the regulatory corpus and explains a result in words a technologist can use. The user
+interface sits at the top, and the model never issues a compliance verdict, while every verdict carries
+a reference to the rule it derives from.
+
+I hold the rules as structured data in place of guideline text in a retrieval index, for two independent
+reasons that lead to the same conclusion. The licensing terms attached to the guideline text restrict
+what may be reproduced, and a validator reading limits stored in structured form returns the same answer
+every time, which retrieval over continuous text does not guarantee. Implementing that decision took more
+work than loading a folder of PDFs, and it is the reason the verdicts can be defended.
+
+Procedures are versioned as code in the repository and executed by the agent, with the hard gates written
+in deterministic code outside the prompt. This has a useful consequence for governance: the quality
+representative reviewing such a procedure is approving a change to a standard operating procedure, and
+that review leaves the same trace as any other change to the codebase.
+
+I drew the scope limits deliberately and recorded them in the project documentation. The least-cost
+formulation engine stays where it is, real-time line control belongs to the process systems, and
+accounting and logistics remain in the ERP. The value of this layer lies in the gap between those
+systems, and a platform that tried to absorb any of them would spend its budget recreating something that
+already works.
+
+Protecting the intellectual property in formulations shaped several decisions at once. All model
+inference passes through a gateway, sensitive formulations go to a locally hosted model, and where the
+full formulation is not needed the system sends its structural features in its place. For the same
+reason, the formulation memory that lets R&D draw on its own history is built on embeddings of those
+same structural features, stored in the database beside the business data. The shared infrastructure is
+run in-house throughout, so the only point of contact with an external model is the gateway, which is
+under explicit oversight.
+
+Two further controls work symmetrically on the deterministic and the probabilistic side of the system.
+The validators are covered by golden tests, and the retrieval and model layer is covered by an
+evaluation set that acts as a continuous integration gate, so that a drop in answer quality is caught in
+the same way as a regression in a limit check. Access control has three levels: a role gate for the
+application, functional roles defined as composite roles, and granular permissions at module and action
+level. Every level denies access by default, which allows the scope of a role to change in the identity
+provider without any change to the code.
+
+## Outcome
+
+The predecessor of this platform, a narrowly scoped compliance verifier, already runs in production for
+the quality team, and its rules and users will be migrated to the new platform. The full platform exists
+as an executable design covering the architecture, the data model, the API, a catalogue of analytical
+widgets, the module roadmap and ready deployment configuration snippets. The first phase covers the
+regulatory assistant with its evaluation set, the formulation validator, the labelling declaration
+assistant, a deterministic what-if mode for technologists and the first set of dashboard widgets.
+
+## What it taught me
+
+The line between what a model may say and what only code may decide is the central design decision in a
+regulated domain, and drawing it at the start costs less than drawing it during an audit. All the other
+elements of this architecture follow from where that line runs.
+
+A less obvious lesson concerns the influence of law on engineering: the licensing terms attached to the
+guideline text shaped the architecture as directly as any technical constraint, because they ruled out the
+approach that would otherwise have been chosen and required the rules to be recorded in structured form.
+That form also turned out to be the better engineering solution, which nobody had foreseen when the work
+began.

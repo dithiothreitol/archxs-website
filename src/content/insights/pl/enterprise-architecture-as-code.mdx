@@ -1,108 +1,123 @@
 ---
-title: "Governance architektury potrzebuje dowodu, nie spotkań"
-description: "Dokumentacja architektury korporacyjnej jest nieaktualna w dniu publikacji; lekarstwem jest model w repozytorium git i walidacja działająca jako bramka CI."
+title: "Architektura korporacyjna jako kod i nadzór oparty na dowodzie"
+seoTitle: "Architektura korporacyjna jako kod i walidacja w CI"
+description: "Dokumentacja architektury starzeje się w dniu publikacji, dlatego model architektury powinien być kodem w repozytorium git, a walidacja bramką w CI."
+seoDescription: "Esej pokazuje, jak utrzymywać model architektury jako kod w repozytorium git, walidować go w CI i nadawać odstępstwom od standardów datę wygaśnięcia."
 takeaways:
-  - "Dokumentacja architektury dezaktualizuje się w dniu publikacji, bo jest kopią stanu, a nie jego źródłem."
-  - "Governance bez mechanizmu, który potrafi odmówić, jest zapisem preferencji: dopiero walidacja zwracająca kod wyjścia 1 czyni z zasady bramkę."
+  - "Dokumentacja architektury dezaktualizuje się w dniu publikacji, ponieważ jest kopią stanu systemów zapisaną w innym formacie."
+  - "Nadzór bez mechanizmu, który potrafi odmówić, jest zapisem preferencji, a dopiero walidacja zwracająca kod wyjścia 1 czyni z zasady bramkę."
   - "Odstępstwo od standardu bez daty wygaśnięcia sprowadza się do cichej zmiany standardu."
-  - "Gdy architekt pracuje z agentami, deterministyczna walidacja przestaje być wygodą i staje się warunkiem, bo tempo produkcji treści rośnie szybciej niż zdolność jej czytania."
+  - "Gdy architekt pracuje z agentami, deterministyczna walidacja staje się warunkiem koniecznym, ponieważ tempo wytwarzania treści rośnie szybciej niż zdolność jej czytania."
 date: "2026-04-22"
+updated: "2026-12-09"
 topic: "Architektura"
+practice:
+  - "enterprise-architecture"
+  - "software-delivery"
+  - "applied-ai"
 readingMinutes: 6
 ---
 
-Dokumentacja architektury korporacyjnej jest nieaktualna w dniu publikacji, ponieważ jest kopią stanu,
-a nie jego źródłem. Governance, który nie ma mechanizmu potrafiącego odmówić, sprowadza się do spotkań
-i dobrej woli. Jedyne znane mi wyjście z obu tych problemów naraz jest nudne: model architektury żyje
-w repozytorium git, a jego reguły są wykonywalne i uruchamiane w CI.
+Dokumentacja architektury korporacyjnej jest nieaktualna w dniu publikacji, ponieważ stanowi kopię stanu
+systemów, a nie jego źródło. Nadzór nad architekturą, który nie ma mechanizmu zdolnego odmówić, sprowadza się
+do spotkań i dobrej woli. Jedynym znanym mi rozwiązaniem obu problemów naraz jest model architektury
+utrzymywany w repozytorium git, którego reguły są wykonywalne i uruchamiane w CI.
 
-## Dlaczego dokumentacja rozjeżdża się z rzeczywistością
+## Dlaczego dokumentacja traci zgodność z rzeczywistością
 
-Powód nie jest kwestią dyscypliny zespołu. Dokument opisujący architekturę powstaje przez odczytanie
-stanu systemów i zapisanie go w innym formacie, a od momentu zapisu dwie kopie prawdy zmieniają się
-niezależnie. Diagram nie ma sposobu, by dowiedzieć się, że wczoraj wycofano usługę. Slajd nie potrafi
-zaprotestować, gdy nowy komponent podłączy się do bazy, do której nie powinien mieć dostępu. Rozjazd
-jest w tej konstrukcji wbudowany i żadna procedura aktualizacji go nie usunie, bo procedura konkuruje
-z terminami projektowymi i zawsze przegrywa.
+Przyczyna leży w samym sposobie powstawania dokumentu i nie zależy od dyscypliny zespołu. Dokument
+opisujący architekturę powstaje przez odczytanie stanu systemów i zapisanie go w innym formacie, a od
+momentu zapisu dwie kopie prawdy zmieniają się niezależnie. Diagram nie może się dowiedzieć, że wczoraj
+wycofano usługę, a slajd nie zaprotestuje, gdy nowy komponent połączy się z bazą danych, do której nie
+powinien mieć dostępu. Rozbieżność jest wbudowana w tę konstrukcję i żadna procedura aktualizacji jej nie
+usunie, ponieważ procedura konkuruje z terminami projektowymi i zawsze z nimi przegrywa.
 
-Podobnie rzecz ma się z governance. Architecture Review Board bez artefaktu, który da się sprawdzić maszynowo,
-rozstrzyga na podstawie tego, co przedstawiono na spotkaniu, a ustalenia lądują w notatce, która nie ma żadnego kontaktu z pipeline'em, w którym powstaje system. Po roku organizacja ma zbiór trafnych decyzji,
-o których nikt nie wie, czy zostały wykonane, a przyczyną bywa zwykle brak miejsca, w którym niewykonanie byłoby widoczne.
+Podobnie jest z nadzorem architektonicznym: rada przeglądu architektury (Architecture Review Board), która
+nie dysponuje artefaktem możliwym do sprawdzenia maszynowo, rozstrzyga na podstawie tego, co przedstawiono
+na spotkaniu, a jej ustalenia trafiają do notatki niepowiązanej z potokiem CI, w którym powstaje system. Po
+roku organizacja ma zbiór trafnych decyzji, o których nikt nie wie, czy zostały wykonane, ponieważ zwykle
+nie istnieje miejsce, w którym ich niewykonanie byłoby widoczne.
 
 ## Model w repozytorium zamiast dokumentu
 
-Otwarty toolchain, który zbudowałem, opiera się na jednym założeniu: model jest kodem, więc podlega
-tym samym rygorom co kod. Trzymam go w git, w tekstowym DSL-u, który ma pull requesty, historię, blame
-i review. Rdzeń jest w całości deterministyczny, trójwarstwowy walidator, kompilator do formatu
-ArchiMate 3.2 Open Exchange XML walidowanego wobec XSD Open Group oraz generator widoków SVG.
-Całość obejmuje 19 „skills" pokrywających cykl define → document → govern → maintain, czyli także tę
-część, o której narzędzia do rysowania milczą: co się dzieje z modelem po tym, jak przestaje być nowy.
+Otwarty zestaw narzędzi, który zbudowałem, opiera się na założeniu, że model jest kodem i podlega tym samym
+rygorom co kod. Model jest przechowywany w repozytorium git w postaci tekstowego języka dziedzinowego (DSL),
+co daje mu pull requesty, historię zmian, przypisanie autorstwa każdej linii i przegląd kodu. Rdzeń jest w
+całości deterministyczny i składa się z trójwarstwowego walidatora, kompilatora do formatu ArchiMate 3.2
+Open Exchange XML walidowanego względem XSD Open Group oraz generatora widoków SVG. Całość obejmuje 19
+umiejętności (skills) pokrywających cykl define, document, govern i maintain, a więc także etap, który
+narzędzia do rysowania pomijają, czyli utrzymanie modelu po tym, jak przestaje być nowy.
 
-Wybór ArchiMate 3.2 i walidacji wobec oficjalnej schemy nie jest deklaracją przywiązania do standardu.
-Ma konkretny skutek: model daje się wyeksportować do innego narzędzia i daje się sprawdzić bez mojego
-narzędzia. Format, którego poprawność potwierdza tylko edytor, w którym powstał, jest formatem, z którego
-nie ma wyjścia, a architektura korporacyjna przetrwa kilka generacji narzędzi.
+Wybór ArchiMate 3.2 i walidacji względem oficjalnego schematu ma konkretny skutek praktyczny: model można
+wyeksportować do innego narzędzia i sprawdzić bez użycia mojego. Format, którego poprawność potwierdza
+wyłącznie edytor, w którym powstał, wiąże organizację z tym edytorem na stałe, tymczasem architektura
+korporacyjna przetrwa kilka generacji narzędzi.
 
-Dokumentację generuję z modelu w kształcie klauzuli 6 normy ISO/IEC/IEEE 42010: rejestr interesariuszy
-wraz z ich troskami, portfel aplikacyjny z kwadrantami TIME, mapa zdolności, triage zmian. Kolejność tych dwóch rzeczy jest tu istotna. Dokument stanowi wydruk stanu modelu na dany commit i nie wymaga osobnego utrzymania.
-Nieaktualna dokumentacja przestaje być możliwa, bo nie ma czego dezaktualizować, jest tylko model,
-który albo przechodzi walidację, albo nie.
+Generuję dokumentację z modelu w strukturze określonej w klauzuli 6 normy ISO/IEC/IEEE 42010; obejmuje ona
+rejestr interesariuszy wraz z ich zagadnieniami (concerns), portfel aplikacji z kwadrantami TIME, mapę
+zdolności i wstępną ocenę zmian (triage). Model jest pierwotny, a dokument stanowi wydruk jego stanu na dany
+commit i nie wymaga osobnego utrzymania. Nieaktualna dokumentacja przestaje więc być możliwa, ponieważ
+jedynym utrzymywanym artefaktem jest model, który przechodzi walidację albo jej nie przechodzi.
 
-## Governance, który zwraca kod wyjścia
+## Nadzór, który zwraca kod wyjścia
 
-Najważniejsza właściwość tego narzędzia jest banalna: `validate` kończy się kodem wyjścia 1, kiedy model
-narusza reguły. To wystarcza, żeby uruchomić je jako krok w CI, a to z kolei zmienia charakter zasady
-architektonicznej. Zasada, która żywi się przypomnieniami, jest preferencją. Zasada, która potrafi
-zatrzymać merge, jest bramką.
+Najważniejsza właściwość tego narzędzia jest prosta: polecenie `validate` kończy się kodem wyjścia 1, gdy
+model narusza reguły. Wystarcza to, aby uruchamiać walidację jako krok w CI, co zmienia charakter zasady
+architektonicznej: zasada egzekwowana wyłącznie przypomnieniami pozostaje preferencją, natomiast zasada
+zdolna zatrzymać scalenie zmian działa jak bramka.
 
-Na tym samym mechanizmie oparłem rejestr decyzji i rekordy zgodności. ADR-y leżą w repozytorium obok
-modelu, więc decyzja i jej skutek są w jednym miejscu i w jednej historii. Rekord zgodności przyjmuje postać werdyktu w sześciostopniowej skali, bo w praktyce architektonicznej „zgodne"
-i „niezgodne" nie wystarczają: bywa zgodne w części, zgodne z odstępstwem, nieocenione, nieaktualne.
-Skala, która to rozróżnia, jest jedyną, na której raport zdrowia mówi coś użytecznego.
+Oparłem rejestr decyzji i rekordy zgodności na tym samym mechanizmie. ADR-y są przechowywane w repozytorium
+obok modelu, dzięki czemu decyzja i jej skutek mają wspólne miejsce i wspólną historię. Rekord zgodności ma
+postać werdyktu w sześciostopniowej skali, ponieważ w praktyce architektonicznej dwie wartości, „zgodne” i
+„niezgodne”, nie wystarczają: zgodność bywa częściowa albo objęta odstępstwem, a niektóre elementy pozostają
+nieocenione lub mają ocenę, która straciła aktualność. Dopiero skala uwzględniająca te stany pozwala, aby
+raport o stanie architektury zawierał użyteczne informacje.
 
-Model utrzymuję w dwóch strefach: `staging` i `approved`, z bramkowaną promocją między nimi. Powód tego rozdzielenia jest czysto praktyczny. Bez tego rozdzielenia każda propozycja zmiany musi udawać, że jest już zatwierdzona, więc albo
-governance blokuje eksplorację, albo eksploracja rozmywa governance. Dwie strefy pozwalają modelować
-warianty swobodnie i wciąż mieć jeden stan, na który wolno się powoływać w decyzjach.
+Utrzymuję model w dwóch strefach, `staging` i `approved`, a przeniesienie zmiany między nimi wymaga przejścia
+przez bramkę. Rozdzielenie ma praktyczne uzasadnienie: bez niego każda propozycja zmiany musi udawać, że jest
+już zatwierdzona, przez co nadzór blokuje eksplorację albo eksploracja rozmywa nadzór. Dwie strefy pozwalają
+swobodnie modelować warianty i zachować jeden stan, na który wolno się powoływać w decyzjach.
 
 ## Standardy z cyklem życia, odstępstwa z datą wygaśnięcia
 
-Baza standardów z wymuszanym cyklem życia rozwiązuje problem, który w większości organizacji jest
-nierozpoznany: standardy się nie kończą. Zapis powstaje, obowiązuje, przestaje mieć sens, ale formalnie
-nadal obowiązuje, więc zespoły uczą się go obchodzić, a przy okazji tracą szacunek do tych zapisów,
-które sens mają. Standard bez statusu i daty przeglądu z czasem szkodzi bardziej niż jego brak.
+Baza standardów z wymuszanym cyklem życia rozwiązuje problem, którego większość organizacji nie dostrzega:
+standardy nie wygasają. Zapis powstaje, obowiązuje i przestaje mieć sens, ale formalnie nadal obowiązuje,
+więc zespoły uczą się go obchodzić i przy okazji tracą szacunek do zapisów, które sens mają. Standard bez
+statusu i daty przeglądu z czasem szkodzi bardziej niż jego brak.
 
-Odstępstwa traktuję jeszcze ostrożniej: każde ma datę wygaśnięcia i nie da się go zapisać bez niej.
-To jedna linijka w schemacie danych i jedna z najbardziej brzemiennych decyzji w całym narzędziu.
-Odstępstwo bez daty wygaśnięcia sprowadza się do cichej zmiany standardu, dokonanej bez rozmowy o jej kosztach. Data wygaśnięcia wymusza tę rozmowę w momencie, w którym jest jeszcze tania,
-i sprawia, że dług architektoniczny ma termin, a nie tylko właściciela.
+Odstępstwa wymagają jeszcze większej ostrożności, dlatego każde z nich ma datę wygaśnięcia i bez niej nie da
+się go zapisać. Wymóg ten zajmuje jedną linię w schemacie danych, a należy do decyzji o największych skutkach
+w całym narzędziu. Odstępstwo bez daty wygaśnięcia sprowadza się do cichej zmiany standardu, dokonanej bez
+rozmowy o jej kosztach. Data wygaśnięcia wymusza tę rozmowę w momencie, w którym jest ona jeszcze tania, i
+sprawia, że dług architektoniczny ma oprócz właściciela także termin spłaty.
 
 ## Architekt, który pracuje z agentami
 
-Do tej pory wszystko powyżej dawało się uzasadnić higieną. Współpraca z agentami AI zmienia to
-w konieczność, i to z powodu, który nie jest oczywisty.
+Wszystkie opisane dotąd rozwiązania można uzasadnić dobrą higieną pracy, natomiast współpraca z agentami AI
+czyni je koniecznymi z powodu, który nie jest oczywisty.
 
-Model językowy jest bardzo dobry w formułowaniu sądu o architekturze: nazwie ryzyko, zaproponuje
-dekompozycję, wskaże relację, której brakuje. Jest natomiast zawodny w twierdzeniach weryfikowalnych,
-poda relację ArchiMate, która nie istnieje w metamodelu, albo przypisze źródłu zdanie, którego w nim nie
-ma. Ten drugi błąd jest groźniejszy, bo brzmi wiarygodnie i bywa cytowany dalej. Dlatego w tym narzędziu
-obowiązuje zasada: model dostarcza sądu, narzędzie dostarcza dowodu. Każde twierdzenie o semantyce
-ArchiMate lub o treści źródła przechodzi przez oracle, który sprawdza je kodem wobec zawendorowanych
-źródeł pierwotnych, z cytatem zlokalizowanym w dokumencie. Prowadzę rejestr faktów i mierzę jego
-pokrycie, więc widać nie tylko to, co potwierdzono, ale i to, czego nikt nie potwierdził.
+Model językowy dobrze formułuje sądy o architekturze: nazywa ryzyko, proponuje dekompozycję i wskazuje
+brakującą relację. Zawodzi natomiast w twierdzeniach weryfikowalnych, ponieważ potrafi podać relację
+ArchiMate, która nie istnieje w metamodelu, albo przypisać źródłu zdanie, którego w nim nie ma. Drugi z
+tych błędów jest groźniejszy, ponieważ brzmi wiarygodnie i bywa powielany w kolejnych cytatach. Dlatego w
+tym narzędziu obowiązuje zasada: model dostarcza sądu, narzędzie dostarcza dowodu. Każde twierdzenie o
+semantyce ArchiMate lub o treści źródła przechodzi przez wyrocznię (oracle), która sprawdza je kodem
+względem źródeł pierwotnych przechowywanych w repozytorium, ze wskazaniem cytatu w dokumencie. Prowadzę
+rejestr faktów i mierzę jego pokrycie, dzięki czemu widać zarówno to, co potwierdzono, jak i to, czego nikt
+nie potwierdził.
 
-Zmienia się przy tym także ekonomia przeglądu. Agent potrafi wyprodukować spójny, dobrze sformatowany model
-większy niż ten, który architekt zdąży przeczytać w tym samym czasie. Przy pracy ręcznej wolne tempo
-tworzenia było ukrytym mechanizmem kontroli jakości; teraz tego mechanizmu nie ma. Deterministyczna
-walidacja przestaje więc być wygodą i staje się jedynym miejscem, w którym uwaga człowieka skaluje się
-razem z wolumenem, nie przez czytanie wszystkiego, lecz przez czytanie tego, co bramka odrzuciła.
+Zmienia się przy tym ekonomia przeglądu, ponieważ agent potrafi w danym czasie wytworzyć spójny i dobrze
+sformatowany model większy niż ten, który architekt zdąży w tym czasie przeczytać. Przy pracy ręcznej
+powolne tempo tworzenia działało jako ukryty mechanizm kontroli jakości, a przy pracy z agentami tego
+mechanizmu brakuje. Deterministyczna walidacja staje się więc jedynym miejscem, w którym uwaga człowieka
+skaluje się razem z wolumenem: człowiek czyta to, co bramka odrzuciła, i nie musi czytać wszystkiego.
 
-Koszty tego podejścia są realne i warto je nazwać. Model w DSL-u wymaga od architekta pracy w narzędziach
-inżynierskich, co w części organizacji przesuwa granicę kompetencji. Reguły zapisane jako kod trzeba
-utrzymywać, a reguła zbyt sztywna generuje odstępstwa szybciej, niż ktokolwiek je zamyka. Startowy nakład
-jest wyższy niż przy warsztacie z diagramami i pierwszy widoczny efekt przychodzi później. To podejście
-opłaca się tam, gdzie decyzje architektoniczne mają konsekwencje audytowe albo gdzie równolegle pracuje
-wiele zespołów, nie wszędzie.
+Podejście ma realne koszty: model w DSL-u wymaga od architekta pracy w narzędziach inżynierskich, co w
+części organizacji przesuwa granicę kompetencji. Reguły zapisane jako kod wymagają utrzymania, a reguła zbyt
+sztywna generuje odstępstwa szybciej, niż ktokolwiek je zamyka. Nakład początkowy jest wyższy niż przy
+warsztatach z diagramami, a pierwszy widoczny efekt pojawia się później. Podejście opłaca się zatem tam,
+gdzie decyzje architektoniczne mają konsekwencje audytowe albo gdzie równolegle pracuje wiele zespołów.
 
-Test jest jednak prosty i niezależny od narzędzia: sprawdźcie, co w waszej organizacji stanie się z
-merge'em, który łamie zasadę architektoniczną. Jeśli odpowiedź brzmi „ktoś to wychwyci na przeglądzie",
-to zasady nie ma. Jest opinia z dobrą frekwencją na spotkaniach.
+Test jest prosty i niezależny od narzędzia: sprawdźcie, co w waszej organizacji dzieje się ze scaleniem
+zmiany, która narusza zasadę architektoniczną. Jeżeli odpowiedzią jest „ktoś to wychwyci na przeglądzie”,
+zasada nie ma mechanizmu egzekwowania i pozostaje opinią.

@@ -1,18 +1,22 @@
 ---
 title: "Zamówienie, które zaczyna się wiadomością na WhatsAppie, a kończy w ERP"
-summary: "Jak zamienić swobodnie napisane zapotrzebowania na towar targowy i samplingowy w pozycje zamówienia w ERP, gdzie każdy proponowany produkt niesie pewność i zacytowany fragment oryginalnej wiadomości, a katalog zostaje zamrożony w momencie ekstrakcji."
-sector: "Produkcja karm, targi i sampling"
+seoTitle: "Zamówienia przez WhatsApp z ekstrakcją AI do ERP"
+summary: "Swobodnie napisane zapotrzebowania na towar na targi i akcje promocyjne trafiają do ERP jako pozycje zamówienia, a każda propozycja zawiera ocenę pewności, cytat z wiadomości i migawkę katalogu."
+seoDescription: "Opisuję, jak wiadomość na WhatsAppie staje się pozycjami zamówienia w ERP, z oceną pewności, cytatem źródła i zatwierdzeniem przez człowieka."
+sector: "Przedsiębiorstwo produkcyjne, targi i akcje promocyjne"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Punkt wejścia"
     value: "Wiadomość w języku naturalnym, bez formularza do wypełnienia"
   - label: "Każda propozycja"
-    value: "Niesie ocenę pewności i zacytowany fragment zapotrzebowania"
+    value: "Zawiera ocenę pewności i cytat z treści zapotrzebowania"
   - label: "Odtwarzalność"
-    value: "Migawka katalogu przy ekstrakcji, model i prompt zalogowane"
+    value: "Migawka katalogu z chwili ekstrakcji oraz zapis modelu i promptu"
   - label: "Granica"
-    value: "Osobny kontekst, odczyt-only na schemacie plannera"
+    value: "Osobny kontekst z dostępem wyłącznie do odczytu do schematu planowania"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -30,84 +34,75 @@ order: 21
 
 ## Kontekst
 
-Producent wysyła towar na targi i eventy samplingowe przez cały rok. Osoba prowadząca
-event potrzebuje towaru na stoisku w konkretnym terminie, a zapotrzebowanie przychodzi
-jako wiadomość: nazwa targów, daty, kilka kodów produktów i kilka opisów towaru, który
-ta osoba zna z wyglądu, a nie z kodu.
+Przedsiębiorstwo produkcyjne przez cały rok wysyła towar na targi i akcje promocyjne z próbkami
+produktów. Osoba prowadząca wydarzenie potrzebuje towaru na stoisku w określonym terminie, a zapotrzebowanie
+przychodzi w postaci wiadomości zawierającej nazwę targów, daty, kilka kodów produktów oraz kilka opisów
+towaru, który ta osoba zna z wyglądu, choć nie zna jego kodu.
 
-Przed tym wdrożeniem dział zamówień przeklejał takie zapotrzebowania z jednego arkusza
-do drugiego, łapał albo przeoczał literówki w krótkich kodach, gubił pozycje opisane
-prozą, bo nie były podane kodem, nie zostawiał w danych firmy śladu, do którego eventu
-zamówienie należy, i nie odsyłał statusu.
+Przed tym wdrożeniem dział zamówień ręcznie przepisywał takie zapotrzebowania z jednego arkusza do
+drugiego, wychwytywał albo przeoczał literówki w krótkich kodach i gubił pozycje opisane słowami, ponieważ
+nie miały podanego kodu. W danych firmy nie pozostawał przy tym ślad, do którego wydarzenia należy
+zamówienie, a osoba zgłaszająca nie otrzymywała informacji o jego statusie.
 
 ## Problem
 
-Kuszącą odpowiedzią jest formularz, który daje osobie prowadzącej event katalog,
-wyszukiwarkę i pola wymagane, dzięki czemu niejednoznaczność znika w punkcie
-wprowadzenia. Przenosi przy tym cały ciężar na kogoś, kto stoi w magazynie albo jedzie
-na obiekt, a zapotrzebowanie i tak będzie przychodzić wiadomością, bo tak ta praca
-naprawdę wygląda.
+Formularz z katalogiem, wyszukiwarką i polami wymaganymi usuwa niejednoznaczność w chwili wprowadzania
+danych, ale przenosi cały wysiłek na osobę, która stoi w magazynie albo jedzie na miejsce wydarzenia.
+Zapotrzebowania i tak przychodziłyby w postaci wiadomości, ponieważ tak w praktyce wygląda ta praca.
 
-Przyjęcie swobodnego tekstu oznacza przyjęcie problemu dopasowania. Fraza opisująca
-mokrą karmę dla psa w określonej gramaturze puszki i smaku musi stać się konkretnym
-kodem produktu, a model poproszony o to wyprodukuje kod z pełnym przekonaniem
-niezależnie od tego, czy taki produkt istnieje.
+Przyjmowanie zapotrzebowań w postaci swobodnego tekstu oznacza konieczność rozwiązania problemu
+dopasowania. Opis określonego produktu w danej wielkości opakowania i wariancie musi zostać zamieniony na
+konkretny kod produktu, a model poproszony o takie dopasowanie poda kod z pełnym przekonaniem niezależnie
+od tego, czy taki produkt istnieje.
 
 ## Podejście
 
-Wiadomość jest tutaj interfejsem, więc osoba prowadząca event pisze, czego potrzebuje,
-system wyciąga event, daty i pozycje, mapuje każdą pozycję na produkt z katalogu i wraca
-tym samym kanałem z interaktywną listą prosząc o potwierdzenie. Każde proponowane
-odwzorowanie niesie ocenę pewności i zacytowany fragment oryginalnej wiadomości, z
-którego powstało, więc osoba weryfikująca widzi, co model czytał, a nie wyłącznie to, co
-wywnioskował. Propozycje poniżej progu pewności idą do działu zamówień po akceptację,
-zamiast wracać do osoby zgłaszającej.
+Sama wiadomość pełni funkcję interfejsu: osoba prowadząca wydarzenie opisuje, czego potrzebuje, a system
+wyodrębnia z treści wydarzenie, daty i pozycje, przypisuje każdej pozycji produkt z katalogu i odpowiada
+tym samym kanałem, przesyłając interaktywną listę do potwierdzenia. Każde proponowane dopasowanie zawiera
+ocenę pewności i cytat z oryginalnej wiadomości, na którego podstawie powstało, dzięki czemu osoba
+weryfikująca widzi zarówno to, co model przeczytał, jak i to, co z tego wywnioskował. Propozycje poniżej
+progu pewności trafiają do akceptacji w dziale zamówień, zamiast wracać do osoby zgłaszającej.
 
-AI proponuje i nie decyduje, co w tej dziedzinie ma precyzyjne znaczenie: żadna pozycja
-zamówienia nie trafia do ERP bez potwierdzenia przez człowieka, a potwierdzenie zapisuje
-się przy konkretnej osobie.
+Zasada, zgodnie z którą AI proponuje, a człowiek decyduje, ma w tej dziedzinie precyzyjne znaczenie:
+żadna pozycja zamówienia nie trafia do ERP bez potwierdzenia przez człowieka, a potwierdzenie jest
+zapisywane przy konkretnej osobie.
 
-Odtwarzalność obsługuję tak samo jak w pozostałych systemach. Katalog produktów
-zostaje zamrożony w migawce w momencie ekstrakcji, dzięki czemu odwzorowanie można
-później zbadać wobec katalogu w stanie ówczesnym, a nie obecnym, a model, prompt i
-odpowiedź są logowane przez warstwę tracingu. Szablony wiadomości są wersjonowane, bo
-zmiana sformułowania zmienia to, co ludzie odpisują.
+Odtwarzalność zapewniam tak samo jak w pozostałych systemach: katalog produktów jest zamrażany w migawce
+w chwili ekstrakcji, dzięki czemu dopasowanie można później zbadać względem katalogu w stanie z tamtej
+chwili, a model, prompt i odpowiedź są rejestrowane przez warstwę śledzenia wywołań. Szablony wiadomości
+są wersjonowane, ponieważ zmiana sformułowania wpływa na to, co ludzie odpisują.
 
-System zbudowałem jako osobny kontekst obok platformy planistycznej, a nie w jej
-wnętrzu, i uzasadnienie warto wypowiedzieć. Język dziedziny jest inny, cykl wydawniczy
-jest inny, a powierzchnia bezpieczeństwa różni się istotnie, ponieważ ta aplikacja
-wystawia publiczny webhook dostawcy komunikatora, czego platforma planistyczna nie robi.
-Katalog i status zamówienia czytam przez stabilny interfejs odczytu platformy
-planistycznej, a ten system nigdy nie pisze ani do tamtego schematu, ani bezpośrednio do
-ERP.
+System zbudowałem jako osobny kontekst ograniczony obok platformy planistycznej, poza jej strukturą.
+Uzasadniają to odmienny język dziedziny, odmienny cykl wydań i istotnie inna powierzchnia ataku, ponieważ
+ta aplikacja udostępnia publiczny webhook dostawcy komunikatora, a platforma planistyczna takiego punktu
+nie ma. Katalog i status zamówienia odczytuję przez stabilny interfejs odczytu platformy planistycznej,
+a ten system nigdy nie zapisuje danych ani w jej schemacie, ani bezpośrednio w ERP.
 
-Prywatność potraktowałem jako dane wejściowe projektu, a nie punkt przeglądu. Osoby
-prowadzące eventy są pracownikami, a ich numery telefonów danymi osobowymi, więc treści
-wiadomości nie leżą w logach w postaci jawnej, a warstwa tracingu niesie odpowiednią
-klasyfikację.
+Prywatność uwzględniłem jako wymaganie projektowe od początku prac, ponieważ osoby prowadzące wydarzenia
+są pracownikami, a ich numery telefonów są danymi osobowymi. Treść wiadomości nie jest przechowywana
+w logach w postaci jawnej, a warstwa śledzenia wywołań ma przypisaną odpowiednią klasyfikację danych.
 
-Dostarczanie rozłożyłem tak, żeby wartość przyszła przed integracją. Pierwsza faza
-produkuje arkusz, który dział zamówień i tak już importuje, co natychmiast likwiduje
-przeklejanie, a faza późniejsza zapisuje zamówienie do ERP przez outbox z idempotencją.
-Status z ERP wraca do osoby zgłaszającej tym kanałem, od którego zaczęła.
+Dostarczanie rozłożyłem na etapy tak, aby korzyść pojawiła się przed integracją. Pierwsza faza tworzy
+arkusz, który dział zamówień już wcześniej importował, co od razu eliminuje ręczne przepisywanie,
+a późniejsza faza zapisuje zamówienie w ERP przez outbox z idempotencją. Status z ERP wraca do osoby
+zgłaszającej tym samym kanałem, którym wysłała zapotrzebowanie.
 
 ## Rezultat
 
-Zapotrzebowanie, które wcześniej przeklejano między dwoma arkuszami, przychodzi teraz,
-zostaje odwzorowane, potwierdzone przez osoby za nie odpowiadające i ląduje w ERP pod
-kontrahentem i serią eventową, ze śladem łączącym zamówienie z eventem, którego
-dotyczyło, i ze statusem wracającym do osoby, która pytała.
+Zapotrzebowanie, które wcześniej przepisywano ręcznie między dwoma arkuszami, jest teraz odbierane,
+dopasowywane do katalogu, potwierdzane przez odpowiedzialne osoby i zapisywane w ERP pod właściwym
+kontrahentem i w serii przeznaczonej dla wydarzeń. Zamówienie pozostaje powiązane z wydarzeniem, którego
+dotyczy, a informacja o statusie wraca do osoby, która je zgłosiła.
 
 ## Wnioski
 
-Spotkanie ludzi na kanale, którego już używają, kosztuje więcej inżynierii niż formularz
-i likwiduje tryb awarii, którego formularz nie zaadresuje, czyli zapotrzebowanie nigdy
-niewprowadzone. Problem ekstrakcji jest realny i jest lepszym problemem niż problem
-stosowania się do zasad, czyli proszenie zajętych ludzi o korzystanie z oprogramowania,
-którego nie lubią.
+Obsługa ludzi w kanale, z którego już korzystają, wymaga więcej pracy inżynierskiej niż formularz, ale
+eliminuje rodzaj awarii, któremu formularz nie zapobiega, czyli zapotrzebowanie, które nigdy nie zostało
+wprowadzone. Problem ekstrakcji jest realny, ale stanowi lepszy przedmiot pracy niż problem przestrzegania
+procedur, czyli nakłanianie zajętych ludzi do korzystania z oprogramowania, którego nie lubią.
 
-Drugi wniosek brzmi tak, że sama ocena pewności nie nadaje się do weryfikacji. Liczba
-dopięta do propozycji mówi weryfikującemu, jak bardzo model deklaruje przekonanie, a
-zacytowany fragment źródła mówi, czy ta deklaracja jest cokolwiek warta. Wydanie
-drugiego razem z pierwszym sprawia, że przegląd idzie szybciej niż wykonanie tej pracy
-od nowa.
+Sama ocena pewności nie wystarcza do przeprowadzenia weryfikacji. Liczba dołączona do propozycji informuje
+weryfikującego, jak duże przekonanie deklaruje model, a cytat ze źródła pozwala ocenić, czy ta deklaracja
+jest cokolwiek warta. Dopiero udostępnienie obu informacji jednocześnie sprawia, że przegląd trwa krócej
+niż ponowne wykonanie tej samej pracy.

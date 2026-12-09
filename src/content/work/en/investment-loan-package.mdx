@@ -1,18 +1,22 @@
 ---
 title: "A loan package in which the business plan cannot contradict the model"
-summary: "How to prepare investment loan documentation for a bank, the financial model, business plan, schedule of works, contractor offer and contract, from one set of sourced assumptions, so that moving a single date shows its effect on debt service cover before anything is saved."
+seoTitle: "Investment loan application and financial model"
+summary: "The financial model, business plan, works schedule and contractor documents are generated from one set of sourced assumptions, so moving a single date shows its effect on debt service cover before anything is saved."
+seoDescription: "This case study shows how investment loan documentation is generated from one set of assumptions so that the business plan cannot contradict the model."
 sector: "Manufacturing group, investment finance"
 period: "2026"
+date: "2026-10-25"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "From one set of assumptions"
-    value: "Model, business plan, schedule, contractor offer and contract, bank checklist"
+    value: "Model, business plan, schedule, contractor offer and contract, and the bank checklist"
   - label: "Control rules"
-    value: "23, most with a fix previewed before saving"
-  - label: "Construction 7 → 10 months"
-    value: "Four documents edited by hand → one assumption changed"
-  - label: "Evidence"
-    value: "~160 backend tests, a code review closing each of five sessions"
+    value: "23 rules, most with a ready fix previewed before saving"
+  - label: "Longer construction period"
+    value: "One changed assumption, which previously required manual edits in four documents"
+  - label: "Verification"
+    value: "Around 160 backend tests and a code review closing each of five sessions"
 capabilities:
   - "Applied AI"
   - "Business processes"
@@ -30,83 +34,85 @@ order: 7
 
 ## Context
 
-The group's internal assistant, a platform of AI tools used across the company, gained a new mode for
-one recurring job: preparing an investment loan application for a bank. The reference case was a small
-agricultural biogas plant, and the package the bank expects is familiar to anyone who has financed a
-project: a financial model, a business plan, a schedule of works and spending, the general contractor's
-offer and contract, and a set of source documents from permits to financial statements.
+The internal assistant of a manufacturing group, a platform of AI tools used across the company, gained a
+new mode for one recurring task, which is preparing an investment loan application. The reference case was
+an investment in a new industrial facility, and the package a bank expects is familiar to anyone who has
+financed a project: it comprises a financial model, a business plan, a schedule of works and spending, the
+general contractor's offer and contract, and source documents ranging from permits to financial
+statements.
 
 ## Problem
 
-The manual package for the reference case had been prepared carefully, and it still contradicted
-itself. The business plan stated that the minimum debt service cover ratio met bank standards, while the
-model behind it gave 1.10 in the first year of repayment, below the threshold the plan itself quoted. The
-model's balance sheet failed to balance in one year by more than three million złoty, several columns
-showed broken references, formulas pointed at an external file, the loan was drawn in a single sum rather
-than in tranches following the schedule, and the supporting company's balance sheet was described with
-the wrong date.
+The manual package for the reference case had been prepared with care, and it still contradicted itself.
+The business plan stated that the minimum debt service cover ratio met the bank's standards, while the model
+behind it gave a value in the first year of repayment below the threshold quoted in the same business plan.
+In one year the model's balance sheet failed to balance by a material amount, several columns showed broken
+references, formulas pointed at an external file, the loan was drawn as a single sum instead of in tranches
+following the schedule, and the supporting company's balance sheet was described with the wrong date.
 
-None of these were exotic mistakes. They are what happens when five documents are maintained by hand
-around one set of numbers. Then the bank asked for ten months of construction instead of seven. That one
-change required edits in four documents, and with the grace period left as it was, the cover ratio in the
-first year of repayment fell below one. Nobody would have noticed until the bank did.
+None of these errors was unusual, since this is how five documents maintained by hand around one set of
+numbers tend to end up. When the bank then asked for a longer construction period, that single change
+required edits in four documents, and with the grace period left unchanged the cover ratio in the first
+year of repayment fell below one. The drop would have gone unnoticed until the bank found it.
 
 ## Approach
 
-The governing rule is one case, one set of assumptions, one calculation engine, every document. No number
-in any document is typed by hand or written by a language model.
+Under the governing rule each case has one set of assumptions and one calculation engine, from which every
+document is produced. No number in any document is typed by hand or written by a language model.
 
-Assumptions start from sources. The user uploads whatever the client sent, scanned permits included, and
-the model extracts facts with a verbatim quotation and a page number. Each fact is accepted or rejected
-next to the original with the quotation highlighted, and when two documents disagree, the user has to
-choose between them. An accepted value enters the assumptions with its provenance, so every field can
-open the document it came from at the right page. Company data comes from the court register, the
-statistics office and the VAT white list rather than from anyone's memory.
+Assumptions are built from source documents: the user uploads whatever the client sent, scanned decisions
+included, and the model extracts facts with a verbatim quotation and a page number. Each fact is accepted or
+rejected next to the original with the quotation highlighted, and when two documents give different values,
+the user has to choose one of them. An accepted value enters the assumptions together with its provenance,
+so every field opens the source document at the right page. Company data is retrieved from the national
+court register, the statistics office and the VAT white list.
 
 The engine computes capital expenditure month by month, loan tranches, interest capitalised during
 construction, repayments, depreciation, the income statement, cash flow and balance sheet, cover ratios,
-IRR and NPV, and a set of scenarios. A cockpit of key ratios stays on screen, and every change shows its
-consequence before it is saved: the minimum cover ratio moving from one value to another, and the list of
-documents that would become stale.
+IRR and NPV, and a set of scenarios. A panel of key ratios stays on screen, and every change shows its
+consequence before it is saved, namely the change in the minimum cover ratio and the list of documents that
+would become out of date.
 
-Problems are presented as tasks with a fix rather than as red messages. Twenty-three rules check the case,
-from a first repayment falling before revenue starts, through a cash gap in a given month, to construction
-running outside the window set by the grid connection agreement. Most come with a prepared correction,
-such as choosing the grace period or adding an owner's loan in the month of the gap, shown as a preview
-and applied only on explicit confirmation. A separate review has Claude read the case as a bank credit
-analyst looking for reasons to refuse, returning red flags, questions and strengths, and its findings
-feed the next version of the business plan.
+Problems the system detects are presented as tasks with a ready fix. Twenty-three rules check the case,
+from a first repayment falling before revenue starts, through a cash gap in a particular month, to
+construction running beyond the dates set by the agreements in force. Most rules come with a prepared
+correction, such as choosing the grace period or adding an owner's loan in the month of the gap, which is
+shown as a preview and applied only on explicit confirmation. In a separate review Claude reads the case as
+a credit analyst looking for reasons to refuse and returns red flags, questions and strengths, and its
+findings feed the next version of the business plan.
 
-The documents follow from the same state. The model is generated as a spreadsheet with live formulas, the
-schedule as a spreadsheet and a document, and the business plan is written by Claude chapter by chapter
+All documents are produced from the same state of the case: the model as a spreadsheet with live formulas,
+the schedule as a spreadsheet and a document, and the business plan written by Claude chapter by chapter
 while the engine inserts every number. The contractor's contract is generated as a draft marked on every
-page as requiring legal review and goes on to the group's contract review tool. The bank checklist
-assembles the latest current versions with the source files and records exactly what was sent.
+page as requiring legal review and is then passed to the group's contract review tool. The bank checklist
+assembles the latest current versions together with the source files and records the full set of files
+that were sent.
 
-Each case has a copilot that knows its assumptions, results and unsaved changes. It answers a question
-such as "how do we reach a cover ratio of 1.2?" by running the engine's solvers for grace period, loan
-share or number of instalments, never by estimating. It proposes and never saves, and it is not allowed
-to adjust prices, production or costs to improve a ratio, because those are facts from documents.
+Each case has its own assistant that knows its assumptions, results and unsaved changes. It answers a
+question such as how to reach the cover ratio the bank requires by running the engine's solvers for the
+grace period, the loan share or the number of instalments, without estimating. The assistant only proposes
+changes and never saves them, and it is not allowed to adjust prices, production volumes or costs to
+improve a ratio, because those are facts taken from documents.
 
 ## Outcome
 
 The mode was built in five coding sessions, each closed by a code review, and is covered by around 160
-backend tests. On the reference case the bank's request is now a single change. Extending construction to
-ten months moves the start of revenue and raises two blocking findings; the grace period fix moves the
-first instalment and lifts the minimum cover ratio from 0.87 to 1.25, leaving one finding, a short cash
-gap in a single month, with a fix of its own.
+backend tests. In the reference case the bank's request now amounts to a single change of assumption.
+Extending construction moves the start of revenue and raises two blocking findings, and the grace period
+fix moves the first instalment and lifts the minimum cover ratio from below one to a level at which a single
+finding remains, a short cash gap in one month with a fix of its own.
 
-The tool states what it does not do. It does not verify the contract legally, does not model VAT
-financing, does not compute LLCR or dividends, and does not assess creditworthiness on the bank's behalf.
-It shows the risks a bank will ask about, and the decision stays with the bank.
+The limits of the tool are documented: it does not verify the contract legally, does not model VAT
+financing, does not compute LLCR or dividends, and does not assess creditworthiness on the bank's behalf. It
+shows the risks the bank will ask about, and the decision remains with the bank.
 
 ## What it taught me
 
-A loan application is an argument made with numbers, and its weakest point is rarely the arithmetic. It
-is the distance between the number in the model and the sentence in the plan. Generating both from one
-state removes that distance instead of checking it after the fact.
+A loan application is an argument made with numbers, and its weakest point is rarely the arithmetic; more
+often it is the distance between a number in the model and a sentence in the business plan. Generating both
+from one state removes that distance instead of checking it after the fact.
 
-The second lesson concerns where to put the model. Claude earns its place here in exactly three roles:
-reading scans, writing prose and arguing as a sceptical analyst. Each of them is bounded by an engine
-that owns the numbers, and the copilot's most important rule is the one that forbids it from making the
-case look better than the documents allow.
+The project also showed where a language model belongs. Claude justifies its place here in three roles:
+reading scans, writing prose and arguing as a sceptical analyst. Each of those roles is bounded by an engine
+that owns the numbers, and the assistant's most important rule forbids it from presenting the case in a
+better light than the documents allow.

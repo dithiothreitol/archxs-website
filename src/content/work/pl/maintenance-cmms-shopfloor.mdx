@@ -1,18 +1,22 @@
 ---
-title: "Wymiana systemu utrzymania ruchu przez zbudowanie go w mniejszej części"
-summary: "Jak wycofać samodzielny CMMS bez odbudowywania go, traktując istniejący już rejestr maszyn, telemetrię z hali i hierarchię zakładu jako fundament i budując wyłącznie to, czego naprawdę brakowało."
-sector: "Produkcja spożywcza, utrzymanie ruchu i dane z hali"
+title: "Wymiana systemu CMMS przez dobudowanie tylko brakujących funkcji"
+seoTitle: "Wymiana systemu CMMS w zakładzie produkcyjnym"
+summary: "Samodzielny CMMS został wycofany bez odbudowywania go, ponieważ rejestr maszyn, telemetria z hali i hierarchia zakładu już istniały, a nowy moduł objął wyłącznie brakujące funkcje."
+seoDescription: "Studium pokazuje, jak zastąpić samodzielny CMMS modułem opartym na istniejącym rejestrze maszyn, telemetrii z hali i hierarchii ISA-95."
+sector: "Przedsiębiorstwo produkcyjne, utrzymanie ruchu i dane z hali"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Rejestr maszyn"
-    value: "327 maszyn kanonicznych z oznaczeniem KKS, krytycznością i kondycją"
-  - label: "Reużyte zamiast odbudowane"
-    value: "Rejestr, OEE na żywo, wallboard alarmów, kalendarz przeglądów"
+    value: "Maszyny kanoniczne z oznaczeniem KKS, krytycznością i kondycją"
+  - label: "Wykorzystane ponownie"
+    value: "Rejestr maszyn, bieżące OEE, tablica alarmów i kalendarz przeglądów"
   - label: "Wyzwalacze prewencji"
-    value: "Liczniki maszyn z warstwy akwizycji, obok kalendarza"
+    value: "Liczniki maszyn z warstwy akwizycji danych obok kalendarza"
   - label: "Wskaźniki niezawodności"
-    value: "MTBF, MTTR i koszt liczone z faktycznych zleceń"
+    value: "MTBF, MTTR i koszt liczone z rzeczywistych zleceń pracy"
 capabilities:
   - "Physical AI"
   - "Architektura korporacyjna"
@@ -31,81 +35,71 @@ order: 11
 
 ## Kontekst
 
-Zakład prowadził utrzymanie ruchu w samodzielnym, komercyjnym CMMS-ie: kartoteka maszyn,
-awarie, przeglądy prewencyjne, części zamienne, wskaźniki niezawodności i zestaw
-aplikacji mobilnych do zgłaszania i inspekcji. Obok niego, zupełnie osobno, platforma
-planistyczna trzymała już rejestr maszyn, hierarchię zakładu, telemetrię na żywo i
-wallboard alarmów. Oba systemy opisywały ten sam park maszynowy i zgadzały się ze sobą
-wyłącznie przypadkiem.
+Zakład produkcyjny prowadził utrzymanie ruchu w samodzielnym, komercyjnym systemie CMMS, który obejmował
+kartotekę maszyn, awarie, przeglądy prewencyjne, części zamienne, wskaźniki niezawodności oraz zestaw
+aplikacji mobilnych do zgłoszeń i inspekcji. Niezależnie od niego platforma planistyczna przechowywała już
+rejestr maszyn, hierarchię zakładu, bieżącą telemetrię i tablicę alarmów hali. Oba systemy opisywały ten
+sam park maszynowy, a ich dane były ze sobą zgodne wyłącznie przypadkiem.
 
 ## Problem
 
-Oczywistym projektem jest kupno albo budowa zastępczego CMMS-a i jest to zły kształt
-przedsięwzięcia. Samodzielny system utrzymania ruchu potrzebuje własnego rejestru
-maszyn, własnego spojrzenia na strukturę zakładu, własnych użytkowników i własnej
-integracji ze wszystkim pozostałym, czyli dokładnie tej duplikacji, która na początku
-uczyniła sytuację niewygodną. Odbudowanie go własnymi siłami odtwarza tę samą duplikację
-drożej i z dodatkowym kosztem jej utrzymania.
+Zakup albo budowa zastępczego systemu CMMS powieliłyby problem, który miały rozwiązać, ponieważ samodzielny
+system utrzymania ruchu potrzebuje własnego rejestru maszyn, własnego obrazu struktury zakładu, własnych
+użytkowników i własnej integracji z pozostałymi systemami, czyli tej samej duplikacji, która od początku
+była źródłem trudności. Budowa takiego systemu własnymi siłami odtwarza tę duplikację drożej i dokłada
+koszt jej utrzymania.
 
-Bardziej użyteczne pytanie jest węższe i brzmi tak: mając platformę, która wie już,
-jakie są maszyny, gdzie stoją w hierarchii zakładu, jak bardzo każda z nich jest
-krytyczna i co pokazują w tej chwili jej liczniki, czego naprawdę brakuje?
+Bardziej użyteczne było węższe pytanie o to, których funkcji brakuje platformie, która wie już, jakie
+maszyny pracują w zakładzie, gdzie znajdują się w jego hierarchii, jak krytyczna jest każda z nich i co w
+danej chwili pokazują ich liczniki.
 
 ## Podejście
 
-Odpowiedź spisałem jako tabelę porównawczą przed napisaniem kodu, zestawiając to, co
-dawał dotychczasowy system, z tym, co platforma już miała. Rejestr maszyn istniał i był
-bogatszy od tamtego, niosąc oznaczenie KKS, kondycję, krytyczność i miejsce w hierarchii
-ISA-95 dla 327 maszyn kanonicznych. Żywe OEE, akwizycja danych z hali i wallboard
-alarmów istniały. Słownik działów utrzymywany przez zespół operacyjny istniał, podobnie
-jak tygodniowe okna przeglądowe importowane z harmonogramu zakładu i blokujące już
-zdolność linii w kalendarzu planistycznym.
+Odpowiedź spisałem w tabeli porównawczej przed napisaniem kodu, zestawiając funkcje dotychczasowego systemu
+z tym, co platforma już posiadała. Rejestr maszyn istniał i był bogatszy od dotychczasowego, ponieważ
+zawierał dla każdej maszyny kanonicznej oznaczenie KKS, kondycję, krytyczność i miejsce w hierarchii
+ISA-95. Platforma miała również bieżące OEE, akwizycję danych z hali, tablicę alarmów, słownik działów
+utrzymywany przez zespół operacyjny oraz tygodniowe okna przeglądowe importowane z harmonogramu zakładu,
+które blokowały już zdolność linii w kalendarzu planistycznym.
 
-To, czego naprawdę brakowało, sprowadzało się do czterech rzeczy: zleceń pracy i obsługi
-awarii jako rdzenia operacyjnego, przeglądów prewencyjnych jako harmonogramu, części
-zamiennych oraz wskaźników niezawodności. Zbudowałem wyłącznie te cztery i nic poza
-nimi.
+Zakres prac objął wyłącznie cztery brakujące elementy: zlecenia pracy wraz z obsługą awarii jako rdzeń
+operacyjny, przeglądy prewencyjne jako harmonogram, części zamienne oraz wskaźniki niezawodności.
 
-Dwie z nich powstały inaczej niż w wymienianym systemie, a różnica wzięła się z tego, co
-platforma już posiadała. Prewencja wyzwala się na licznikach maszyn odczytywanych z
-warstwy akwizycji, nie tylko z kalendarza, czego samodzielny system nie zrobi bez
-integracji, której nikt nie kupił. Wskaźniki niezawodności liczę z faktycznych zleceń
-pracy zamiast trzymać je jako kolumny z wartościami docelowymi, dzięki czemu liczby
-opisują zakład, a nie czyjś zamiar.
+Dwa z nich powstały inaczej niż w wymienianym systemie, a różnica wynikała z zasobów, którymi platforma
+już dysponowała. Przeglądy prewencyjne są wyzwalane przez liczniki maszyn odczytywane z warstwy akwizycji
+danych, a także przez kalendarz, czego samodzielny system nie zapewni bez integracji, której nikt nie
+zakupił. Wskaźniki niezawodności liczę z rzeczywistych zleceń pracy, więc opisują faktyczny stan zakładu;
+w poprzednim systemie były przechowywane jako kolumny z wartościami docelowymi.
 
-Części zamienne były najczystszym przypadkiem odmowy budowania. Stany odczytuję z ERP,
-ponieważ firma już go prowadzi, a moduł utrzymania ruchu trzymający własny, równoległy
-stan wytworzyłby problem uzgodnieniowy w zamian za wygodę. To samo rozumowanie zostawiło
-poza zakresem system magazynowy, który należy do własnego kontekstu.
+Części zamienne były najwyraźniejszym przypadkiem świadomej rezygnacji z budowy. Stany magazynowe odczytuję
+z ERP, ponieważ firma już go prowadzi, a moduł utrzymania ruchu z własnym, równoległym stanem wytworzyłby
+problem uzgadniania danych w zamian za wygodę. To samo rozumowanie pozostawiło poza zakresem system
+magazynowy, który należy do odrębnego kontekstu.
 
-Warstwa AI proponuje i nigdy nie decyduje, zgodnie z resztą majątku aplikacyjnego. Czyta
-dokumentację serwisową, żeby zasugerować, jakich części będzie wymagać zadanie, i
-analizuje historię oraz przyczyny awarii, żeby zaproponować stany minimalne części. Oba
-wyniki lądują przed człowiekiem, który je zatwierdza albo odrzuca, i oba zostawiają wpis
-w append-only audit logu z hash-chainem.
+Warstwa AI proponuje i nigdy nie decyduje, podobnie jak w pozostałych systemach wewnętrznych. Na podstawie
+dokumentacji serwisowej sugeruje, jakich części będzie wymagać zadanie, a na podstawie historii i przyczyn
+awarii proponuje stany minimalne części. Oba wyniki trafiają do osoby, która je zatwierdza albo odrzuca, i
+oba pozostawiają wpis w dzienniku audytowym typu append-only z łańcuchem skrótów.
 
-Klient mobilny jest współdzielony ze stroną planistyczną zamiast osobny, a widoczne
-zakładki idą za rolą, którą dana osoba ma w dostawcy tożsamości, więc technik utrzymania
-ruchu i planista instalują tę samą aplikację i widzą jej różne połowy.
+Klient mobilny jest wspólny z częścią planistyczną, a widoczne zakładki zależą od roli, jaką dana osoba ma
+w dostawcy tożsamości, więc technik utrzymania ruchu i planista instalują tę samą aplikację i widzą jej
+różne części.
 
 ## Rezultat
 
-Moduł utrzymania ruchu pracuje wewnątrz platformy planistycznej, na jej bazie, jej
-dostawcy tożsamości i jej wzorcu wdrożenia, rozwijany jako równoległy strumień pod
-ścisłymi granicami modułów i na wspólnym łańcuchu migracji. System zewnętrzny, który
-zastępuje, przestaje być osobną umową, osobnym logowaniem i drugą opinią o tym, jakie
-maszyny istnieją.
+Moduł utrzymania ruchu działa wewnątrz platformy planistycznej i korzysta z jej bazy danych, dostawcy
+tożsamości oraz wzorca wdrożenia. Jest rozwijany jako równoległy strumień prac przy ścisłych granicach
+modułów i na wspólnym łańcuchu migracji. Zastępowany system zewnętrzny przestaje być osobną umową, osobnym
+logowaniem i drugim, niezależnym źródłem informacji o tym, jakie maszyny istnieją.
 
 ## Wnioski
 
-O rozmiarze projektu wymiany decyduje to, jak uczciwie zrobiono inwentaryzację przed
-jego rozpoczęciem. Spisanie tego, co robi dotychczasowy system, jest łatwiejszą połową;
-spisanie tego, co organizacja już posiada i co w przeciwnym razie odbuduje przez
-nieuwagę, jest tą połową, która zmienia budżet.
+O rozmiarze projektu wymiany decyduje rzetelność inwentaryzacji przeprowadzonej przed jego rozpoczęciem.
+Spisanie funkcji dotychczasowego systemu jest łatwiejszą częścią tej pracy, a budżet zmienia dopiero
+spisanie tego, co organizacja już posiada i co w przeciwnym razie odbudowałaby przez nieuwagę.
 
-Drugi wniosek dotyczy tego, gdzie zintegrowany moduł wygrywa ze specjalizowanym
-produktem. Samodzielny system utrzymania ruchu jest od modułu lepszy we wszystkim, co
-robi w izolacji, i gorszy we wszystkim, co zależy od wiedzy o tym, co dzieje się w
-reszcie zakładu. Prewencja sterowana licznikami i stany części wyprowadzone z analizy
-awaryjności potrzebują tego kontekstu i to one są powodem, dla którego ten moduł w ogóle
-powstał.
+Zintegrowany moduł ma przewagę nad wyspecjalizowanym produktem tam, gdzie liczy się wiedza o reszcie
+zakładu. Samodzielny system utrzymania ruchu przewyższa moduł we wszystkim, co robi w izolacji, i ustępuje
+mu we wszystkim, co wymaga wiedzy o tym, co dzieje się w pozostałej części zakładu. Prewencja sterowana
+licznikami i stany części wyznaczane na podstawie analizy awaryjności potrzebują tego kontekstu i to one
+uzasadniły powstanie modułu.

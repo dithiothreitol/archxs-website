@@ -1,12 +1,16 @@
 ---
-title: "A collector's album for NFTs, with the analytics kept in-house"
-summary: "How to build a consumer platform on top of blockchain data where the interesting work is not the chain but the indexing, the identity and an analytical engine that does not send a user's collection to somebody else's API."
+title: "A collector's album for NFTs with analytics on own infrastructure"
+summary: "Bindaro is a consumer platform built on blockchain data, in which the main engineering work concerns indexing, identity and an analytical engine that does not send a user's collection to a third-party API."
+seoTitle: "NFT collector platform with in-house AI analytics"
+seoDescription: "I describe the architecture of an NFT platform with its own read model, one account for wallet and email users, and AI analytics on its own servers."
 sector: "Own products, consumer Web3"
 period: "2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Backend"
-    value: "1,100+ Java sources, 239 schema migrations"
+    value: "Over 1,100 Java files, 239 schema migrations"
   - label: "Analytics"
     value: "8 functions, inference on own infrastructure"
   - label: "Delivery"
@@ -31,80 +35,85 @@ order: 32
 
 ## Context
 
-Bindaro is my own product: a place where someone who owns NFTs can arrange them into an album, describe
-them, publish the result and be found by other collectors. Underneath it is a marketplace, a rarity and
-scoring model, an analytical engine and a Discord bot, delivered as a web application and as mobile
-applications for Android and iOS.
+Bindaro is my own product, in which someone who owns NFTs arranges their tokens into an album, describes
+them, publishes the result and allows other collectors to find the collection. The platform consists of
+a marketplace, a rarity and scoring model, an analytical engine and a Discord bot, and it is delivered as
+a web application and as mobile applications for Android and iOS.
 
 ## Problem
 
-Collectors already have wallets and marketplaces. What they do not have is a place where a collection is
-a curated object rather than a list of holdings sorted by contract address. That is a product problem,
-and it turns almost immediately into three engineering ones.
+Collectors already have wallets and marketplaces, but they lack a place in which a collection is a
+curated object instead of a list of holdings sorted by contract address. This product problem turns
+almost immediately into three engineering problems.
 
-The first is that blockchain is a terrible read model. Ownership, metadata, floor prices and activity
-history live in different places, arrive at different speeds and disagree with each other; asking the
-chain at page render time produces a product that is slow when it works and blank when a node is
-unhappy.
+The first arises because a blockchain is poorly suited to serve as a read model. Ownership information,
+metadata, floor prices and activity history are held in different places, arrive at different speeds and
+are sometimes inconsistent with one another. Querying the chain at page render time produces a product
+that is slow when the node responds and shows empty pages when the node is unavailable.
 
-The second problem is identity, because the audience splits into people who arrive with a wallet and people who arrive
-with an email address and no intention of learning what a seed phrase is. Serving only the first is a
-product for an audience that already has three of these. Serving only the second means the platform
-cannot prove anybody owns anything.
+The second problem concerns identity, because the audience divides into people who arrive with a wallet
+and people who arrive with an email address and have no intention of learning what a seed phrase is.
+Serving only the first group confines the product to people who already use several similar services.
+Serving only the second group means that the platform cannot prove that anybody owns anything.
 
-The third problem is analytics, where rarity, valuation and buy signals are the reason to open the product twice.
-Doing them with a hosted model API means every user's holdings, and their inferred financial position,
-leave my infrastructure on every request, and the running cost scales with curiosity rather than with
-revenue.
+The third problem concerns analytics, since rarity, valuation and buy signals are what bring a user back
+to the product. Delivering these functions through a hosted model API would mean that every request sends
+the user's holdings, and the financial position inferred from them, outside my infrastructure, while the
+cost grows with user activity regardless of revenue.
 
 ## Approach
 
-Reading the chain was moved behind my own state. A Quarkus backend, PostgreSQL as the read model with
-migrations kept in the repository, Redis for what should not be recomputed, S3 for media. The
-applications talk to GraphQL and REST, never to a node. That is what makes an album page open at the
-speed of a page rather than at the speed of a chain, and it is also what makes the product degrade
-gracefully instead of failing when an upstream is slow.
+I placed reading from the chain behind the application's own state. The backend runs on Quarkus,
+PostgreSQL serves as the read model with migrations maintained in the repository, Redis holds results
+that are not worth recomputing, and S3 stores media. The applications communicate with GraphQL and REST
+APIs and never directly with a node. As a result, an album page opens at the speed of an ordinary web
+page, and when an upstream source slows down the product degrades gracefully instead of failing.
 
-Identity was solved by not choosing. Keycloak sits in front, accepting wallet signature, email OTP and
-social login as authentication methods for one account, with an embedded wallet created for users who
-arrive without one. The signature side of that is a separate piece of work with its own case study; from
-Bindaro's perspective the point is that the platform has one user register, one audit trail and one
-place where access is revoked.
+On identity, I declined to choose between the two groups of users. Keycloak runs in front of the
+application and accepts a wallet signature, a one-time code sent by email and social login as
+authentication methods for a single account, and it creates an embedded wallet for users who do not have
+one. The signature handling is a separate piece of work, described in its own case study. From Bindaro's
+perspective, what matters is that the platform keeps one user register with a shared audit trail and
+revokes access in one place.
 
-The analytical engine, BindaroAI, runs on my own infrastructure with self-hosted models, and this was a
-deliberate architectural decision rather than a cost optimisation. Eight functions, recommendations,
-rarity insight, price signals, classification, valuation, comparison, pattern detection and curated
-spotlights, each of which is a prompt over data I already hold, with low temperature because the output
-has to be repeatable enough to be argued with. A user's collection is not an input to somebody else's
-service.
+The analytical engine, BindaroAI, runs on my own infrastructure using locally hosted models. This was an
+architectural decision about which data leave the infrastructure, and cost was not its criterion. The
+engine provides eight functions: recommendations, rarity analysis, price signals, classification,
+valuation, collection comparison, pattern detection and curated spotlights. Each of them is a model query
+over data that the platform already holds, run at low temperature, because the output must be repeatable
+enough to allow a reasoned disagreement with it. A user's collection is therefore never sent as input to
+a third-party service.
 
-Marketplace mechanics were not reinvented: listings and offers run on Seaport, covering ERC-721 and
-ERC-1155, so custody and settlement follow a protocol that has already been audited by people who do
-that for a living.
+I did not redesign the marketplace mechanics from scratch. Listings and offers run on the Seaport
+protocol, which supports the ERC-721 and ERC-1155 standards, so custody and settlement follow a protocol
+that has undergone professional security audits.
 
-The client side is one monorepo, a Next.js web application and an Expo application shipping to Play
-Store and TestFlight, sharing API client, auth, design system and translations as packages. The mobile
-app is not a wrapper around the site, and it is also not a second codebase pretending to agree with the
-first.
+The client side is a single monorepo in which a Next.js web application and an Expo application,
+published through Google Play and TestFlight, share the API client, authentication, design system and
+translations as packages. The mobile application is neither a wrapper around the website nor a second
+codebase that has to be kept in line with the first by hand.
 
 ## Outcome
 
-The product is in production on the web at [bindaro.io](https://bindaro.io/en/), in open testing on
-Android and in closed testing on iOS, over a backend of more than eleven hundred Java sources and two
-hundred and thirty-nine schema migrations, which is a more honest measure of a platform's real surface
-than a feature list is.
+The product runs in production on the web at [bindaro.io](https://bindaro.io/en/), in open testing on
+Android and in closed testing on iOS. The backend comprises more than eleven hundred Java source files and
+two hundred and thirty-nine schema migrations, which reflects the real scope of the platform better than
+a feature list.
 
-The costs of these decisions are visible. My own read model means my own reconciliation problem: every
-metadata refresh, every floor price, every ownership change is something I have to keep in step with
-the chain, and there is no version of that which is free. Self-hosted inference means I own the
-hardware, the model updates and the latency budget instead of paying somebody else to own them.
+Each of these decisions has a visible cost. My own read model requires continuous reconciliation with the
+chain: every metadata refresh, every floor price and every change of ownership has to be kept consistent
+with the blockchain, and no variant of that task comes without cost. Inference on my own infrastructure
+means, in turn, that I am responsible for the hardware, the model updates and the latency budget instead
+of paying an external provider to carry them.
 
 ## What it taught me
 
-In a product sitting on public data, the architecture question is where the authoritative read model
-lives. Answer it early and everything downstream is a cache with a known refresh story. Answer it late,
-by adding caches where pages felt slow, and you get a system where nobody can say what is true.
+In a product built on public data, the fundamental architectural question is where the authoritative read
+model resides. An early answer makes every layer downstream a cache with a known refresh mechanism. A late
+answer, given by adding caches wherever a page seemed slow, leads to a system in which nobody can say
+which data are true.
 
-The second lesson concerns AI features in a consumer product. The interesting decision is almost never
-which model, it is what leaves the building. Once holdings and inferred wealth are in the request, the
-choice of provider stops being a procurement question and becomes an architectural one.
+AI features in a consumer product call for a similar decision, because the most important choice almost
+always concerns which data leave the infrastructure. Once a request contains a user's holdings and the
+wealth inferred from them, the choice of model provider ceases to be a procurement matter and becomes an
+architectural decision.

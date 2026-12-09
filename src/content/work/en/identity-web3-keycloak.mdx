@@ -1,12 +1,16 @@
 ---
 title: "Cryptographic-signature login without giving up the corporate IdP"
-summary: "How to accept Ethereum signature authentication while keeping the roles, MFA, audit trail and federation that an enterprise-grade identity provider gives you."
+summary: "I added Ethereum signature authentication to Keycloak in a way that keeps the roles, MFA, audit trail and federation that an enterprise-grade identity provider supplies."
+seoTitle: "Ethereum wallet login in Keycloak with custom SPI"
+seoDescription: "I show how custom Keycloak SPIs add EIP-191 signature login without a second user register while keeping MFA, passkeys, roles and federation."
 sector: "Own products, open source"
 period: "2025–2026"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Extension depth"
-    value: "Custom SPI, not configuration"
+    value: "Custom SPI instead of configuration"
   - label: "Client side"
     value: "Published npm package (MIT)"
   - label: "Repeatability"
@@ -30,67 +34,74 @@ order: 16
 
 ## Context
 
-Several of my own products shared one requirement: users sign in with an EVM wallet, by cryptographic
-signature, without a password. Those same products also need everything an enterprise-grade identity
-provider gives you, roles, a second factor, login audit, federation with external IdPs, and one place
-where access can be revoked.
+Several of my products shared one requirement: users sign in with an EVM wallet by means of a
+cryptographic signature, without a password. The same products also need everything that an
+enterprise-grade identity provider supplies, namely roles, a second factor, a login audit, federation with
+external identity providers and a single place where access can be revoked.
 
 ## Problem
 
-An Ethereum signature and a conventional IdP describe identity differently. In the first model, identity
-is a key and nobody vouches for it. In the second, identity is an account in a register that somebody
-administers. The two cannot be stitched together by configuration, because Keycloak has no notion of
-“the holder of an address who has proven control of a private key”.
+An Ethereum signature and a conventional identity provider (IdP) describe identity in different ways. In
+the first model, identity is a key that nobody vouches for, and in the second it is an account in a
+register that somebody administers. The two models cannot be joined by configuration alone, because
+Keycloak has no notion of “the holder of an address who has proven control of a private key”.
 
-The obvious workaround is a separate authorisation service alongside Keycloak: it verifies signatures
-and issues its own tokens, Keycloak handles the rest. I rejected that option, because two services issuing identity mean
-two user registers, two audit trails and two places where access has to be withdrawn, and during an
-incident what matters is that there is exactly one. The price of that decision was writing Java inside
-Keycloak instead of configuring an off-the-shelf provider.
+I considered running a separate authorisation service alongside Keycloak, which would verify signatures
+and issue its own tokens while leaving everything else to Keycloak. I rejected that option, because two
+services issuing identity mean separate user registers, separate audit trails and more than one place
+where access has to be revoked, and during an incident what matters most is that there is only one such
+place. The price of that decision was writing Java code inside Keycloak instead of configuring an
+off-the-shelf provider.
 
 ## Approach
 
-I extended Keycloak 26.x with custom SPIs so that a signature is simply one more authentication method
-in the same realm. `Web3Authenticator` runs the challenge-response flow per EIP-191;
-`Web3CredentialProvider` holds the binding between account and address. The nonce carries a TTL,
-without it, one intercepted signature stays a permanent entry ticket.
+I extended Keycloak 26.x with custom SPIs, so that a signature became one more authentication method in
+the same realm. The `Web3Authenticator` component runs a challenge-response flow in accordance with
+EIP-191, and `Web3CredentialProvider` stores the binding between an account and an address. The nonce has
+a limited validity period, because without it a signature intercepted once would remain a permanent pass.
 
-Everything else follows from identity staying in one place. The OTP module as a second factor and
-passkeys (webauthn4j) work for signature-based accounts exactly as they do for the rest. RBAC, claim
-mapping and federation remain Keycloak configuration rather than code to be written a second time. The
-presentation layer is a set of custom FreeMarker templates. Stack: Java 17, web3j, BouncyCastle,
-deployed in Docker with documented operational procedures, an SPI that cannot be reproduced on a clean
-environment is debt, not a feature.
+The remaining properties follow from identity staying in one place. The OTP module as a second factor and
+passkeys (webauthn4j) work for signature-based accounts in the same way as for all other accounts.
+Role-based access control (RBAC), claim mapping and federation remain Keycloak configuration and do not
+require code to be written again, and custom FreeMarker templates form the presentation layer. The
+extensions are written in Java 17 with the web3j and BouncyCastle libraries and are deployed in Docker
+according to documented operational procedures, because an SPI that cannot be reproduced in a clean
+environment becomes technical debt.
 
-On the client side the problem was inverted. A web application expects an EIP-1193 wallet, but the
-wallet is managed by the IdP (embedded, custodial), not by a browser extension. Hence the published npm
-package `@archxs/keycloak-wagmi` under MIT: a wagmi v3 connector that looks like an ordinary wallet to
-the application while using the Keycloak session underneath. It also covers ERC-4337, that is accounts
-implemented as smart contracts.
+On the client side the problem was the reverse, because a web application expects a wallet compliant with
+EIP-1193, whereas here the wallet does not come from a browser extension, since it is an embedded,
+custodial wallet managed by the IdP. I therefore published the npm package `@archxs/keycloak-wagmi` under the MIT licence,
+a wagmi v3 connector that behaves towards the application like an ordinary wallet while using the
+Keycloak session internally. The package also supports ERC-4337, that is accounts implemented as smart
+contracts.
 
-In the mobile app I took no shortcuts: Authorization Code with PKCE S256 via `expo-auth-session`,
-tokens in `expo-secure-store`, a dedicated public client, return by deep link.
+In the mobile application I used the full Authorization Code flow with PKCE S256 through
+`expo-auth-session`, with tokens stored in `expo-secure-store`, a dedicated public client and a return to
+the application by deep link.
 
-Security boundaries were a separate decision. One product received a dedicated Keycloak instance and an
-isolated Docker network, so that the backend of one system cannot see the containers of another. A shared
-IdP is an economy right up to the moment it becomes a shared blast radius.
+I took a separate decision on physical security boundaries: one of the products received a dedicated
+Keycloak instance and an isolated Docker network, so that the backend of one system has no access to the
+containers of another. A shared IdP saves money, but it also extends the consequences of an incident to
+every system that relies on it.
 
 ## Outcome
 
-What exists is custom SPI rather than configuration, and the same approach was repeated in a second,
-independent system, with its own realms and providers in the repository. That settles the question of
-whether it was a one-off experiment. The client layer is public as an MIT-licensed npm package.
-Repositories: [github.com/dithiothreitol](https://github.com/dithiothreitol).
+The solution rests on custom SPIs, and the same approach was repeated in a second, independent system
+with its own realms and providers in the repository, which shows that it was not a one-off experiment.
+The client layer is publicly available as an MIT-licensed npm package, and the repositories are at
+[github.com/dithiothreitol](https://github.com/dithiothreitol).
 
-The limitation deserves stating plainly: custom SPI is coupled to the Keycloak version. Every upgrade is
-a compatibility test, not an image swap. The most recent one, to 26.7, confirmed this is a recurring
-cost rather than a single payment.
+Custom SPIs do have a significant limitation, because they tie the solution to the Keycloak version, so
+every upgrade requires a compatibility test and cannot be reduced to swapping an image. The most recent
+upgrade, to version 26.7, confirmed that this is a recurring cost.
 
 ## What it taught me
 
-When a new authentication method appears, signature, passkey, whatever comes next, the question is where identity is going to live. Standing up a second service next to
-the IdP is weeks faster, and the bill arrives at the first audit or the first access revocation.
+When a new authentication method appears, whether a signature, a passkey or whatever technology comes
+next, the decisive question is where identity is to be maintained. Running a second service next to the
+IdP shortens delivery by several weeks, and the cost of that decision becomes apparent at the first audit
+or the first revocation of access.
 
-The second lesson concerns choosing an identity platform at all. Its extensibility is the criterion
-almost nobody tests before buying, because it only gets exercised once you need a factor the vendor
-never anticipated.
+When choosing an identity platform, extensibility is a criterion that almost nobody checks before
+purchase, because it becomes apparent only when an authentication factor that the vendor did not
+anticipate has to be added.

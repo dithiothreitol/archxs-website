@@ -1,18 +1,22 @@
 ---
 title: "Field sales software that assumes there is no signal in the shop"
-summary: "How to build a sales force application for representatives working inside retail premises, where the hardest architectural question is not the feature set but which system owns the identity of a customer account."
-sector: "Pet food manufacturing, B2B sales and distribution"
+seoTitle: "Offline-first field sales application"
+summary: "A sales application for representatives working inside retail premises works without a network, and its hardest decision was settling which system owns the identity of a customer account."
+seoDescription: "I describe a field sales application that works without signal, and an account model that joins ERP and CRM data without duplicating it."
+sector: "Manufacturing company, B2B sales and distribution"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Offline first"
-    value: "Local database with synchronisation, not a cached web view"
+  - label: "Working without a network"
+    value: "Local database with synchronisation in place of a cached web view"
   - label: "Account identity"
-    value: "ERP contractor code paired with a CRM company reference"
+    value: "ERP contractor code paired with a CRM company identifier"
   - label: "One codebase"
-    value: "Representatives, partner network and trade fair mode by role"
+    value: "Account managers, the partner network and trade fair mode separated by role"
   - label: "Order path"
-    value: "Placed in the application, pushed to the ERP as the system of record"
+    value: "Placed in the application and passed to the ERP as the system of record"
 capabilities:
   - "Business processes"
   - "Enterprise architecture"
@@ -31,76 +35,73 @@ order: 19
 
 ## Context
 
-A pet food manufacturer sells through key account managers visiting retail chains, and
-through a network of distributors and partners running tasks in the field. The
-commercial process lived in a CRM for the business development track, an ERP for
-contractors, products, stock and prices, and a good deal of improvisation in between,
-with trade fairs handled by a separate kiosk application.
+A manufacturing company sells through key account managers who visit retail chains, and through a network
+of distributors and partners carrying out tasks in the field. The commercial process was spread across a
+CRM serving business development, an ERP handling contractors, products, stock and prices, and a good
+deal of improvisation in between, while trade fairs were handled by a separate kiosk application.
 
 ## Problem
 
-Two constraints shape everything else in this kind of product, and neither is a feature.
+Two constraints, neither of which is a feature, shape the whole of a product of this kind.
 
-The first constraint is connectivity, and a representative works inside a shop, often in
-a back room or a warehouse aisle, on a phone with one bar of signal or none at all.
-Software that treats the network as available and degrades when it is not will be
-abandoned within a month, because it fails at exactly the moment the representative is
-standing in front of the customer.
+The first constraint concerns connectivity, because a representative works inside a shop, often in a back
+room or a warehouse aisle, with a phone that has weak signal or none at all. Software that assumes the
+network is available and works less well when it is missing will be abandoned within a month, because it
+fails at the moment the representative is standing in front of the customer.
 
-The second is ownership of the customer. A B2B account exists in the ERP as a contractor
-with a code, a price list and a credit position, and in the CRM as a company with a
-pipeline, opportunities and activity history. Both are correct and neither is complete,
-and a sales application that picks one of them as its definition of an account will
-spend the rest of its life reconciling.
+The second constraint concerns ownership of customer data: a B2B account exists in the ERP as a
+contractor with a code, a price list and a credit position, and in the CRM as a company with a pipeline,
+opportunities and an activity history. Both records are correct and neither is complete, and a sales
+application that adopts one of them as its definition of an account will require constant
+reconciliation.
 
 ## Approach
 
-The application is offline-first in the literal sense, with a local database on the
-device and synchronisation on top, rather than a web view with a cache. Visit plans,
-account data, the product catalogue, prices and stock are present before the
-representative walks in, an order or a request for quotation is composed and stored
-locally, and synchronisation reconciles when the signal returns. The consequence is that
-the interesting engineering sits in conflict handling and in deciding which fields the
-device may author, which is where it belongs.
+The application is designed to work without a network in the literal sense (offline-first), with a local
+database on the device and a synchronisation mechanism, in place of a web view with a cache. Visit plans,
+account data, the product catalogue, prices and stock are present on the device before the
+representative enters the shop, an order or a request for quotation is composed and stored locally, and
+synchronisation reconciles the state once the signal returns. As a result, the most demanding
+engineering work concerns conflict handling and deciding which fields the device may create, which is
+the right place for that work.
 
-The account boundary was written down as an equation before the data model was drawn. An
-account in the application is the pairing of an ERP contractor code with a CRM company
-reference, and neither system is asked to hold the other's concerns. The ERP remains the
-master for contractors, products, stock and price lists, and it is the destination for
-orders placed in the field. The CRM remains the system of record for the business
-development track, and the application posts field activities back to it, so a visit, a
+I wrote the account boundary down as an equation before the data model existed. An account in the
+application is a pair made up of an ERP contractor code and a CRM company identifier, and neither system
+holds data that belongs to the other. The ERP remains the master system for contractors, products, stock
+and price lists, and the destination for orders placed in the field. The CRM remains the system of
+record for business development, and the application sends field activities to it, so that a visit, a
 quotation request and an order appear in the pipeline without a second data entry.
 
-One codebase serves three audiences separated by role rather than by application. Key
-account managers get a full account view, visit planning, ordering with catalogue and
-upsell, a briefing prepared before a meeting and trade fair preparation. The partner
-network gets field tasks with a map, validation by survey, photograph, QR code or
-contactless tag, points converting to rewards, e-learning and communications. Managers
-get assignment, targets, dashboards and a points budget from a web panel sharing the
-same component library as the mobile client. The trade fair kiosk mode was carried
-across from the application it replaces rather than being dropped.
+One codebase serves three groups of users, separated by the role assigned to them, with no separate
+applications. Key account managers have a full account view, visit planning, ordering from the catalogue
+with upsell suggestions, a summary prepared before a meeting and tools for trade fair preparation. The
+partner network uses field tasks with a map, confirmation of completion by survey, photograph, QR code or
+contactless tag, points that convert into rewards, e-learning and announcements. Managers assign tasks,
+set targets, follow dashboards and manage the points budget from a web panel that uses the same component
+library as the mobile application. I carried the trade fair kiosk mode across from the application being
+replaced instead of dropping it.
 
-The AI layer reaches the application through the shared assistant platform rather than
-being embedded in it. A briefing before a meeting, a summary of an account's history and
-a draft of a follow-up are produced there, which keeps model access, cost observability
-and tracing in one place for the whole estate instead of scattered across products.
+The AI layer reaches the application through the shared assistant platform and is not built into it. The
+summary before a meeting, the account history digest and the draft follow-up message are produced on
+that platform, which keeps model access, cost observability and tracing in one place for all the systems
+instead of scattering them across products.
 
 ## Outcome
 
-The result is one sales ecosystem covering field execution, ordering, gamification of a
-partner network and the trade fair mode, on the shared identity provider and the shared
-database instance with its own dedicated schema, and with the ERP and CRM boundaries
-stated rather than negotiated per feature.
+The result is a single sales ecosystem covering field execution, ordering, gamification of the partner
+network and the trade fair mode. It runs on the shared identity provider and the shared database instance
+with its own schema, and its boundaries with the ERP and the CRM were settled in advance, so they do not
+have to be negotiated for each new feature.
 
 ## What it taught me
 
-The defining decision in a sales application is which system owns which fact, and it is
-made before the first screen. Teams tend to treat integration as work that follows the
-product, and in a commercial system the integration boundary is the product, because
-every screen is a projection of somebody else's master data.
+Settling which system owns which fact is the defining decision in a sales application, and it is taken
+before the first screen is designed. Teams often treat integration as work that follows the build of the
+product, whereas in a commercial system the integration boundary is the product itself, because every
+screen is a projection of master data owned by another system.
 
-The second lesson concerns working without a network. Building offline-first costs
-considerably more than adding a cache later, and the two are not the same thing arriving
-at different times. A cached application answers questions that were asked before; an
-offline-first one lets a representative do the work and settle up afterwards, and only
-the second survives a shop with thick walls.
+Working without a network requires a decision at the start of the project, because building an
+offline-first application costs considerably more than adding a cache later, and the two cannot be
+treated as the same solution introduced at different times. A cached application answers questions that
+were asked earlier, whereas an offline-first application lets the representative do the work and settle
+it afterwards, which is why only the latter holds up in a shop with thick walls.

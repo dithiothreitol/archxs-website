@@ -31,5 +31,9 @@ export const SHEET = {
   contact: "A-09",
 } as const;
 
-/** Site content revision, printed in the footer stamp. Bump on major edits. */
-export const REVISION = { rev: "2.0", date: "2026-08" } as const;
+/**
+ * Site content revision, printed in the footer stamp. Bump on major edits.
+ * `updated` is the sitemap lastmod for pages whose copy lives in messages/
+ * (home, practice, method and the rest); content items carry their own dates.
+ */
+export const REVISION = { rev: "2.1", date: "2026-12", updated: "2026-12-09" } as const;

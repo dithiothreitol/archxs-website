@@ -1,16 +1,20 @@
 ---
-title: "An accounting agent that files documents, not one that talks about filing them"
-summary: "How to build an AI assistant for a one-person business where the output is a valid JPK, an invoice accepted by KSeF and a submission receipt, rather than a plausible-sounding answer."
+title: "An AI accounting agent that sends invoices to KSeF and files JPK returns"
+summary: "JDG Księgowy is an AI assistant for a one-person business whose output is a valid JPK file, an invoice accepted by KSeF and an official confirmation of receipt."
+seoTitle: "Open-source AI accounting agent for KSeF and JPK"
+seoDescription: "I describe an open-source accounting assistant in which the model interprets requests and deterministic code produces FA(3) invoices and JPK files."
 sector: "Own products, open source"
 period: "2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
-  - label: "Regulatory surface"
+  - label: "Regulatory scope"
     value: "KSeF FA(3), JPK_V7M, JPK_EWP, ZUS DRA, PIT-28"
-  - label: "Evidence"
-    value: "180 tests, e2e against MF sandbox"
+  - label: "Verification"
+    value: "180 tests, end-to-end tests in the MF test environment"
   - label: "Data location"
-    value: "Self-hosted, local model option"
+    value: "User's own infrastructure, optional local model"
 capabilities:
   - "Applied AI"
   - "Business processes"
@@ -29,73 +33,82 @@ order: 27
 
 ## Context
 
-JDG Księgowy is an open-source accounting assistant for a Polish sole proprietorship, written for the
-monthly cycle that actually exists: issue invoices, send them to KSeF, book costs, work out ryczałt, ZUS
-and VAT, produce a JPK and submit it, and once a year file PIT-28. It runs self-hosted, and it can run
-against a local model.
+JDG Księgowy is an open-source accounting assistant for a Polish sole proprietorship, designed around the
+actual monthly cycle: issuing invoices and sending them to KSeF, booking costs, calculating the flat-rate
+tax (ryczałt), ZUS contributions and VAT, generating and submitting a JPK file, and once a year filing the
+PIT-28 return. The user runs the assistant on their own infrastructure, and the assistant can use a
+locally running model.
 
 ## Problem
 
-Accounting software for the smallest businesses is a solved market, and it is solved by SaaS that owns
-the data, charges monthly and makes the user drive a form. The gap was never about features. What was missing is that the work is conversational in shape, "invoice Acme for April", and transactional in consequence, a document
-that either satisfies a schema published by the Ministry of Finance or is rejected.
+The market for accounting software for the smallest businesses is served by SaaS products that hold the
+client's data, charge a monthly fee and require the user to operate forms. The gap arose from something
+other than a lack of features: accounting work takes the form of a conversation ("invoice Acme for
+April"), while its result is transactional, because it produces a document that either satisfies a schema
+published by the Ministry of Finance or is rejected.
 
-That gap is exactly where AI assistants are weakest. A language model is very good at producing an
-invoice that reads correctly and quite capable of producing one that fails XSD validation, gets the
-namespace wrong for the current FA schema, or invents a plausible ZUS figure. In a chat product a wrong
-answer is an annoyance. Here the same wrong answer is a filing.
+AI assistants are weakest in this area, because a language model easily produces an invoice
+that reads well, but just as easily produces one that fails XSD validation, uses the wrong namespace for
+the current FA schema or contains a plausible-looking, invented ZUS contribution amount. In a
+conversational product a wrong answer is an inconvenience, whereas here the same wrong answer becomes a
+filed document.
 
-There is a second constraint that rules out the easy architecture. The data is invoice-level financial
-history for a named taxpayer, and KSeF submission requires credentials that authorise filing on their
-behalf. Any design that ships that to a third party has to be defended, not assumed.
+The second constraint, which rules out the simplest architecture, concerns the data. They comprise the
+financial history of a specific taxpayer at the level of individual invoices, and submission to KSeF
+requires credentials that authorise filing on that taxpayer's behalf. Any design that passes these data
+to a third party therefore requires justification and cannot be adopted by default.
 
 ## Approach
 
-The dividing line runs between what the model decides and what the code produces. The model reads
-intent, so "wystaw fakturę Acme za kwiecień" resolves to a client, a period and an amount. Everything
-downstream is deterministic: the FA(3) XML is built by a schema-bound builder, JPK_V7M and JPK_EWP are
-generated against their published structures, ZUS and ryczałt come out of a rate table for the year, not
-out of a prompt. If a value can be checked against a schema or an official rate, the model does not get
-to author it.
+The division of responsibility runs between what the model decides and what the code produces. The model
+interprets intent, so the request "wystaw fakturę Acme za kwiecień" is translated into a client, a period
+and an amount. Every subsequent step is deterministic: the FA(3) XML file is produced by a schema-bound
+generator, the JPK_V7M and JPK_EWP files are generated according to their published structures, and ZUS
+contributions and the flat-rate tax are calculated from the table of rates in force for the given year,
+without involving the model. The model creates no value that can be checked against a schema or an
+official rate.
 
-Submission is treated as a first-class capability rather than an export button. Sending to KSeF means an
-online session, the send, the wait and retrieval of the UPO; filing through the Ministry gateway means
-implementing its hybrid AES plus RSA encryption and collecting the receipt. Both paths were exercised
-end to end against the sandbox, because a system that generates a file the user still has to upload by
-hand has automated the easy half.
+I designed document submission as a fully fledged function of the system. Sending an invoice to KSeF
+involves opening an online session, transmitting the document, waiting for processing and retrieving the
+UPO, while filing a file through the Ministry of Finance gateway requires implementing its hybrid AES and
+RSA encryption and collecting the confirmation. Both paths passed end-to-end tests in the test
+environment, because a system that merely generates a file for manual upload automates the easier half
+of the work.
 
-Costs are handled where the paperwork actually gets stuck: purchase invoices arrive as photographs and
-PDFs. OCR runs on a multimodal model locally, on CPU, with a hosted small model as fallback, and the
-result feeds the expense register with a per-item VAT deduction percentage, so partial deduction, the
-familiar fifty percent on a car used privately as well, ends up in the right JPK field rather than in a
-note.
+I designed cost handling around the stage at which the flow of documents most often stalls, since purchase
+invoices arrive as photographs and PDF files. Text recognition (OCR) is performed locally, on the CPU, by a
+multimodal model, with a small hosted model as a fallback. The result feeds the expense register with a
+VAT deduction percentage for each item, so that a partial deduction, for example the familiar fifty per
+cent for a car that is also used privately, ends up in the correct JPK field instead of in a note.
 
-Functionality is packaged as skills, discrete capabilities with their own scripts and tests, which is
-what makes it possible to say precisely what has been verified. The README carries a status table
-checked against the codebase, listing what is shipped, what is documentation only and what is missing
-outright, with file paths as evidence. Overdue-payment alerts are on that table as missing, and they
-stay listed as missing.
+The system's functions are organised as skills, that is separate modules with their own scripts and tests,
+which makes it possible to state precisely what has been verified. The README file contains a status table
+checked against the code, which distinguishes functions that work, functions that exist only in the
+documentation and functions that are missing, and which cites file paths as evidence. Overdue-payment
+alerts are consistently listed in that table as missing.
 
 ## Outcome
 
-The project is public under MIT with around a hundred and eighty tests, with KSeF submission, the
-ministry gateway and invoice generation verified end to end against sandbox environments. Repository:
-[github.com/dithiothreitol/jdg-ksiegowy](https://github.com/dithiothreitol/jdg-ksiegowy). It replaces
-the core of a paid SaaS subscription for the case it targets, while the data stays on the user's own
-machine and the model can be local.
+The project is published under the MIT licence in a public repository at
+[github.com/dithiothreitol/jdg-ksiegowy](https://github.com/dithiothreitol/jdg-ksiegowy) and has around
+one hundred and eighty tests. Submission to KSeF, the ministry gateway and invoice generation have been
+verified end to end in test environments. For the use case
+it was built for, the project replaces the core functionality of a paid SaaS subscription, while the data
+remain on the user's computer and the model can run locally.
 
-The limits of the project are worth stating. It is beta, it targets ryczałt rather than every tax form a JDG can
-choose, and the regulatory surface moves: KSeF schemas, JPK structures and ZUS rates all change on
-someone else's calendar, so maintenance is not optional and the honest measure of the project is how
-fast it tracks those changes.
+The project has clear limits, because it is in beta and, of the forms of taxation available to a sole
+proprietorship, it supports only the flat-rate tax. The regulations it relies on also change: KSeF
+schemas, JPK structures and ZUS rates are updated on a timetable set by public institutions, so
+maintaining the project is essential, and the real measure of its value is how quickly it keeps up with
+those changes.
 
 ## What it taught me
 
-The useful pattern for AI in a regulated process is narrow and boring: let the model handle intent and
-ambiguity, let deterministic code produce anything that will be validated by somebody else. The moment
-a model authors a value that a schema or a tax authority will check, you have built a system that is
-confidently wrong at unpredictable intervals.
+In a regulated process, a narrow and unspectacular pattern works well, in which the model handles intent
+and ambiguity and deterministic code produces everything that somebody else will subsequently verify. If
+the model creates a value that a schema or a tax authority checks, the result is a system that is
+confidently wrong at unpredictable moments.
 
-The second lesson is about honest status. A feature table that lists what is missing, with paths a
-reader can grep, is worth more to a potential user than any amount of description, and it is the same
-discipline that makes an architecture document trustworthy.
+An accurate description of the project's status matters in a similar way, because a feature table that
+lists what is missing and cites paths that can be checked is worth more to a potential user than any
+amount of description. It requires the same discipline that makes an architecture document trustworthy.

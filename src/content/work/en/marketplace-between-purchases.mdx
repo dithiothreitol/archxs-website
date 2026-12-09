@@ -1,0 +1,131 @@
+---
+title: "A pet shop with a reason to come back between purchases"
+seoTitle: "Pet supplies marketplace with a loyalty programme"
+summary: "A pet supplies marketplace gives customers a reason to return between purchases while remaining a shop first, and its health features stop where the competence of the people responsible for them stops."
+seoDescription: "I describe a pet supplies marketplace in which activity and loyalty lead back to purchases, and health features are limited to the competence of the team."
+sector: "Consumer marketplace"
+period: "2026"
+date: "2026-11-14"
+updated: "2026-12-09"
+disclosure: "anonymised"
+metrics:
+  - label: "In production"
+    value: "A web application and mobile applications on both platforms"
+  - label: "Domain backend"
+    value: "About 60 modules and 249 schema migrations beside a hosted commerce engine"
+  - label: "Points economy"
+    value: "Four currencies kept apart, with one designed daily bridge between them"
+  - label: "Delivery"
+    value: "About 2,700 commits over eight months, in three languages"
+capabilities:
+  - "Business processes"
+  - "Software delivery"
+  - "Enterprise architecture"
+  - "Applied AI"
+stack:
+  - "Quarkus, Java 21, GraphQL"
+  - "Hosted commerce engine behind an adapter"
+  - "Next.js 16, Expo, Tamagui"
+  - "Keycloak, dedicated realm"
+  - "PostgreSQL"
+  - "Recurring card payments"
+  - "Expo Push, Web Push"
+order: 13
+---
+
+## Context
+
+A pet supplies retailer needed a product that would offer more than an online shop. The platform that
+resulted combines a catalogue and checkout with regular deliveries and a loyalty programme, and around
+them it offers pet profiles, walks recorded in the app, joint walks and meetings between pets and their
+friends, local leaderboards, a map of pet-friendly places, a community feed, health records with
+reminders, consultations with specialists under a care subscription, pet shows, a barcode scanner and a
+food advisor. It runs in the browser and as a native app on both mobile platforms, built from one
+codebase in three languages.
+
+## Problem
+
+Most purchases in this category are items bought regularly, for which the customer compares prices,
+because the same product is bought every month from wherever it is cheapest. Large international
+marketplaces win that comparison on range and price, and single-purpose apps for pet owners occupy their
+time between purchases. A retailer that sells only those items is chosen once a month and on price
+alone.
+
+An external review of the user experience proposed a solution that erred in the opposite direction: an
+app centred on the pet, in which the shop is an add-on and the main screen is a carer's dashboard in
+place of the catalogue. Such a layout reads well on paper, yet it would have moved the place where the
+business earns its money two taps away from the screen the customer sees on opening the app. A product
+with sixty modules also has a second, less visible problem: every feature competes for the same main
+screen, and without an agreed order of importance each new screen settles that contest afresh by its own
+criteria.
+
+## Approach
+
+The product follows the overriding principle "marketplace first, the pet as the lens", under which the
+shop remains the main experience. Activity, the map, the community, loyalty and health give a reason to
+return between purchases, and each of these features must lead back to buying in at most two taps, to a
+product page, a regular delivery or the food advisor. On that basis the dashboard proposal was rejected,
+and the sound parts of the same review were adopted: plain words in place of internal terms, so that the
+customer sees "regular deliveries" instead of "autoship", and information about the pet brought into the
+shop instead of the shop being moved into an app about the pet.
+
+The pet profile gives the shop a personal character, because from the pet's weight and the size of the
+pack a product page states how many days the pack will last for that particular animal, and the dashboard
+shows how many days the remaining supply will cover and when the next delivery will arrive. Suitability
+for the pet appears on the product page and as a "for my pet" filter on product listings, with the same
+allergen rules as the food advisor. It is presented as a qualitative level with reasons and never as a
+percentage, because a figure such as "92% suitable" would be a claim about a product that nothing could
+support. The rules for ordering products on listings are explained in plain language, including the fact
+that nobody pays for a higher position. All features work for cats in the same way as for dogs, and
+keeping to that seemingly obvious rule requires checking even details as small as the title of the map,
+which is easily written as "places for dogs".
+
+Two backends share the work: a hosted commerce engine is responsible for products, carts, orders and the
+back office, and a domain backend for everything specific to this product. The applications communicate
+only with the domain backend, which connects to the engine through an adapter. The engine has already
+been replaced once, in the first weeks of the project, and this arrangement kept the change confined to
+the server.
+
+The engagement mechanisms form an economy, so they were designed and audited as an economic system.
+Loyalty points, experience, badges and streaks are separate currencies, experience cannot be bought with
+points, and the only bridge from activity to rewards is a single designed daily reward. An audit of the
+whole layer found the defects typical of such economies: reviews of products that nobody had bought were
+earning points, and a walk claiming a pace of a kilometre per second could take first place on a local
+leaderboard. Points now require a verified purchase, and a walk at an implausible pace is still recorded
+but cannot win the leaderboard. The feature that shows who is walking nearby rounds positions to a grid
+of 500-metre squares and applies a minimum group size, a random offset and an expiry time for the data.
+
+Health is the area where the product changed direction most, and the change was the right one. The first
+version presented consultations as veterinary care and offered AI assessment of symptoms and skin
+changes, along with suggestions on vaccinations and drug interactions and visit summaries. Consultations
+are answered by specialists in behaviour, nutrition and training who are not vets, so the request form
+stopped accepting health questions and the copy describing the service consistently uses the word
+"specialist". The AI health features were then withdrawn entirely, and in their place is a static page
+describing the situations in which an owner should call a clinic open around the clock, together with a
+search for such clinics. Medication warnings now come from rules instead of a model, and a prescription
+is issued by the owner's own vet and verified by a person.
+
+## Outcome
+
+The platform runs in production in the browser and in the mobile app stores, and the hosted commerce
+engine remains the back office of the shop. It consists of about sixty domain modules and 249 schema
+migrations, and building it took a small team about 2,700 commits over eight months.
+
+Some limits follow from rules set by third parties: the care subscription is paid by card outside the
+App Store, so the iOS app does not show it, while members who joined in the browser or on Android keep
+their benefits, because the server grants them. The retailer's own strategy places deeper
+personalisation in a later phase, and the pet-first changes made so far deliberately expose logic that
+already existed without introducing new mechanics.
+
+## What it taught me
+
+In a product with many features, the decision on the order of importance has the greatest design
+consequences, and it should be written down so that no screen has to settle it again. The principle
+"marketplace first, the pet as the lens" resolved dozens of disputes, including the decision to turn
+down a well-argued review.
+
+The decision to remove a feature proved as important as the order of the features. The AI health
+features worked in the sense that they produced plausible answers, and removing them was the right
+product decision, because nobody behind the service was in a position to take responsibility for those
+answers. The boundary of a care product is set by the competence of the people who stand behind its
+advice, not by what a model can generate.

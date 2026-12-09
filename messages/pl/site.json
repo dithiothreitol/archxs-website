@@ -1,49 +1,49 @@
 {
   "meta": {
     "site": {
-      "title": "ArchXS: dokładnie tyle architektury, ile trzeba",
-      "description": "Zwinna praktyka doradczo-inżynierska pracująca metodą architektury na żądanie: nakład architektoniczny proporcjonalny do ryzyka, reszta wysiłku w działający system. Architektura korporacyjna, procesy, bezpieczeństwo, applied AI, physical AI, blockchain i Web3, wytwarzanie oprogramowania.",
-      "keywords": "architektura na żądanie, architecture on demand, architecture as a service, architektura korporacyjna, doradztwo IT, enterprise architecture, applied AI, wdrożenie AI w firmie, automatyzacja procesów biznesowych, cyberbezpieczeństwo, tożsamość cyfrowa, Keycloak, KSeF, ISA-95, robotyka i physical AI, blockchain, Web3, smart kontrakty, governance IT, fractional CTO, przegląd architektury"
+      "title": "ArchXS: architektura IT i wdrożenia AI w przedsiębiorstwie",
+      "description": "Doradztwo architektoniczne i wytwarzanie oprogramowania z udziałem agentów AI w obszarach architektury korporacyjnej, procesów, bezpieczeństwa i wdrożeń AI.",
+      "keywords": "architektura korporacyjna, doradztwo architektoniczne, architektura na żądanie, architecture as a service, wdrożenie AI w firmie, agenci AI, wytwarzanie oprogramowania z agentami AI, agentic software engineering, human-in-the-loop, AI governance, EU AI Act, automatyzacja procesów biznesowych, cyberbezpieczeństwo, tożsamość cyfrowa, Keycloak, KSeF, ISA-95, MES, APS, physical AI, blockchain, governance IT, przegląd architektury"
     },
     "practice": {
-      "title": "Obszary praktyki",
-      "description": "Siedem obszarów, w których pracuję: architektura korporacyjna, procesy biznesowe, cyberbezpieczeństwo i tożsamość, applied AI, physical AI, blockchain i Web3, wytwarzanie oprogramowania."
+      "title": "Obszary praktyki: architektura, bezpieczeństwo i AI",
+      "description": "Siedem obszarów praktyki: architektura korporacyjna, procesy biznesowe, cyberbezpieczeństwo, applied AI, physical AI, blockchain i wytwarzanie oprogramowania."
     },
     "work": {
-      "title": "Realizacje",
-      "description": "Wybrane realizacje: produkt blockchain w skali krajowej, wymiana systemu core banking, platforma fintech pod nadzorem KNF, tożsamość cyfrowa, governance architektury."
+      "title": "Realizacje i studia przypadków",
+      "description": "Wybrane realizacje, w tym wymiana systemu core banking, produkt blockchain w skali kraju, regulowany fintech i platforma systemów firmy produkcyjnej."
     },
     "insights": {
-      "title": "Teksty",
-      "description": "Eseje o architekturze korporacyjnej, wdrażaniu AI w produkcji, compliance i tożsamości cyfrowej, pisane z pozycji osoby, która te systemy buduje."
+      "title": "Teksty o architekturze IT i wdrożeniach AI",
+      "description": "Eseje o architekturze korporacyjnej, wdrażaniu AI, pracy z agentami AI, zgodności regulacyjnej i tożsamości cyfrowej, oparte na doświadczeniu wykonawczym."
     },
     "method": {
       "title": "Architektura na żądanie: metoda",
-      "description": "Metoda ArchXS: nakład architektoniczny proporcjonalny do ryzyka, ostatni odpowiedzialny moment, architektura wykonywalna w CI, rejestr decyzji jako minimalny artefakt. Z rodowodem: Fairbanks, fitness functions, ADR Nygarda."
+      "description": "Metoda, w której nakład architektoniczny odpowiada ryzyku decyzji, a architektura jest sprawdzana w CI i dokumentowana w rejestrze decyzji architektonicznych."
     },
     "engage": {
       "title": "Współpraca",
-      "description": "Formy współpracy z ArchXS: diagnoza, architektura na żądanie (nakład na jedną decyzję), architektura jako usługa (ciągły nadzór bez etatu architekta), doradztwo ciągłe, wytworzenie systemu."
+      "description": "Formy współpracy obejmujące diagnozę, architekturę na żądanie dla pojedynczej decyzji, stały nadzór architektoniczny, doradztwo ciągłe i wytworzenie systemu."
     },
     "resources": {
       "title": "Materiały",
-      "description": "Otwarte narzędzia i materiały: toolchain architektury korporacyjnej, rozszerzenia Keycloak, asystent księgowy dla JDG, arena ewaluacji modeli językowych."
+      "description": "Otwarte narzędzia i materiały, w tym toolchain architektury korporacyjnej, rozszerzenia Keycloak, asystent księgowy dla JDG i arena ewaluacji modeli językowych."
     },
     "about": {
       "title": "O praktyce",
-      "description": "ArchXS to zwinna praktyka doradczo-inżynierska łącząca architekturę korporacyjną w dużej skali z nieprzerwaną praktyką wykonawczą."
+      "description": "ArchXS łączy architekturę korporacyjną w dużej skali z wytwarzaniem oprogramowania z udziałem agentów AI, prowadzonym od koncepcji do utrzymania systemu."
     },
     "contact": {
       "title": "Kontakt",
-      "description": "Poczta i formularz kontaktowy. Odpowiadam w ciągu dwóch dni roboczych; jeśli nie jestem właściwym adresem, mówię to wprost."
+      "description": "Kontakt przez pocztę elektroniczną lub formularz, z odpowiedzią w ciągu dwóch dni roboczych od otrzymania wiadomości."
     },
     "privacy": {
       "title": "Prywatność",
-      "description": "Jak przetwarzam dane osobowe przekazane przez formularz kontaktowy oraz jakie dane zbiera ta strona."
+      "description": "Zasady przetwarzania danych osobowych przekazanych przez formularz kontaktowy oraz informacja o danych, które zbiera ta strona."
     },
     "terms": {
       "title": "Zastrzeżenia prawne",
-      "description": "Warunki korzystania ze strony archxs.com, zakres treści informacyjnych oraz dane podmiotu prowadzącego praktykę."
+      "description": "Warunki korzystania ze strony archxs.com, zakres publikowanych na niej informacji oraz dane podmiotu prowadzącego praktykę."
     }
   },
   "nav": {
@@ -60,7 +60,7 @@
     "toggleTheme": "Przełącz motyw"
   },
   "footer": {
-    "blurb": "Zwinna praktyka doradczo-inżynierska. Dokładnie tyle architektury, ile trzeba. Resztę rozstrzyga działający kod.",
+    "blurb": "Praktyka doradczo-inżynierska, która poświęca architekturze tyle uwagi, ile wymaga ryzyko decyzji, a pozostały wysiłek przeznacza na działający system.",
     "navigate": "Nawigacja",
     "contact": "Kontakt",
     "privacy": "Prywatność",
@@ -75,11 +75,18 @@
     "period": "Okres",
     "capabilities": "Obszary",
     "stack": "Technologie i standardy",
-    "anonymisedNote": "Realizacja opisana sektorowo, bez nazwy organizacji i rozpoznawalnych szczegółów.",
-    "takeaways": "Do zabrania",
+    "anonymisedNote": "Realizacja opisana bez nazwy organizacji i bez szczegółów, które pozwalałyby ją rozpoznać.",
+    "takeaways": "Najważniejsze tezy",
     "published": "Opublikowano",
     "updated": "Aktualizacja",
+    "author": "Autor",
     "minutes": "min czytania",
-    "figure": "Rys."
+    "figure": "Rys.",
+    "relatedWork": "Powiązane realizacje",
+    "relatedInsights": "Powiązane teksty",
+    "contactLabel": "Kontakt",
+    "closingBody": "Rozmowę o podobnym przedsięwzięciu najlepiej rozpocząć od krótkiej wiadomości na adres <email>contact@archxs.com</email>, opisującej sytuację, jej skalę i oczekiwany horyzont czasowy, na którą odpowiadam w ciągu dwóch dni roboczych.",
+    "feedTitle": "ArchXS: teksty",
+    "feedDescription": "Eseje o architekturze korporacyjnej, wdrażaniu AI i wytwarzaniu oprogramowania z udziałem agentów AI."
   }
 }

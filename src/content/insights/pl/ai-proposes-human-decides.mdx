@@ -1,119 +1,137 @@
 ---
-title: "AI proponuje, człowiek decyduje, wzorzec, nie zastrzeżenie"
-description: "Zasada „AI proponuje, człowiek decyduje” to wzorzec architektoniczny z deterministycznymi bramkami i weryfikacją, nie ostrożnościowy frazes na końcu oferty."
+title: "AI proponuje, człowiek decyduje: wzorzec architektoniczny"
+seoTitle: "AI proponuje, człowiek decyduje: nadzór nad AI"
+description: "Zasada „AI proponuje, człowiek decyduje” to wzorzec architektoniczny: model zgłasza propozycję, a człowiek lub deterministyczny kod zatwierdza zmianę stanu."
+seoDescription: "Tekst pokazuje, jak oddzielić propozycję modelu od decyzji za pomocą deterministycznych bramek, weryfikacji dowodów i bramki człowieka oraz ile to kosztuje."
 takeaways:
-  - "Decyzja to moment zmiany stanu, pytanie architektoniczne brzmi, który komponent ją wykonuje, a nie czy w systemie jest model."
-  - "Model dostarcza sądu, narzędzie dostarcza dowodu: każde twierdzenie modelu o treści źródła jest sprawdzane kodem wobec zlokalizowanego cytatu."
-  - "Bramka człowieka stoi tam, gdzie działanie wychodzi poza organizację albo dotyczy pojedynczej osoby, nie wszędzie."
-  - "Ta zasada kosztuje: jest wolniej, drożej w projektowaniu i mniej efektownie w demie, a bramka bez właściciela produkuje pozorną odpowiedzialność."
+  - "Decyzja jest momentem zmiany stanu, dlatego pytanie architektoniczne dotyczy komponentu, który tę zmianę wykonuje."
+  - "Model dostarcza sądu, a narzędzie dostarcza dowodu: każde twierdzenie modelu o treści źródła jest sprawdzane kodem względem zlokalizowanego cytatu."
+  - "Bramka człowieka jest potrzebna tam, gdzie działanie wychodzi poza organizację albo dotyczy pojedynczej osoby."
+  - "Zasada spowalnia pracę, podnosi koszt projektowania i słabiej wypada w demonstracji, a bramka bez właściciela wytwarza jedynie pozór odpowiedzialności."
 date: "2026-05-12"
+updated: "2026-12-09"
 topic: "Applied AI"
+practice:
+  - "applied-ai"
+  - "enterprise-architecture"
 readingMinutes: 6
 ---
 
-W systemie produkcyjnym model językowy ma prawo proponować. Decyzję podejmuje człowiek albo
-deterministyczny kod obok modelu. Nie jest to zastrzeżenie prawne dopisane na końcu projektu, a wzorzec
-architektoniczny: rozdzielam wygenerowanie hipotezy od jej zatwierdzenia, bo tylko wtedy da się wskazać,
-kto odpowiada za skutek, i odtworzyć po fakcie, dlaczego decyzja wyglądała tak, a nie inaczej.
+Zasada „AI proponuje, człowiek decyduje” oznacza, że w systemie produkcyjnym model językowy może jedynie
+zgłaszać propozycje, a człowiek albo deterministyczny kod działający obok modelu zatwierdza zmianę stanu.
+Jest to wzorzec architektoniczny oddzielający wygenerowanie hipotezy od jej zatwierdzenia, dzięki któremu
+można wskazać odpowiedzialnego za skutek i odtworzyć po fakcie, dlaczego decyzja przybrała taką postać.
 
-Ta zasada przechodzi konsekwentnie przez około osiem systemów, które utrzymuję w produkcji. Poniżej
-jest to, co z niej wynika w kodzie, i ile kosztuje.
+Zasada nie jest zastrzeżeniem prawnym dopisanym na końcu projektu, lecz decyzją projektową, którą
+konsekwentnie stosuję w około ośmiu systemach utrzymywanych w produkcji. Poniżej opisuję, co z niej
+wynika w kodzie i ile kosztuje.
 
-## Co właściwie znaczy „decyduje”
+## Co oznacza decyzja w systemie z modelem
 
-Decyzja to moment, w którym zmienia się stan: faktura dostaje dekretację, kandydat przechodzi do
-kolejnego etapu, receptura zostaje dopuszczona, plan produkcji trafia na halę. Pytanie architektoniczne
-nie brzmi „czy używać modelu”, a „który komponent wykonuje tę zmianę stanu”.
+Decyzja to moment, w którym zmienia się stan: faktura otrzymuje dekretację, kandydat przechodzi do
+kolejnego etapu, receptura zostaje dopuszczona, a plan produkcji trafia na halę. Pytanie architektoniczne
+dotyczy więc komponentu, który wykonuje tę zmianę stanu, ponieważ sama obecność modelu w systemie
+niczego jeszcze nie przesądza.
 
-W weryfikatorze etykiet paszowych, zgodność z FEDIAF i rozporządzeniem UE 767/2009, model czyta
-etykietę i proponuje odczyt. Progi, na których opiera się werdykt, liczy Python: deterministycznie, na
-liczbach, które są potem widoczne w logu. Nie pytam modelu, czy zawartość białka mieści się w
-tolerancji. Pytam, ile tam jest napisane, a tolerancję liczę sam.
+W weryfikatorze zgodności etykiet, który sprawdza skład i oznakowanie wyrobu pod kątem wytycznych
+branżowych i przepisów prawa UE, model odczytuje etykietę i proponuje wynik odczytu. Kod w Pythonie
+deterministycznie oblicza progi, na których opiera się werdykt, a liczby użyte w obliczeniach są później
+widoczne w logu. Pytam model wyłącznie o to, jaka zawartość deklarowanego składnika jest wydrukowana na
+etykiecie, a to, czy mieści się ona w tolerancji, obliczam sam.
 
-W planowaniu produkcji decydentem jest solver OR-Tools CP-SAT. Model językowy jest copilotem: tłumaczy
-ograniczenia z języka planisty, wyjaśnia, dlaczego wariant jest gorszy, przygotowuje porównanie.
-Harmonogram wychodzi jednak z solvera, a zatwierdza go człowiek. Solver ma dwie cechy, których LLM nie
-ma i mieć nie będzie: przy tych samych danych daje ten sam wynik i potrafi powiedzieć, że rozwiązania
-nie ma.
+W planowaniu produkcji solver OR-Tools CP-SAT podejmuje decyzję, a model językowy pełni rolę asystenta:
+tłumaczy ograniczenia wyrażone językiem planisty, wyjaśnia, dlaczego dany wariant jest gorszy, i
+przygotowuje porównanie. Harmonogram powstaje jednak w solverze, a człowiek go zatwierdza. Solver ma dwie
+cechy, których model językowy nie ma i nie będzie miał: przy tych samych danych zwraca ten sam wynik i
+potrafi stwierdzić, że rozwiązanie nie istnieje.
 
-Na tym polega sedno podziału pracy. Model jest dobry w czytaniu wejścia, którego nikt nie ustandaryzował, i zły w gwarantowaniu, że jutro z tego samego wejścia wyjdzie to samo. Deterministyczny komponent obok
-modelu jest odpowiedzią na drugą część tego zdania.
+Podział pracy wynika z tego, że model dobrze odczytuje dane wejściowe, których nikt nie ustandaryzował,
+ale nie gwarantuje, że jutro z tych samych danych powstanie ten sam wynik. Deterministyczny komponent
+działający obok modelu kompensuje tę drugą słabość.
 
 ## Skąd wiadomo, że propozycja nie jest zmyślona
 
-Weryfikator etykiet ma pięć warstw kontroli rzetelności i żadna z nich nie jest kosmetyczna. Confidence
-scoring HIGH/MED/LOW rozstrzyga o dalszej ścieżce. Liczby są odczytywane drugi raz, niezależnie, i
-porównywane krzyżowo, rozjazd jest sygnałem, a nie danymi do uśrednienia, i to kod liczy progi, a nie model.
-Human-in-the-loop ma auto-eskalację, więc niska pewność nie ląduje w ciszy. Na końcu jest zestaw testowy
-na ręcznie zweryfikowanych etykietach, jedyny sposób, żeby po zmianie promptu albo modelu stwierdzić, że
-nic się nie zepsuło.
+Weryfikator etykiet ma pięć warstw kontroli rzetelności, a każda z nich pełni odrębną funkcję. Ocena
+pewności w trzystopniowej skali HIGH/MED/LOW rozstrzyga o dalszej ścieżce dokumentu. Liczby są odczytywane
+po raz drugi, niezależnie od pierwszego odczytu, i porównywane krzyżowo, przy czym rozbieżność traktuję
+jako sygnał do wyjaśnienia i nigdy jej nie uśredniam. Kod oblicza progi, od których zależy werdykt, a
+udział człowieka obejmuje automatyczną eskalację, dzięki której niska pewność nie pozostaje niezauważona.
+Ostatnią warstwą jest zestaw testowy złożony z ręcznie zweryfikowanych etykiet; tylko on pozwala po zmianie
+promptu albo modelu stwierdzić, że nic nie przestało działać.
 
-W toolchainie architektury korporacyjnej ta sama myśl ma krótszą postać: **model dostarcza sądu,
+W zestawie narzędzi do architektury korporacyjnej ta sama myśl ma krótszą postać: **model dostarcza sądu,
 narzędzie dostarcza dowodu**. Każde twierdzenie modelu o semantyce ArchiMate albo o treści źródła jest
-sprawdzane kodem wobec cytatu zlokalizowanego w tym źródle; powstaje rejestr faktów i miara pokrycia.
-Powód jest prozaiczny: halucynacja cytatu to najgroźniejszy tryb awarii w dokumentacji architektury, bo
-wygląda dokładnie jak praca wykonana dobrze.
+sprawdzane kodem względem cytatu zlokalizowanego w tym źródle, a wynikiem jest rejestr faktów i miara jego
+pokrycia. Powód jest prozaiczny: zmyślony cytat jest najgroźniejszym rodzajem awarii w dokumentacji
+architektury, ponieważ wygląda tak samo jak dobrze wykonana praca.
 
-Publiczna arena ewaluacji modeli, [ticbottoe.lol](https://ticbottoe.lol), doprowadza to do końca. Modele
-i ludzie grają w gry turowe na jednym rankingu Elo, a każda gra rankingowa jest odtwarzana i walidowana
-serwerowo wspólnym silnikiem: odrzucane są nielegalne ruchy, fałszywi zwycięzcy, niemożliwe czasy i
-duplikaty. Nawet zdania „wygrałem” nie przyjmuję od modelu na słowo.
+Publiczna arena ewaluacji modeli [ticbottoe.lol](https://ticbottoe.lol) stosuje tę zasadę w najpełniejszej
+postaci. Modele i ludzie grają w niej w gry turowe w jednym rankingu Elo, a każda gra rankingowa jest
+odtwarzana i sprawdzana po stronie serwera przez wspólny silnik, który odrzuca nielegalne ruchy,
+fałszywych zwycięzców, niemożliwe czasy i duplikaty. Serwer nie przyjmuje bez sprawdzenia nawet deklaracji
+modelu, że wygrał partię.
 
-## Gdzie stoi człowiek
+## Gdzie w procesie stoi człowiek
 
-Bramkę człowieka stawiam tam, gdzie działanie wychodzi na zewnątrz organizacji albo dotyczy pojedynczej osoby.
+Stawiam bramkę człowieka tam, gdzie działanie wychodzi poza organizację albo dotyczy pojedynczej osoby.
 
-W systemie obiegu dokumentów dekretacja faktury jest AI-suggested, nigdy auto-applied. Zanim cokolwiek
-pójdzie do modelu, następuje redakcja PII, bo pytanie „czy model jest dokładny” jest osobne od pytania
-„co właściwie wysłałem poza firmę”. W silniku ekspansji eksportowej człowiek zatwierdza każdą wysyłkę
-zewnętrzną; AI nie wysyła korespondencji do urzędu i nie orzeka o zgodności.
+W systemie obiegu dokumentów model jedynie podpowiada dekretację faktury i nigdy nie jest ona stosowana
+automatycznie. Zanim jakakolwiek treść trafi do modelu, system usuwa z niej dane osobowe, ponieważ pytanie
+o dokładność modelu jest odrębne od pytania, co faktycznie zostało wysłane poza firmę. W silniku ekspansji
+eksportowej człowiek zatwierdza każdą wysyłkę na zewnątrz, a AI nie wysyła korespondencji do urzędów i nie
+orzeka o zgodności.
 
-W systemie rekrutacyjnym zakaz automatycznych odrzuceń jest wpisany w architekturę, nie w regulamin.
-Scoring idzie według jawnej rubryki, każda ocena nosi pola `rationale` i `evidence_quote`, a tranzycje
-kandydata trafiają do append-only audit logu. To projekt pod EU AI Act Annex III, rekrutacja jest tam
-systemem wysokiego ryzyka, z DPIA i retencją 6/24 miesięcy. Warto jednak zauważyć kolejność:
-rozporządzenie wymusza to, co i tak trzeba mieć, żeby odpowiedzieć kandydatowi, dlaczego jego zgłoszenie
-zmieniło status. Organizacja, która nie umie odpowiedzieć na to pytanie, nie ma systemu, ma generator
-wyników.
+W systemie rekrutacyjnym zakaz automatycznych odrzuceń jest wpisany w architekturę. Ocena kandydatów
+przebiega według jawnej rubryki, każda ocena zawiera pola `rationale` i `evidence_quote`, a zmiany statusu
+kandydata trafiają do dziennika audytowego, do którego można wyłącznie dopisywać. System zaprojektowałem
+pod kątem załącznika III do unijnego aktu w sprawie sztucznej inteligencji (AI Act), który zalicza
+rekrutację do systemów wysokiego ryzyka, a projekt obejmuje ocenę skutków dla ochrony danych (DPIA) i
+okresy retencji 6 i 24 miesięcy. Rozporządzenie wymusza przy tym elementy, które i tak są potrzebne, aby
+odpowiedzieć kandydatowi, dlaczego jego zgłoszenie zmieniło status. Organizacja, która nie potrafi udzielić
+takiej odpowiedzi, otrzymuje z systemu wyniki, których nie umie uzasadnić.
 
 ## Kiedy model nie ma prawa nawet proponować
 
-Bywa mocniejszy wariant zasady: model nie proponuje artefaktu, tylko jego wygląd. W narzędziu CAD do
-mebli warianty aranżacji powstają zawsze z modelu parametrycznego, a AI odpowiada wyłącznie za
-stylizację. Nigdy nie jest to czysta generacja obrazu, bo obrazu nie da się pociąć na formatki. Ładny
-render, którego nie wykona piła panelowa, nie jest propozycją; jest kosztem.
+Zasada ma też mocniejszy wariant, w którym model proponuje wyłącznie wygląd artefaktu. W narzędziu CAD do
+mebli warianty aranżacji zawsze powstają z modelu parametrycznego, a AI odpowiada jedynie za stylizację.
+Narzędzie nigdy nie korzysta z czystej generacji obrazu, ponieważ obrazu nie da się rozkroić na formatki.
+Wizualizacja, której piła panelowa nie wykona, stanowi wyłącznie koszt.
 
-Reguła obowiązuje szerzej niż w meblach. Jeśli wyjście modelu ma trafić do procesu, który je wykona,
-model musi produkować reprezentację, którą ten proces potrafi przyjąć: parametry, wiersz w tabeli,
-XML walidowany wobec XSD. Swobodny tekst jest wygodny w demie i drogi w integracji.
+Reguła obowiązuje także poza branżą meblową: jeżeli wynik modelu ma trafić do procesu, który go wykona,
+model musi wytwarzać reprezentację, którą ten proces potrafi przyjąć, czyli parametry, wiersz w tabeli albo
+XML walidowany względem XSD. Swobodny tekst dobrze wygląda w demonstracji, ale jego integracja z procesem
+jest kosztowna.
 
 ## Ile ta zasada kosztuje
 
-Kosztuje realnie i warto powiedzieć to wprost.
+Pierwszym kosztem jest wolniejsze tempo pracy, ponieważ każda bramka wymaga projektu: trzeba ustalić, co
+podlega eskalacji, do kogo, w jakim czasie i co się dzieje, gdy nikt nie odpowie. Bramka bez właściciela i
+bez określonego czasu reakcji staje się kolejką, która rośnie niezauważona.
 
-Ten układ działa wolniej, bo każda bramka to praca projektowa: co eskaluje, do kogo, w jakim czasie, co się dzieje, gdy
-nikt nie odpowie. Bramka bez właściciela i bez czasu reakcji jest kolejką, która cicho rośnie.
+Koszt projektowania również rośnie, natomiast koszt inferencji pozostaje niewielki. Model jest tanią
+częścią budżetu, a najwięcej kosztują warstwy weryfikacji, zestawy testowe, redakcja danych osobowych,
+dziennik audytowy i monitorowanie kosztów, czyli wszystko, czego nie widać na ekranie.
 
-Jest drożej w projektowaniu, choć nie w inferencji. Model jest tanią częścią budżetu, a drogie są warstwy weryfikacji, zestawy testowe, redakcja PII, audit log i observability kosztu, czyli wszystko, czego nie
-widać na ekranie.
+Rozwiązanie wypada też słabiej w demonstracji, ponieważ formuła „AI proponuje, ty zatwierdzasz” wygląda
+mniej efektownie niż pełna automatyzacja, a różnica ujawnia się dopiero przy pierwszym błędzie, którego
+nikt nie potrafi wyjaśnić.
 
-Wypada też mniej efektownie, bo „AI proponuje, ty zatwierdzasz” wygląda w demie słabiej niż pełna automatyzacja, a
-różnica ujawnia się dopiero przy pierwszym błędzie, którego nikt nie umie wytłumaczyć.
+Zasada ma również własny tryb awarii: bramka, przez którą wszyscy przechodzą odruchowo, jest gorsza niż jej
+brak, ponieważ wytwarza pozór odpowiedzialności. Recenzent zatwierdzający dwieście pozycji dziennie w
+praktyce ich nie recenzuje. W takiej sytuacji trzeba zawęzić zakres, przenieść część decyzji do
+deterministycznego kodu albo przyznać, że proces nie jest gotowy.
 
-Zasada ma też własny tryb awarii: bramka, przez którą wszyscy klikają odruchowo, jest gorsza niż jej
-brak, bo produkuje pozorną odpowiedzialność. Recenzent zatwierdzający dwieście pozycji dziennie nie
-recenzuje. Wtedy trzeba albo zwęzić zakres, albo przenieść część decyzji do deterministycznego kodu,
-albo przyznać, że proces nie jest gotowy.
+## Kiedy zasady nie stosować
 
-## Kiedy jej nie stosować
+Zasada nie ma uzasadnienia tam, gdzie błąd jest tani i odwracalny, a odbiorcą wyniku jest człowiek, który i
+tak go czyta, na przykład przy szkicu tekstu, streszczeniu na własny użytek albo podpowiedzi kodu w
+edytorze, gdzie bramką są kompilator i testy. Podobnie jest przy wolumenie, który zamienia przegląd w
+fikcję; wtedy lepiej zawęzić zakres niż utrzymywać bramkę wyłącznie na papierze. Zasada jest wreszcie
+zbędna tam, gdzie wystarcza sam deterministyczny kod, ponieważ część zadań, do których proponuje się dziś
+model, to reguły, których ktoś kiedyś nie zapisał.
 
-Nie ma sensu tam, gdzie błąd jest tani i odwracalny, a odbiorcą wyjścia jest człowiek, który i tak je
-czyta: szkic tekstu, streszczenie na własny użytek, propozycja kodu w edytorze, gdzie bramką są
-kompilator i testy. Nie ma sensu tam, gdzie wolumen czyni przegląd fikcją, lepiej zawęzić zakres, niż
-utrzymywać bramkę na papierze. I nie ma sensu tam, gdzie wystarcza sam deterministyczny kod: część
-zadań, do których dziś proponuje się model, to reguły, które ktoś kiedyś zapomniał zapisać.
-
-Zaufanie do modelu jest tanie, dopóki wynik jest dobry, cenę widać wyłącznie przy złym. Dlatego pytanie,
-które warto zadać o system z AI, nie brzmi „jak często model się myli”, a „gdzie w tym systemie błąd się
-zatrzymuje i kto to zauważy”. Jeśli odpowiedzią jest nazwa komponentu albo konkretna rola, plan jest
-gotowy. Jeśli odpowiedzią jest „model jest dobry”, nie ma jeszcze architektury, jest demo.
+Zaufanie do modelu nic nie kosztuje, dopóki wynik jest dobry, a jego cena staje się widoczna dopiero przy
+wyniku błędnym. Dlatego pytanie, w którym miejscu systemu błąd zostaje zatrzymany i kto go zauważy, jest w
+ocenie systemu z AI ważniejsze niż pytanie, jak często model się myli. Jeśli odpowiedzią jest nazwa
+komponentu albo konkretna rola, plan jest gotowy. Jeśli odpowiedź sprowadza się do stwierdzenia, że model
+jest dobry, system nie ma jeszcze architektury i pozostaje na etapie demonstracji.

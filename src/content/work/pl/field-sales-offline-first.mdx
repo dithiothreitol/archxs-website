@@ -1,18 +1,22 @@
 ---
 title: "Oprogramowanie dla handlowca, które zakłada brak zasięgu w sklepie"
-summary: "Jak zbudować aplikację wsparcia sprzedaży dla przedstawicieli pracujących wewnątrz punktów handlowych, gdzie najtrudniejszym pytaniem architektonicznym okazuje się to, który system jest właścicielem tożsamości konta klienta."
-sector: "Produkcja karm, sprzedaż B2B i dystrybucja"
+seoTitle: "Aplikacja sprzedaży w terenie działająca offline"
+summary: "Aplikacja wsparcia sprzedaży dla przedstawicieli pracujących w punktach handlowych działa bez sieci, a najtrudniejszą decyzją było ustalenie, który system jest właścicielem tożsamości konta klienta."
+seoDescription: "Opisuję aplikację dla przedstawicieli handlowych działającą bez zasięgu oraz model konta klienta, który łączy dane z ERP i CRM bez ich dublowania."
+sector: "Przedsiębiorstwo produkcyjne, sprzedaż B2B i dystrybucja"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Offline first"
-    value: "Lokalna baza z synchronizacją, a nie widok webowy z cache"
+  - label: "Praca bez sieci"
+    value: "Lokalna baza danych z synchronizacją zamiast widoku webowego z pamięcią podręczną"
   - label: "Tożsamość konta"
-    value: "Kod kontrahenta z ERP w parze z referencją firmy z CRM"
-  - label: "Jeden kod"
-    value: "Handlowcy, sieć partnerska i tryb targowy rozdzielone rolą"
+    value: "Kod kontrahenta z ERP w parze z identyfikatorem firmy z CRM"
+  - label: "Jedna baza kodu"
+    value: "Opiekunowie klientów, sieć partnerska i tryb targowy rozdzieleni rolami"
   - label: "Ścieżka zamówienia"
-    value: "Złożone w aplikacji, wypchnięte do ERP jako systemu źródłowego"
+    value: "Składane w aplikacji i przekazywane do ERP jako systemu źródłowego"
 capabilities:
   - "Procesy biznesowe"
   - "Architektura korporacyjna"
@@ -31,77 +35,72 @@ order: 19
 
 ## Kontekst
 
-Producent karm sprzedaje przez opiekunów kluczowych klientów odwiedzających sieci
-handlowe oraz przez sieć dystrybutorów i partnerów wykonujących zadania w terenie.
-Proces handlowy mieszkał w CRM po stronie rozwoju biznesu, w ERP po stronie
-kontrahentów, produktów, stanów i cen oraz w sporej ilości improwizacji pomiędzy nimi,
-przy czym targi obsługiwała osobna aplikacja kioskowa.
+Przedsiębiorstwo produkcyjne sprzedaje przez opiekunów kluczowych klientów, którzy odwiedzają sieci
+handlowe, oraz przez sieć dystrybutorów i partnerów wykonujących zadania w terenie. Proces handlowy był
+rozproszony między CRM obsługujący rozwój biznesu, ERP obsługujący kontrahentów, produkty, stany i ceny
+oraz liczne doraźne rozwiązania pomiędzy nimi, a targi obsługiwała osobna aplikacja kioskowa.
 
 ## Problem
 
-Wszystko inne w produkcie tego rodzaju kształtują dwa ograniczenia i żadne z nich nie
-jest funkcją.
+Dwa ograniczenia, z których żadne nie jest funkcją, kształtują cały produkt tego rodzaju.
 
-Pierwszym ograniczeniem jest łączność, a przedstawiciel pracuje wewnątrz sklepu, często
-na zapleczu albo w alejce magazynowej, na telefonie z jedną kreską zasięgu albo bez
-niej. Oprogramowanie traktujące sieć jako dostępną i degradujące się, kiedy jej nie ma,
-zostanie porzucone w ciągu miesiąca, bo zawodzi dokładnie w chwili, gdy przedstawiciel
-stoi przed klientem.
+Pierwsze ograniczenie dotyczy łączności, ponieważ przedstawiciel pracuje wewnątrz sklepu, często na
+zapleczu albo w alejce magazynowej, z telefonem, który ma słaby zasięg albo nie ma go wcale.
+Oprogramowanie, które zakłada dostępność sieci i działa gorzej, gdy jej brakuje, zostanie porzucone
+w ciągu miesiąca, ponieważ zawodzi w chwili, gdy przedstawiciel stoi przed klientem.
 
-Drugim ograniczeniem jest własność klienta, ponieważ konto B2B istnieje w ERP jako
-kontrahent z kodem, cennikiem i pozycją kredytową oraz w CRM jako firma z pipeline'em,
-szansami i historią aktywności. Oba są poprawne i żadne nie jest kompletne, a aplikacja
-sprzedażowa wybierająca jedno z nich jako swoją definicję konta spędzi resztę życia na
-uzgadnianiu.
+Drugie ograniczenie dotyczy własności danych klienta: konto B2B istnieje w ERP jako kontrahent z kodem,
+cennikiem i sytuacją kredytową, a w CRM jako firma z lejkiem sprzedażowym, szansami sprzedaży i historią
+aktywności. Oba zapisy są poprawne i żaden nie jest kompletny, a aplikacja sprzedażowa, która uzna jeden
+z nich za definicję konta, będzie wymagała nieustannego uzgadniania danych.
 
 ## Podejście
 
-Aplikacja jest offline-first w dosłownym sensie, z lokalną bazą na urządzeniu i
-synchronizacją nad nią, a nie widokiem webowym z pamięcią podręczną. Plany wizyt, dane
-kont, katalog produktów, ceny i stany są na miejscu, zanim przedstawiciel wejdzie do
-środka, zamówienie albo zapytanie ofertowe składa się i zapisuje lokalnie, a
-synchronizacja uzgadnia stan po powrocie zasięgu. Konsekwencja jest taka, że ciekawa
-inżynieria siedzi w obsłudze konfliktów i w rozstrzygnięciu, które pola urządzenie ma
-prawo tworzyć, czyli tam, gdzie jej miejsce.
+Aplikacja jest projektowana do pracy bez sieci w dosłownym sensie (offline-first), z lokalną bazą danych
+na urządzeniu i mechanizmem synchronizacji, zamiast widoku webowego z pamięcią podręczną. Plany wizyt,
+dane kont, katalog produktów, ceny i stany są dostępne na urządzeniu, zanim przedstawiciel wejdzie do
+sklepu, zamówienie albo zapytanie ofertowe jest składane i zapisywane lokalnie, a synchronizacja uzgadnia
+stan po odzyskaniu zasięgu. W efekcie najbardziej wymagająca praca inżynierska dotyczy obsługi konfliktów
+oraz ustalenia, które pola urządzenie może tworzyć, i jest to właściwe miejsce dla tej pracy.
 
-Granicę konta spisałem jako równanie przed narysowaniem modelu danych. Kontem w
-aplikacji jest para kodu kontrahenta z ERP i referencji firmy z CRM, a żaden z tych
-systemów nie jest proszony o trzymanie spraw drugiego. ERP pozostaje masterem dla
-kontrahentów, produktów, stanów i cenników oraz jest adresem docelowym zamówień
-złożonych w terenie. CRM pozostaje systemem źródłowym dla toru rozwoju biznesu, a
-aplikacja dosyła do niego aktywności terenowe, dzięki czemu wizyta, zapytanie ofertowe i
-zamówienie pojawiają się w pipelinie bez drugiego wprowadzania danych.
+Granicę konta zapisałem jako równanie, zanim powstał model danych. Konto w aplikacji jest parą złożoną
+z kodu kontrahenta z ERP i identyfikatora firmy z CRM, a żaden z tych systemów nie przechowuje danych
+należących do drugiego. ERP pozostaje systemem nadrzędnym dla kontrahentów, produktów, stanów i cenników
+oraz miejscem docelowym zamówień składanych w terenie. CRM pozostaje systemem źródłowym dla procesu
+rozwoju biznesu, a aplikacja przesyła do niego aktywności terenowe, dzięki czemu wizyta, zapytanie
+ofertowe i zamówienie pojawiają się w lejku sprzedażowym bez ponownego wprowadzania danych.
 
-Jeden kod obsługuje trzy grupy odbiorców rozdzielone rolą, a nie osobną aplikacją.
-Opiekunowie kluczowych klientów dostają pełny widok konta, planowanie wizyt, zamawianie
-z katalogiem i upsellem, brief przygotowany przed spotkaniem oraz przygotowanie do
-targów. Sieć partnerska dostaje zadania terenowe z mapą, walidację ankietą, zdjęciem,
-kodem QR albo tagiem zbliżeniowym, punkty przeliczane na nagrody, e-learning i
-komunikaty. Menedżerowie dostają przydzielanie, cele, dashboardy i budżet punktów z
-panelu webowego korzystającego z tej samej biblioteki komponentów co klient mobilny.
-Tryb kiosku targowego przeniosłem z zastępowanej aplikacji, zamiast go porzucać.
+Jedna baza kodu obsługuje trzy grupy odbiorców, które rozdziela przypisana rola, bez osobnych aplikacji.
+Opiekunowie kluczowych klientów mają do dyspozycji pełny widok konta, planowanie wizyt, zamawianie
+z katalogu z propozycjami sprzedaży dodatkowej, podsumowanie przygotowane przed spotkaniem oraz narzędzia
+do przygotowania targów. Sieć partnerska korzysta z zadań terenowych z mapą, potwierdzania wykonania
+ankietą, zdjęciem, kodem QR albo znacznikiem zbliżeniowym, punktów wymienianych na nagrody, szkoleń
+e-learningowych i komunikatów. Menedżerowie przydzielają zadania, ustalają cele, śledzą pulpity
+analityczne i zarządzają budżetem punktów w panelu webowym, który korzysta z tej samej biblioteki
+komponentów co aplikacja mobilna. Tryb kiosku targowego przeniosłem z zastępowanej aplikacji, zamiast
+z niego rezygnować.
 
-Warstwa AI dociera do aplikacji przez współdzieloną platformę asystenta, zamiast być w
-niej zaszyta. Brief przed spotkaniem, streszczenie historii konta i szkic wiadomości
-następczej powstają tam, co utrzymuje dostęp do modeli, obserwowalność kosztów i tracing
-w jednym miejscu dla całego majątku aplikacyjnego, zamiast rozsypywać je po produktach.
+Warstwa AI jest dostępna w aplikacji przez współdzieloną platformę asystenta i nie jest w nią wbudowana.
+Podsumowanie przed spotkaniem, streszczenie historii konta i szkic wiadomości po spotkaniu powstają na tej
+platformie, co pozwala utrzymać dostęp do modeli, obserwowalność kosztów i śledzenie wywołań w jednym
+miejscu dla wszystkich systemów, zamiast rozpraszać je między produktami.
 
 ## Rezultat
 
-Efektem jest jeden ekosystem sprzedażowy obejmujący realizację terenową, zamawianie,
-grywalizację sieci partnerskiej i tryb targowy, na współdzielonym dostawcy tożsamości i
-współdzielonej instancji bazy z własnym dedykowanym schematem, z granicami ERP i CRM
-nazwanymi, a nie negocjowanymi przy każdej funkcji.
+Powstał jeden ekosystem sprzedażowy obejmujący realizację zadań w terenie, zamawianie, grywalizację sieci
+partnerskiej i tryb targowy. Działa na współdzielonym dostawcy tożsamości i współdzielonej instancji bazy
+danych z własnym schematem, a jego granice z ERP i CRM zostały ustalone z góry i nie wymagają negocjacji
+przy każdej nowej funkcji.
 
 ## Wnioski
 
-Decyzją definiującą w aplikacji sprzedażowej jest to, który system jest właścicielem
-którego faktu, a zapada ona przed pierwszym ekranem. Zespoły traktują integrację jako
-pracę idącą za produktem, a w systemie handlowym granica integracji jest produktem, bo
-każdy ekran jest projekcją cudzych danych podstawowych.
+Ustalenie, który system jest właścicielem którego faktu, jest decyzją definiującą aplikację sprzedażową
+i zapada przed zaprojektowaniem pierwszego ekranu. Zespoły często traktują integrację jako pracę
+następującą po budowie produktu, tymczasem w systemie handlowym granica integracji stanowi sam produkt,
+ponieważ każdy ekran jest projekcją danych podstawowych, których właścicielem jest inny system.
 
-Drugi wniosek dotyczy pracy bez sieci. Zbudowanie offline-first kosztuje znacznie więcej
-niż dołożenie cache'u później i nie są to te same rzeczy przychodzące w różnym czasie.
-Aplikacja z pamięcią podręczną odpowiada na pytania zadane wcześniej; aplikacja
-offline-first pozwala przedstawicielowi wykonać pracę i rozliczyć się potem, a tylko to
-drugie przeżywa sklep z grubymi ścianami.
+Tryb pracy bez sieci wymaga decyzji na początku projektu, ponieważ zbudowanie aplikacji offline-first
+kosztuje znacznie więcej niż późniejsze dodanie pamięci podręcznej, a obu rozwiązań nie można traktować
+jak tego samego rozwiązania wprowadzonego w różnym czasie. Aplikacja z pamięcią podręczną odpowiada na
+pytania zadane wcześniej, natomiast aplikacja offline-first pozwala przedstawicielowi wykonać pracę
+i rozliczyć ją później, dlatego tylko ona sprawdza się w sklepie o grubych ścianach.

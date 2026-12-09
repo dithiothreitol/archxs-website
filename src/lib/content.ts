@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
+import type { PracticeSlug } from "./routes";
+
 /**
  * Build-time content loader. Essays and case studies live as MDX in
  * src/content/{insights,work}/{locale}/*.mdx — versioned with the code,
@@ -10,13 +12,19 @@ import matter from "gray-matter";
 
 export type InsightFrontmatter = {
   title: string;
+  /** Search-result title (≤ 51 chars; the layout appends " | ArchXS"). */
+  seoTitle?: string;
   description: string;
+  /** Meta description when the visible lead is too long for a snippet. */
+  seoDescription?: string;
   /** 2–4 scannable takeaways rendered above the fold and used by AI answers. */
   takeaways: string[];
   date: string;
   updated?: string;
   /** Editorial grouping, shown as a mono kicker. */
   topic: string;
+  /** Practice areas this essay belongs to; drives cross-links on practice pages. */
+  practice?: PracticeSlug[];
   readingMinutes: number;
   image?: string;
   draft?: boolean;
@@ -24,11 +32,19 @@ export type InsightFrontmatter = {
 
 export type WorkFrontmatter = {
   title: string;
+  /** Search-result title (≤ 51 chars; the layout appends " | ArchXS"). */
+  seoTitle?: string;
   /** One-line framing of the client problem, not of our role. */
   summary: string;
+  /** Meta description; `summary` is the visible lead and may run longer. */
+  seoDescription?: string;
   /** Sector instead of client name where the engagement is not public. */
   sector: string;
   period: string;
+  /** First publication of the case study on this site (ISO date). */
+  date: string;
+  /** Last substantive revision (ISO date). */
+  updated?: string;
   /** Whether the client may be named — drives the "anonymised" note. */
   disclosure: "public" | "anonymised";
   /** 2–4 hard numbers. Kept in text (not images) so AI engines can cite them. */
@@ -108,6 +124,29 @@ export function slugsForLocale(
       const raw = fs.readFileSync(path.join(dir, `${slug}.mdx`), "utf8");
       return !matter(raw).data.draft;
     });
+}
+
+/** Date a search engine should treat as the item's last modification. */
+export function lastModified(fm: { date: string; updated?: string }): string {
+  return fm.updated ?? fm.date;
+}
+
+/**
+ * Case studies listing a practice area among their capabilities. Capability
+ * labels are the practice area's `short` name in the same locale, so the match
+ * is by that label rather than by slug.
+ */
+export function workForPractice(locale: string, practiceShort: string) {
+  return getWork(locale).filter((w) =>
+    (w.frontmatter.capabilities ?? []).includes(practiceShort),
+  );
+}
+
+/** Essays tagged with a practice area in their `practice` frontmatter. */
+export function insightsForPractice(locale: string, practice: PracticeSlug) {
+  return getInsights(locale).filter((i) =>
+    (i.frontmatter.practice ?? []).includes(practice),
+  );
 }
 
 /** Locales in which a given item exists — drives per-item hreflang. */

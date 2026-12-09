@@ -1,18 +1,22 @@
 ---
-title: "Jedna automatyzacja marketingu dla kilku marek, bez kopii na markę"
-summary: "Jak prowadzić automatyzację treści i kampanii dla wielu marek e-commerce z jednego zestawu workflowów parametryzowanych najemcą, z kontenerem agenta na markę odizolowanym za kontrolowanym interfejsem."
-sector: "E-commerce, marketing wielomarkowy"
+title: "Automatyzacja marketingu wielu marek z jednego zestawu przepływów"
+seoTitle: "Automatyzacja marketingu dla wielu marek z AI"
+summary: "Automatyzacja treści i kampanii dla wielu marek e-commerce działa na jednym zestawie przepływów parametryzowanych marką, a agent każdej marki pracuje w osobnym, odizolowanym kontenerze."
+seoDescription: "Studium pokazuje, jak prowadzić automatyzację marketingu wielu marek z jednego zestawu przepływów i izolować agentów AI w osobnych kontenerach."
+sector: "Grupa produkcyjna, marketing wielu marek e-commerce"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Workflowy"
-    value: "19 automatyzacji parametryzowanych marką, nie duplikowanych na markę"
+  - label: "Przepływy pracy"
+    value: "19 automatyzacji parametryzowanych marką, bez osobnych kopii dla każdej marki"
   - label: "Izolacja"
     value: "Identyfikator marki jako klucz izolacji danych w całym systemie"
   - label: "Warstwa agentowa"
-    value: "Jeden kontener w piaskownicy na markę za śluzą API"
+    value: "Osobny kontener w piaskownicy dla każdej marki, za kontrolowanym interfejsem API"
   - label: "Dostęp do modeli"
-    value: "Jedna brama z cache i pełnym śledzeniem kosztów"
+    value: "Jedna brama z pamięcią podręczną i pełnym śledzeniem kosztów"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -30,75 +34,69 @@ order: 23
 
 ## Kontekst
 
-Grupa prowadzi kilka marek e-commerce sprzedających różnym odbiorcom, każdą z własną
-księgą marki, personami, tonem i kanałami. Praca marketingowa ma we wszystkich ten sam
-kształt: wyprodukować treść, dostosować ją do kanału, zaplanować, zareagować na to, co
-działa, i utrzymać pisanie rozpoznawalnie markowym, a nie rozpoznawalnie generowanym.
+Grupa spółek prowadzi sprzedaż internetową pod kilkoma markami kierowanymi do różnych grup odbiorców, z
+których każda ma własną księgę marki, persony, ton komunikacji i kanały. Praca marketingowa we wszystkich
+markach ma tę samą strukturę: obejmuje wytworzenie treści, dostosowanie jej do kanału, zaplanowanie
+publikacji, reagowanie na wyniki i utrzymanie stylu rozpoznawalnego jako głos danej marki, bez śladów
+świadczących o tym, że tekst został wygenerowany.
 
 ## Problem
 
-Automatyzacja marketingu dla wielu marek psuje się w przewidywalny sposób. Pierwsza
-marka dostaje zestaw workflowów, które działają. Druga dostaje ich kopię z przerobionymi
-promptami, bo tego dnia kopiowanie jest szybsze niż parametryzowanie. Przy czwartej
-marce istnieją cztery rozjechane kopie każdego workflowu, poprawka nałożona na jedną z
-nich i nikt, kto z przekonaniem powie, co robią pozostałe.
+Automatyzacja marketingu dla wielu marek ulega degradacji w przewidywalny sposób. Pierwsza marka otrzymuje
+zestaw działających przepływów pracy, a kolejna dostaje ich kopię z przerobionymi promptami, ponieważ w
+danym dniu kopiowanie jest szybsze niż parametryzacja. Po kilku takich krokach istnieje kilka niespójnych
+kopii każdego przepływu, poprawka wprowadzona tylko w jednej z nich i nikt, kto potrafiłby z pewnością
+powiedzieć, co robią pozostałe.
 
-Drugi problem dotyczy tego, do czego agent z dostępem do narzędzi ma prawo sięgnąć.
-Asystent na tyle użyteczny, żeby redagować, planować i analizować dla marki, potrzebuje
-poświadczeń i danych, a asystent trzymający poświadczenia wszystkich marek naraz jest o
-jeden prompt od napisania czegoś dla niewłaściwej.
+Kolejna trudność dotyczy zakresu danych i narzędzi, po które może sięgać agent. Asystent na tyle użyteczny,
+aby redagować, planować i analizować dla marki, potrzebuje poświadczeń i danych, a asystent przechowujący
+poświadczenia wszystkich marek jednocześnie jest o jeden prompt od napisania treści dla niewłaściwej marki.
 
 ## Podejście
 
-Identyfikator marki jest kluczem izolacji w całym systemie, a w orkiestratorze stoi
-jeden zestaw workflowów w jednym folderze, parametryzowany tym identyfikatorem, a nie
-duplikowany. Materiał markowy mieszka jako pliki per marka poza definicjami workflowów,
-więc księga marki, persony i treści referencyjne nadające marce głos są danymi, które
-osoba z marketingu może edytować, podczas gdy automatyzacja konsumująca je pozostaje
-pojedyncza.
+Identyfikator marki jest kluczem izolacji w całym systemie, a orkiestrator zawiera jeden zestaw przepływów
+pracy w jednym folderze, parametryzowany tym identyfikatorem. Materiały marki są przechowywane jako osobne
+pliki dla każdej marki, poza definicjami przepływów, więc księga marki, persony i treści referencyjne, które
+nadają marce głos, są danymi edytowalnymi przez osobę z działu marketingu, a automatyzacja, która z nich
+korzysta, istnieje w jednym egzemplarzu.
 
-Dostęp do modeli idzie przez jedną bramę dla całego majątku, z cache odpowiedzi i pełnym
-śledzeniem kosztów, dzięki czemu zmiana modelu albo limit zapytań obsługuje się w jednym
-miejscu, a koszt kampanii jest przypisywalny, a nie szacowany. Warstwa tracingu niesie
-wywołania na potrzeby obserwowalności, a prompty trzymam jako szablony z symbolami
-zastępczymi, zamiast zaszywać je w węzłach workflowu, co utrzymuje je w stanie
-przeglądalnym i wersjonowanym jako tekst.
+Dostęp do modeli odbywa się przez jedną bramę dla wszystkich systemów wewnętrznych, z pamięcią podręczną
+odpowiedzi i pełnym śledzeniem kosztów, dzięki czemu zmianę modelu albo limit zapytań obsługuje się w
+jednym miejscu, a koszt każdej kampanii można do niej przypisać. Warstwa śledzenia rejestruje wywołania na
+potrzeby obserwowalności, a prompty są przechowywane jako szablony z symbolami zastępczymi poza węzłami
+przepływów, co pozwala przeglądać je i wersjonować jako tekst.
 
-Wyszukiwanie korzysta z osadzeń wektorowych trzymanych we współdzielonej bazie z własnym
-schematem, dzięki czemu dotychczasowe treści marki zasilają nowe, a korpusy różnych
-marek się nie mieszają.
+Wyszukiwanie korzysta z osadzeń wektorowych przechowywanych we współdzielonej bazie danych we własnym
+schemacie, dzięki czemu dotychczasowe treści marki zasilają nowe, a korpusy różnych marek pozostają
+rozdzielone.
 
-Warstwa agentowa jest miejscem, w którym izolacja staje się fizyczna. Każda marka
-dostaje własny kontener trzymający własną pamięć, sesje i poświadczenia, uruchamiany w
-piaskownicy i sięgający świata zewnętrznego przez kontrolowany interfejs, a nie
-bezpośrednio. Agent nie może więc sięgnąć poświadczeń innej marki, ponieważ ich nie
-posiada, a to jest gwarancja mocniejsza niż polecenie, żeby tego nie robił. Opublikowane
-widoki z przeznaczonym do tego prefiksem dają agentowi dostęp tylko do odczytu danych,
-których potrzebuje, i niczego poza nimi.
+Warstwa agentowa jest miejscem, w którym izolacja staje się fizyczna. Każda marka otrzymuje własny kontener
+z własną pamięcią, sesjami i poświadczeniami, uruchamiany w piaskownicy i komunikujący się ze światem
+zewnętrznym wyłącznie przez kontrolowany interfejs. Agent nie może więc sięgnąć po poświadczenia innej
+marki, ponieważ ich nie posiada, a taka gwarancja jest mocniejsza niż polecenie, aby tego nie robił.
+Opublikowane widoki z przeznaczonym do tego prefiksem dają agentowi dostęp tylko do odczytu do potrzebnych
+mu danych i do niczego więcej.
 
-Pozycja infrastrukturalna jest taka sama jak wszędzie indziej w tym majątku. Nic tutaj
-nie prowadzi własnej bazy, cache'u, orkiestratora, bramy ani stosu obserwowalności;
-wszystko to jest współdzielone z pozostałymi systemami wewnętrznymi, a ten projekt
-trzyma wyłącznie to, co jest dla niego swoiste, czyli prompty, workflowy, dane marek,
-usługę analityczną i konfigurację agentów.
+Projekt korzysta z infrastruktury na takich samych zasadach jak pozostałe systemy wewnętrzne: nie utrzymuje
+własnej bazy danych, pamięci podręcznej, orkiestratora, bramy ani stosu obserwowalności, ponieważ wszystkie
+te elementy są współdzielone, i przechowuje wyłącznie to, co jest dla niego specyficzne, czyli prompty,
+przepływy pracy, dane marek, usługę analityczną i konfigurację agentów.
 
 ## Rezultat
 
-Dziewiętnaście automatyzacji działa na markach z jednej definicji każda, przy marce
-podanej jako parametr. Dodanie marki oznacza dołożenie jej plików, identyfikatora i
-kontenera agenta, a nie odgałęzienie zestawu workflowów i odziedziczenie kosztu ich
-utrzymania.
+Dziewiętnaście automatyzacji działa dla wszystkich marek, każda na podstawie jednej definicji, do której
+marka jest przekazywana jako parametr. Dodanie marki oznacza dodanie jej plików, identyfikatora i kontenera
+agenta, bez tworzenia odgałęzienia zestawu przepływów i bez przejmowania kosztu jego utrzymania.
 
 ## Wnioski
 
-Decyzja rozstrzygająca o tym, czy automatyzacja wielonajemcowa pozostanie utrzymywalna,
-zapada w dniu pojawienia się drugiego najemcy, a presja w tym momencie zawsze idzie w
-stronę kopiowania. Parametryzacja kosztuje wtedy dzień i oszczędza rozjazd, który w
-przeciwnym razie staje się trwały, bo nikt nigdy nie scala z powrotem czterech kopii
-workflowu.
+Decyzja przesądzająca o tym, czy automatyzacja wielodostępna pozostanie łatwa w utrzymaniu, zapada w dniu
+pojawienia się drugiej marki, a presja w tym momencie zawsze prowadzi w stronę kopiowania. Parametryzacja
+kosztuje wtedy jeden dzień pracy i zapobiega niespójności, która w przeciwnym razie staje się trwała,
+ponieważ nikt nigdy nie scala z powrotem kilku kopii tego samego przepływu.
 
-Drugi wniosek dotyczy sposobu izolowania agenta. Instrukcje w promptcie są najsłabszą
-dostępną kontrolą i najłatwiejszą do napisania. Danie każdej marce własnego kontenera
-wyłącznie z jej poświadczeniami przenosi gwarancję z czegoś, o czego poszanowanie
-proszę model, w coś, co egzekwuje środowisko, a to rozróżnienie stanowi całą postawę
-bezpieczeństwa.
+Osobna obserwacja dotyczy sposobu, w jaki należy izolować agenta z dostępem do narzędzi. Instrukcje zapisane
+w prompcie są najsłabszą dostępną formą kontroli i zarazem najłatwiejszą do napisania. Przydzielenie każdej
+marce własnego kontenera, który zawiera wyłącznie jej poświadczenia, przenosi gwarancję z poziomu prośby
+kierowanej do modelu na poziom mechanizmu egzekwowanego przez środowisko, a na tym rozróżnieniu opiera się
+cały model bezpieczeństwa.

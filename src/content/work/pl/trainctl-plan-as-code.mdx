@@ -1,16 +1,20 @@
 ---
 title: "Trener, który podaje źródła i odmawia zmyślania reszty"
-summary: "Jak zbudować silnik dziedzinowy, w którym każda rekomendacja jest identyfikowalna co do publikacji, i który odmawia policzenia trzech liczb najchętniej kupowanych na rynku, bo dowody ich nie bronią."
+summary: "Trener biegowy trainctl to silnik dziedzinowy, który każdą rekomendację wiąże z publikacją źródłową i odmawia obliczania trzech wskaźników najchętniej kupowanych na rynku, ponieważ dowody ich nie potwierdzają."
+seoTitle: "Trener biegowy w terminalu z planem jako kodem"
+seoDescription: "Opisuję trenera biegowego z planem w YAML i narzędziami MCP, który każdą regułę opiera na źródle i odmawia liczenia ryzyka kontuzji oraz gotowości."
 sector: "Produkty własne, open source"
 period: "2026"
+date: "2026-08-08"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Identyfikowalność"
-    value: "Każda reguła z ID źródła, ~60 pozycji"
+    value: "Każda reguła z identyfikatorem źródła, około 60 pozycji"
   - label: "Interfejsy"
     value: "CLI, 19 narzędzi MCP, plugin Claude Code i Codex na jednym zestawie handlerów"
-  - label: "Dowody"
-    value: "641 testów, backtest na 50 realnych planach"
+  - label: "Weryfikacja"
+    value: "641 testów, backtest na 50 rzeczywistych planach"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -29,96 +33,87 @@ order: 26
 
 ## Kontekst
 
-trainctl to trener biegowy mieszkający w terminalu. Plan treningowy jest plikiem
-YAML w repozytorium git, każdą jednostkę można zapytać, dlaczego istnieje, a ten
-sam silnik wystawiony jest agentowi jako narzędzia MCP. Nie ma konta, nie ma bazy
-i nie ma backendu: pliki w katalogu roboczym są całym systemem, więc historia
-czyjegoś treningu jest jego historią w git. Opublikowany na npm na licencji MIT.
+Trener biegowy trainctl działa w terminalu, a plan treningowy jest w nim plikiem YAML przechowywanym
+w repozytorium git. Każdą jednostkę treningową można zapytać, dlaczego istnieje, a ten sam silnik jest
+udostępniony agentowi jako zestaw narzędzi MCP. System nie ma kont, bazy danych ani backendu, ponieważ
+pliki w katalogu roboczym stanowią całość systemu, więc historia czyjegoś treningu jest jednocześnie jego
+historią w git. Pakiet jest opublikowany w npm na licencji MIT.
 
 ## Problem
 
-Porada treningowa to dziedzina o nietypowej własności: rekomendacje są pewne
-siebie, szeroko powtarzane i często nie mają oparcia w literaturze, do której się
-odwołują. Stosunek obciążenia ostrego do przewlekłego, reguła dziesięciu procent,
-wskaźniki gotowości liczone z nocnej zmienności rytmu serca, wszystko to sprzedaje
-się jako pomiar. Budowa trenera oznacza rozstrzygnięcie przy każdej z tych rzeczy,
-czy wydać liczbę, której użytkownik oczekuje, czy powiedzieć wprost, że nie da się
-jej policzyć.
+Doradztwo treningowe jest dziedziną o nietypowej właściwości, ponieważ rekomendacje są formułowane
+z dużą pewnością, szeroko powtarzane i często pozbawione oparcia w literaturze, na którą się powołują.
+Stosunek obciążenia ostrego do przewlekłego, reguła dziesięciu procent i wskaźniki gotowości liczone
+z nocnej zmienności rytmu serca są sprzedawane jako pomiar. Budowa trenera wymaga więc rozstrzygnięcia
+przy każdym z tych wskaźników, czy podać liczbę, której użytkownik oczekuje, czy otwarcie poinformować,
+że nie da się jej rzetelnie obliczyć.
 
-Drugi problem pojawia się, kiedy do takiej dziedziny dokłada się model językowy.
-Model zapytany o tydzień treningowy wyprodukuje tempa, objętości i uzasadnienia z
-pełną płynnością, bez żadnej możliwości sprawdzenia przez czytelnika, które z nich
-skądkolwiek pochodzą. Efekt brzmi jak produkt trenerski, nie wykonując jego pracy.
+Drugi problem pojawia się po dodaniu do takiej dziedziny modelu językowego. Model zapytany o tydzień
+treningowy z pełną płynnością poda tempa, objętości i uzasadnienia, a czytelnik nie ma żadnej możliwości
+sprawdzenia, które z nich mają jakiekolwiek źródło. Wynik sprawia wrażenie produktu trenerskiego, choć
+nie wykonuje jego pracy.
 
 ## Podejście
 
-Silnik jest deterministyczny, a reguły mają przypisane źródła. Każda reguła niesie
-identyfikator wskazujący do dokumentu podstaw z około sześćdziesięcioma pozycjami,
-a polecenie `why` cytuje je dla dowolnej jednostki. Tam, gdzie wartość nie ma
-źródła, jest w kodzie oznaczona jako decyzja inżynierska, a nie przebrana za naukę.
-Tam, gdzie dowody są naprawdę słabe, `why` to mówi: trening siłowy uzasadniam
-ekonomią biegu, a nie profilaktyką kontuzji, bo metaanaliza na biegaczach wyszła
-nieistotna statystycznie.
+Silnik jest deterministyczny, a każda reguła ma identyfikator wskazujący pozycję w dokumencie podstaw,
+który obejmuje około sześćdziesięciu źródeł. Polecenie `why` cytuje te źródła dla dowolnej jednostki
+treningowej. Wartość pozbawiona źródła jest w kodzie oznaczona jako decyzja inżynierska i nie jest
+przedstawiana jako ustalenie naukowe. Tam, gdzie dowody są słabe, polecenie `why` to zaznacza: trening
+siłowy uzasadniam ekonomią biegu bez powoływania się na profilaktykę kontuzji, ponieważ metaanaliza
+przeprowadzona na biegaczach dała wynik nieistotny statystycznie.
 
-Trzech rzeczy silnik odmawia wprost, każdej z udokumentowanym powodem. Nie liczy
-ryzyka kontuzji, bo używane do tego metryki obciążenia nie wytrzymują konfrontacji
-z literaturą. Nie liczy gotowości ze zmienności rytmu serca, bo wielkość efektu
-jest mała, a przedział ufności przechodzi przez zero; strefy biorą się z wyników
-startowych. I nigdy nie przepisuje po cichu własnego planu: `adapt` zwraca
-propozycje, zastosowanie każdej najpierw pokazuje dokładne zmiany, a wynik jest
-diffem, który zatwierdził właściciel planu. Na krawędziach też raczej odmawia,
-niż zgaduje: poniżej czterech tygodni historii nie wyprowadzi profilu, a bez
-wyniku startowego nie skalibruje stref z odczytów zegarka.
+Silnik jawnie odmawia wykonania trzech operacji i dla każdej z nich podaje udokumentowany powód. Nie
+oblicza ryzyka kontuzji, ponieważ stosowane do tego metryki obciążenia nie wytrzymują konfrontacji
+z literaturą. Nie oblicza gotowości na podstawie zmienności rytmu serca, ponieważ wielkość efektu jest
+mała, a przedział ufności obejmuje zero, więc strefy wyznacza na podstawie wyników startowych. Nigdy też
+samodzielnie nie zmienia planu: polecenie `adapt` zwraca propozycje, zastosowanie każdej z nich najpierw
+pokazuje dokładne zmiany, a wynikiem jest różnica (diff) zatwierdzona przez właściciela planu.
+W sytuacjach granicznych silnik również woli odmówić niż zgadywać, dlatego przy historii krótszej niż
+cztery tygodnie nie wyprowadzi profilu, a bez wyniku startowego nie skalibruje stref na podstawie
+odczytów z zegarka.
 
-Korpus pięćdziesięciu realnych planów trenerskich, około tysiąca trzystu dni od
-jednego trenera, stoi obok badań jako osobne źródło i służy stylowi, a nie
-fizjologii. Zapracował na swoje miejsce, obalając założenia: trener przez tysiąc
-dwieście dni ani razu nie zaplanował sprawdzianu na czas, co zmieniło sposób
-kalibracji, a zmierzenie rzeczywistych wybiegań usunęło karę w solverze, która
-spychała generowane plany od tego, co trener naprawdę robi. Korpus zawiera dane
-osobowe i nie jest dystrybuowany.
+Korpus pięćdziesięciu rzeczywistych planów trenerskich, obejmujący około tysiąca trzystu dni pracy
+jednego trenera, funkcjonuje obok badań jako osobne źródło i służy wyłącznie odwzorowaniu stylu
+trenerskiego, ponieważ podstawy fizjologiczne pochodzą z badań. Korpus uzasadnił swoje miejsce, obalając
+kilka założeń: trener przez tysiąc dwieście dni ani razu nie zaplanował sprawdzianu na czas, co zmieniło
+sposób kalibracji, a pomiar rzeczywistych wybiegań pozwolił usunąć z solvera karę, która odsuwała
+generowane plany od rzeczywistej praktyki trenera. Korpus zawiera dane osobowe i nie jest udostępniany.
 
-Integracja z agentem wynika z tego samego podziału. Dziewiętnaście narzędzi MCP
-stoi na tych samych handlerach, które wywołuje CLI, więc terminal i agent nie mogą
-się rozjechać, a plik instrukcji pisany przy inicjalizacji każe agentowi pytać
-przed przegenerowaniem planu i nigdy nie wymyślać liczb. Ten sam silnik jest też
-pluginem Claude Code i Codex, ze skillami trenera generowanymi z tego samego
-tekstu instrukcji i hookiem, który po każdej edycji planu uruchamia jego lint.
-Model wnosi rozmowę i kontekst, co mówi kalendarz, dlaczego tydzień wypadł;
-silnik wnosi każdą liczbę.
+Integracja z agentem opiera się na tym samym podziale ról, ponieważ dziewiętnaście narzędzi MCP korzysta
+z tych samych handlerów, które wywołuje CLI. Terminal i agent nie mogą więc zwracać niespójnych wyników,
+a plik instrukcji tworzony podczas inicjalizacji nakazuje agentowi pytać przed ponownym wygenerowaniem
+planu i nigdy nie wymyślać liczb. Ten sam silnik jest dostępny również jako plugin Claude Code i Codex,
+ze skills trenera generowanymi z tego samego tekstu instrukcji oraz hookiem, który po każdej edycji planu
+uruchamia jego lint. Model wnosi rozmowę i kontekst, na przykład informacje z kalendarza czy przyczynę
+opuszczenia tygodnia, a silnik dostarcza każdą liczbę.
 
-Obietnica braku cichych zmian okazała się mieć dziurę, a jej znalezienie wymagało
-uruchomienia każdego polecenia na świeżym katalogu. Przegenerowanie planu,
-udokumentowany krok po dopisaniu nowego wyniku startowego, po cichu porzucało
-przypięte dni, ręczne edycje i zatwierdzone adaptacje. Od wersji 0.4 regeneracja
-dotyka tylko przyszłości, zachowuje wszystko, o czym zdecydował właściciel planu,
-i odmawia nadpisania pliku, którego nie potrafi odczytać, a `diff` pokazuje
-dokładnie to, co regeneracja by zmieniła.
+Zapewnienie, że plan nie zmienia się bez wiedzy właściciela, okazało się niepełne, a wykrycie luki
+wymagało uruchomienia każdego polecenia w świeżym katalogu. Ponowne wygenerowanie planu, czyli
+udokumentowany krok po dopisaniu nowego wyniku startowego, bez ostrzeżenia porzucało przypięte dni,
+ręczne edycje i zatwierdzone adaptacje. Od wersji 0.4 regeneracja obejmuje wyłącznie przyszłe jednostki,
+zachowuje wszystkie decyzje właściciela planu i odmawia nadpisania pliku, którego nie potrafi odczytać,
+a polecenie `diff` pokazuje dokładnie, co regeneracja by zmieniła.
 
 ## Rezultat
 
-Produkt jest publiczny na npm na licencji MIT, ma ponad sześćset testów i backtest
-na korpusie trenerskim. Działa jako CLI, jako serwer MCP dla dowolnego klienta
-agentowego i jako plugin agenta. Planuje z uwzględnieniem tygodniowego budżetu
-czasu, tygodni po starcie i treningu bez startu docelowego, synchronizuje się z
-platformą treningową albo czyta wyeksportowane pliki z zegarka bez żadnego konta,
-i eksportuje na zegarki, do kalendarza i na papier.
-Repozytorium: [github.com/dithiothreitol/trainctl](https://github.com/dithiothreitol/trainctl).
+Produkt jest publicznie dostępny w npm na licencji MIT, ma ponad sześćset testów i backtest na korpusie
+trenerskim. Działa jako CLI, jako serwer MCP dla dowolnego klienta agentowego oraz jako plugin agenta.
+Planuje z uwzględnieniem tygodniowego budżetu czasu, tygodni po starcie i treningu bez startu docelowego,
+synchronizuje się z platformą treningową albo odczytuje pliki wyeksportowane z zegarka bez zakładania
+konta oraz eksportuje plan na zegarki, do kalendarza i do wydruku. Kod źródłowy narzędzia jest publicznie
+dostępny pod adresem [github.com/dithiothreitol/trainctl](https://github.com/dithiothreitol/trainctl).
 
-Koszt tych odmów warto nazwać uczciwie: konkurent, który wyda wskaźnik ryzyka
-kontuzji i procent gotowości, wypadnie lepiej w porównaniu funkcji. Przyjęte tu
-stanowisko brzmi, że liczba, której nikt nie potrafi obronić, jest gorsza niż jej
-brak, a ten brak jest opisany, więc użytkownik może się spierać z uzasadnieniem, a
-nie z pominięciem.
+Odmowy mają swój koszt, ponieważ konkurent, który poda wskaźnik ryzyka kontuzji i procent gotowości,
+wypadnie lepiej w porównaniu funkcji. Przyjąłem stanowisko, że liczba, której nikt nie potrafi obronić,
+jest gorsza niż jej brak, a brak ten jest udokumentowany, dzięki czemu użytkownik może polemizować
+z uzasadnieniem zamiast z samym pominięciem.
 
 ## Wnioski
 
-To ten sam wzorzec, który stosuję w systemach regulowanych, dojście do niego
-tylko biegnie z przeciwnej strony. Model bierze intencję i kontekst; wszystko, na
-czym czytelnik mógłby oprzeć działanie, produkuje deterministyczny kod i opatruje
-cytowaniem. To, że dziedziną jest tu tydzień treningowy, a nie deklaracja
-podatkowa, zmienia konsekwencje, a nie architekturę.
+Projekt stosuje ten sam wzorzec, który wykorzystuję w systemach regulowanych, choć dochodzi do niego
+z przeciwnej strony. Model obsługuje intencję i kontekst, a wszystko, na czym czytelnik mógłby oprzeć
+działanie, wytwarza deterministyczny kod i opatruje cytowaniem. Dziedzina, którą jest tu tydzień
+treningowy zamiast deklaracji podatkowej, zmienia konsekwencje błędów, ale nie architekturę.
 
-Drugi wniosek: odmowa policzenia jest wynikiem projektowym, a nie luką. Lista
-rzeczy, których system nie wyprodukuje, z podanymi powodami, mówi użytkownikowi o
-jego osądzie więcej niż lista funkcji.
+Odmowa obliczenia wartości jest świadomym wynikiem projektowym, a lista elementów, których system nie
+wytworzy, wraz z podanymi powodami mówi użytkownikowi o jakości osądu systemu więcej niż lista funkcji.

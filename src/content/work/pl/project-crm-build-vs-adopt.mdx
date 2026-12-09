@@ -1,18 +1,22 @@
 ---
-title: "Budowa narzędzia do projektów przez rozstrzygnięcie, czego nigdy nie będzie zawierać"
-summary: "Jak zastąpić komercyjny produkt do zarządzania projektami i CRM modułem wewnętrznym, kiedy decyzją czyniącą tę budowę wykonalną jest lista funkcji świadomie wykluczonych na stałe, a nie odłożonych w czasie."
-sector: "Grupa produkcyjna, prowadzenie projektów i CRM"
+title: "Budowa narzędzia do projektów zaczęta od listy funkcji wykluczonych"
+seoTitle: "Budowa czy zakup narzędzia do projektów i CRM"
+summary: "Zastąpiłem komercyjny produkt do zarządzania projektami i CRM modułem wewnętrznym, a budowa stała się wykonalna dzięki liście funkcji wykluczonych na stałe wraz z zapisanymi powodami."
+seoDescription: "Studium pokazuje, jak lista funkcji wykluczonych na stałe pozwala zastąpić komercyjne narzędzie do projektów i CRM modułem wewnętrznym."
+sector: "Grupa produkcyjna, zarządzanie projektami i CRM"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Decyzja o zakresie"
-    value: "Benchmark funkcja po funkcji wobec dotychczasowego produktu"
+    value: "Porównanie z dotychczasowym produktem funkcja po funkcji"
   - label: "Wykluczone na stałe"
     value: "Komunikator i zarządzanie nieobecnościami, z zapisanymi powodami"
   - label: "Mierniki procesu"
-    value: "Flow metrics liczone z append-only zapisu tranzycji stanów"
-  - label: "Reużycie"
-    value: "Łańcuch audytu, tożsamość, biblioteka komponentów i warstwa AI z platformy"
+    value: "Mierniki przepływu liczone z nieusuwalnego zapisu przejść między stanami"
+  - label: "Wykorzystane ponownie"
+    value: "Łańcuch audytu, tożsamość, biblioteka komponentów i warstwa AI platformy"
 capabilities:
   - "Procesy biznesowe"
   - "Architektura korporacyjna"
@@ -30,76 +34,67 @@ order: 24
 
 ## Kontekst
 
-Grupa produkcyjna prowadziła pracę projektową i część pipeline'u handlowego na
-komercyjnej platformie obejmującej zadania, tablice, wykresy Gantta, rejestrację czasu,
-budżety, CRM, automatyzacje workflow, komunikator, wiki, ticketing klienta i dostęp
-gościnny. Większość organizacji używała jej ułamka, a ten ułamek różnił się działem.
+Grupa produkcyjna prowadziła pracę projektową i część lejka sprzedażowego na komercyjnej platformie
+obejmującej zadania, tablice, wykresy Gantta, rejestrację czasu, budżety, CRM, automatyzację przepływów
+pracy, komunikator, wiki, obsługę zgłoszeń klientów i dostęp dla gości. Większość organizacji korzystała z
+niewielkiej części tych funkcji, a zakres tej części różnił się w zależności od działu.
 
 ## Problem
 
-Zastąpienie dojrzałego produktu komercyjnego modułem wewnętrznym zaprasza porażkę, którą
-każdy już widział. Porównanie prowadzi się funkcja po funkcji, każda luka wygląda na
-ryzyko, zakres rośnie, żeby te luki domknąć, a dwa lata później organizacja utrzymuje
-gorszą wersję czegoś, co wcześniej wynajmowała.
+Zastąpienie dojrzałego produktu komercyjnego modułem wewnętrznym grozi dobrze znanym niepowodzeniem.
+Porównanie prowadzi się funkcja po funkcji, każda luka wygląda na ryzyko, zakres rośnie, aby te luki
+zamknąć, a dwa lata później organizacja utrzymuje gorszą wersję produktu, który wcześniej wynajmowała.
 
-Budowa ma sens wyłącznie wtedy, gdy odpowiedzią na część tych funkcji jest trwałe nie,
-zapisane z powodem, a nie miejsce na mapie drogowej. Rozstrzygnięcie tego jest
-niewygodne, bo każde wykluczenie jest sporem z osobą, która o daną rzecz poprosiła.
+Budowa ma sens wyłącznie wtedy, gdy część tych funkcji zostaje trwale odrzucona z zapisanym powodem, a nie
+przeniesiona na mapę drogową. Podjęcie takiej decyzji jest niewygodne, ponieważ każde wykluczenie oznacza
+spór z osobą, która o daną funkcję prosiła.
 
 ## Podejście
 
-Dotychczasowy produkt zbenchmarkowałem obszar po obszarze, a każdy wiersz tabeli
-dostał jedną z trzech odpowiedzi: w pierwszym wydaniu, w późniejszym albo nigdy. To
-trzecia kolumna uczyniła ten projekt wykonalnym.
+Porównałem dotychczasowy produkt obszar po obszarze, a każdy wiersz tabeli otrzymał jedną z trzech
+odpowiedzi: w pierwszym wydaniu, w późniejszym wydaniu albo nigdy, przy czym projekt stał się wykonalny
+dzięki trzeciej z tych odpowiedzi.
 
-Komunikator jest wykluczony na stałe, ponieważ firma ma już kanały komunikacji, a
-narzędzie projektowe dokładające czwarte miejsce do pisania wiadomości utrudnia
-odnajdywanie rozmów, zamiast je ułatwiać. Zarządzanie nieobecnościami jest wykluczone na
-stałe, ponieważ należy do dziedziny kadrowej i mieszka w systemie będącym właścicielem
-danych o zatrudnieniu. Ticketing klienta i wiki stoją w kolumnie późniejszej z
-zapisanymi warunkami powrotu do tematu. Pola własne odrzuciłem w pierwszym wydaniu, z
-kolumną JSON jako jawną furtką awaryjną, co jest uczciwą wersją tej decyzji: potrzeba
-jest realna, edytor kosztowny, a furtka mówi to wprost, zamiast udawać, że potrzeby nie
-ma.
+Komunikator jest wykluczony na stałe, ponieważ firma ma już kanały komunikacji, a narzędzie projektowe
+dokładające czwarte miejsce do pisania wiadomości utrudnia odnajdywanie rozmów. Zarządzanie nieobecnościami
+jest wykluczone na stałe, ponieważ należy do dziedziny kadrowej i jest utrzymywane w systemie, który jest
+właścicielem danych o zatrudnieniu. Obsługa zgłoszeń klientów i wiki znajdują się w kolumnie późniejszej
+wraz z zapisanymi warunkami powrotu do tematu. W pierwszym wydaniu zrezygnowałem z pól definiowanych przez
+użytkownika i udostępniłem kolumnę JSON jako jawne rozwiązanie awaryjne, co pozwala zapisać decyzję bez
+ukrywania potrzeby: potrzeba istnieje, edytor pól jest kosztowny, a kolumna JSON dokumentuje oba te fakty.
 
-Zbudowałem zadania z konfigurowalnymi stanami, tablice i osie czasu, cykle,
-rejestrację czasu timerem i ręcznie, budżety oraz rentowność liczone z zarejestrowanego
-czasu wobec stawek, widok dostępności zbudowany z faktów, a nie z szacunków, lekki CRM
-kontrahentów, kontaktów, deali i aktywności, silnik reguł workflow oraz szablony
-projektów.
+Zakres budowy obejmuje zadania z konfigurowalnymi stanami, tablice i osie czasu, cykle, rejestrację czasu
+za pomocą stopera i ręcznie, budżety oraz rentowność liczoną z zarejestrowanego czasu według stawek, widok
+dostępności oparty na zarejestrowanych faktach, lekki CRM obejmujący kontrahentów, kontakty, szanse
+sprzedaży i aktywności, silnik reguł przepływu pracy oraz szablony projektów.
 
-Mierniki procesu są tą częścią, którą trudno byłoby kupić. Tranzycje stanów zapisuję
-do append-only logu, a flow metrics liczę z niego, zamiast próbkować, dzięki czemu
-czas cyklu i przepustowość opisują to, co się wydarzyło, a nie to, jak wyglądała tablica
-w chwili, gdy ktoś zrobił eksport. Ten log reużywa wzorca audytu z hash-chainem
-ustalonego już w całym majątku aplikacyjnym.
+Mierniki procesu są tą częścią, którą trudno byłoby kupić. Przejścia między stanami zapisuję w dzienniku
+typu append-only i na jego podstawie liczę mierniki przepływu, dzięki czemu czas cyklu i przepustowość
+opisują rzeczywisty przebieg pracy niezależnie od tego, jak tablica wyglądała w chwili eksportu. Dziennik
+ten wykorzystuje wzorzec audytu z łańcuchem skrótów, przyjęty już we wszystkich systemach wewnętrznych.
 
-Funkcje AI działają przez współdzieloną platformę asystenta, zamiast powstawać tutaj:
-reporter statusu redagujący aktualizację projektu i zapytania w języku naturalnym
-odpowiadane na opublikowanych widokach tylko do odczytu. Wzorzec trzyma się tak samo jak
-gdzie indziej, z modelem streszczającym i odpytującym oraz liczbami pochodzącymi z
-widoków.
+Funkcje AI działają przez współdzieloną platformę asystenta i nie są budowane w tym module: reporter
+statusu redaguje aktualizację projektu, a zapytania w języku naturalnym otrzymują odpowiedzi na podstawie
+opublikowanych widoków tylko do odczytu. Obowiązuje ten sam wzorzec co w innych systemach, w którym model
+streszcza i odpytuje, a liczby pochodzą z widoków.
 
-Moduł reużywa platformy pod sobą w całości, z własnymi schematami obok istniejących,
-ustalonym łańcuchem audytu, współdzielonym dostawcą tożsamości, współdzieloną biblioteką
-komponentów dla nowego frontendu i wzorcem wdrożenia, który zespół utrzymania już
-prowadzi.
+Moduł w całości wykorzystuje ponownie platformę, na której działa: ma własne schematy obok istniejących i
+korzysta z ustalonego łańcucha audytu, współdzielonego dostawcy tożsamości, współdzielonej biblioteki
+komponentów dla nowego frontendu oraz wzorca wdrożenia, który zespół utrzymania już prowadzi.
 
 ## Rezultat
 
-Projekty i CRM stają się modułem platformy wewnętrznej zamiast osobną subskrypcją, z
-danymi stojącymi obok danych rekrutacyjnych, dokumentowych i planistycznych, których
-projekty naprawdę dotykają, i z funkcjami wykluczonymi wykluczonymi na piśmie, więc
-rozmowa nie zaczyna się od nowa co kwartał.
+Projekty i CRM stają się modułem platformy wewnętrznej w miejsce osobnej subskrypcji, a ich dane znajdują
+się obok danych rekrutacyjnych, dokumentowych i planistycznych, z którymi projekty są powiązane. Funkcje
+wykluczone pozostają wykluczone na piśmie, więc rozmowa o nich nie zaczyna się od nowa co kwartał.
 
 ## Wnioski
 
-Decyzję o budowie kontra zakupie przedstawia się zwykle jako porównanie możliwości i
-kosztu, a lepiej rozumie się ją jako pytanie o dyscyplinę zakresu. Budowa wewnętrzna
-wygrywa tam, gdzie organizacja godzi się używać mniej, i przegrywa wszędzie tam, gdzie
-od wersji wewnętrznej żąda się dorównania produktowi komercyjnemu funkcja po funkcji.
+Decyzję o budowie albo zakupie przedstawia się zwykle jako porównanie możliwości i kosztu, a lepiej
+rozumieć ją jako pytanie o dyscyplinę zakresu. Budowa wewnętrzna wygrywa tam, gdzie organizacja godzi się
+korzystać z mniejszej liczby funkcji, i przegrywa wszędzie tam, gdzie od wersji wewnętrznej oczekuje się
+dorównania produktowi komercyjnemu funkcja po funkcji.
 
-Drugi wniosek brzmi tak, że wykluczenie potrzebuje dopiętego powodu, żeby przetrwać.
-Funkcja oznaczona jako poza zakresem zostanie poproszona ponownie w ciągu kwartału, a
-jedyną rzeczą skracającą tę drugą rozmowę jest spisany powód, który ktoś może przyjąć
-albo z którym może się wprost nie zgodzić.
+Wykluczenie przetrwa tylko wtedy, gdy towarzyszy mu zapisany powód. W ciągu kwartału ktoś ponownie poprosi
+o funkcję oznaczoną jako wykraczająca poza zakres, a jedyną rzeczą, która skraca drugą rozmowę, jest
+spisany powód, który można przyjąć albo otwarcie zakwestionować.

@@ -618,8 +618,8 @@ ${ARCHXS_STYLE_GUIDE}`,
   },
 
   {
-    id: "work-feedcompliance",
-    outputPath: "img/work/feed-compliance-deterministic-core.png",
+    id: "work-formulation",
+    outputPath: "img/work/formulation-compliance-deterministic-core.png",
     width: 1600,
     height: 900,
     aspectRatio: "16:9",
@@ -954,7 +954,7 @@ ${ARCHXS_STYLE_GUIDE}`,
 
   {
     id: "work-petcare",
-    outputPath: "img/work/pet-marketplace-between-purchases.png",
+    outputPath: "img/work/marketplace-between-purchases.png",
     width: 1600,
     height: 900,
     aspectRatio: "16:9",

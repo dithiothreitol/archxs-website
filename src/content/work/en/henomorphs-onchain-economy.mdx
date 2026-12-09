@@ -1,16 +1,20 @@
 ---
-title: "A game economy on a public chain that can still be redesigned after launch"
-summary: "How to put the rules of an NFT ecosystem into smart contracts and keep the right to change them, without asking holders to migrate to a new collection every time the design moves."
+title: "A game economy on a public chain that can change after launch"
+summary: "I wrote the rules of an NFT ecosystem into smart contracts in a way that keeps them changeable without forcing holders to migrate to a new collection after every correction."
+seoTitle: "EIP-2535 Diamond pattern for an NFT game economy"
+seoDescription: "I explain how the Diamond pattern, composable ERC standards and a two-token model let an NFT game economy change after launch without holder migration."
 sector: "Own products, Web3 gaming"
 period: "2024–2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Founding collection"
-    value: "2,300 NFTs, four variants"
+    value: "2,300 NFTs in four variants"
   - label: "Upgrade unit"
     value: "21 facets behind one diamond"
   - label: "Token model"
-    value: "Two tokens, fixed and elastic"
+    value: "Two tokens, with fixed and elastic supply"
 capabilities:
   - "Enterprise architecture"
   - "Business processes"
@@ -31,73 +35,78 @@ order: 31
 
 ## Context
 
-Henomorphs is my own product: a collection of NFTs on Polygon with a game economy attached, and
-CryptoColony42 is the front through which a player meets it. Under both sits HMS Protocol, the contract
-layer that holds the collections, the augment system, energy, evolution and the wars that colonies fight
-over territory. The founding collection, Genesis, is 2,300 tokens in four variants; later ones, Matrix,
-the augment packs and the colony cards, extend it rather than replace it.
+Henomorphs is my own product: a collection of NFTs on Polygon linked to a game economy, which players
+reach through the CryptoColony42 application. Both layers rest on HMS Protocol, the contract layer that
+covers the collections, the augment system, energy, evolution and the wars that colonies wage over
+territory. The founding collection, Genesis, comprises 2,300 tokens in four variants, and the later
+releases, namely Matrix, the augment packs and the colony cards, extend it without replacing it.
 
 ## Problem
 
-A game is a design that gets corrected, usually within weeks of players touching it. A public chain is a
-promise that the rules do not change behind anyone's back. Those two are in direct opposition, and most
-NFT projects resolve them by picking a side. Either the contract is immutable and the economy is frozen
-at whatever the team believed on launch day, or the logic sits on a server and the chain holds a picture
-plus a receipt, in which case the on-chain part is decoration.
+A game design is subject to corrections, usually within a few weeks of its first contact with players,
+whereas a public chain is a commitment that the rules will not change without the participants' knowledge.
+These two requirements contradict each other, and most NFT projects resolve the contradiction by choosing
+one of them. If the contract is immutable, the economy stays frozen at the state of knowledge on launch
+day. If the logic runs on a server and the chain holds only an image and a proof of ownership, the
+on-chain part serves a purely decorative function.
 
-There was a second problem underneath. An ecosystem that keeps releasing collections accumulates a
-choice: does the new drop bring its own contract, its own storage and its own bugs, or does it enter
-something that already exists? The first route is faster each time and eventually produces a portfolio
-where nothing composes with anything, tokens cannot be equipped across collections, and every integrator
-has to special-case five contracts.
+The second problem concerned an ecosystem that keeps releasing collections and has to decide, for each of
+them, whether the new release receives its own contract, its own storage and its own defects, or joins the
+existing structure. The first route is faster every time, but it leads to a set of contracts whose
+elements cannot be combined: tokens cannot be equipped across collections, and every integrator has to
+handle five contracts separately.
 
 ## Approach
 
-I built the collections on the Diamond pattern, EIP-2535: one proxy that routes calls by function
-selector into facets, all of them sharing one storage layout. That gives a unit of change smaller than a
-contract. Battle mechanics live in one facet, alliances in another, energy and evolution in two more; a
-correction to combat maths ships as a facet replacement rather than as a migration that asks holders to
-move to a new address. Twenty-one facets sit behind the diamond in the current protocol generation.
+I built the collections on the Diamond pattern (EIP-2535), in which a single proxy routes calls by
+function selector to facets and all facets share one storage layout, so that the unit of change is
+smaller than a contract. Battle mechanics reside in one facet, alliances in another, and energy and
+evolution in two more, so a correction to the combat rules ships as a facet replacement, without a
+migration that would require holders to move to a new address. In the current generation of the protocol,
+the diamond serves twenty-one facets.
 
-Composability was taken from standards rather than invented. Tokens are equippable, nestable and
-multi-asset per ERC-6220, ERC-7401 and ERC-5773, which is what lets an augment be a token that goes
-inside another token, and what lets a wallet or a marketplace I have never spoken to render the result
-correctly.
+I based composability on the existing standards ERC-6220, ERC-7401 and ERC-5773, under which tokens can
+be equipped, nested and assigned multiple assets, which allows an augment to be a token placed inside
+another token and allows a wallet or marketplace whose developers I have never been in contact with to
+display the result correctly.
 
-The economy was split into two tokens because one token cannot serve both purposes. Gameplay rewards
-have to be elastic, or emission dies; governance and access have to be scarce, or every reward payout
-dilutes the people holding for the long term. So YLW is the utility token that the game emits and burns,
-ZICO is fixed supply and buys governance, colony creation and premium access. Staking exists on top,
-including a receipt token for staked positions so a holder can exit liquidity without unstaking.
+I based the economy on two tokens, because a single token cannot fulfil both of the required roles.
+Gameplay rewards need an elastic supply, otherwise reward emission runs dry, whereas governance and access
+must remain scarce, otherwise every reward payout dilutes the holdings of long-term holders. YLW is
+therefore the utility token that the game emits and burns, while ZICO has a fixed supply and is used for
+governance participation, colony creation and premium access. Staking complements this, with a receipt
+token for staked positions that allows a holder to regain liquidity without unstaking.
 
-Off-chain I kept the split honest: an indexer listens to events and fills a cache, the API reads that
-cache, and the applications, web and React Native, read the API. Nothing that decides an outcome lives
-there. If the API disappears, the state is still on Polygon and still verifiable; what disappears is
-convenience.
+Off-chain, I maintained the same division consistently: an indexer listens for events and fills a cache,
+the API reads that cache, and the web and React Native applications use the API. No element that decides
+the outcome of play runs off-chain. If the API stops working, the state remains on Polygon and can still
+be verified, and users lose nothing more than convenience.
 
-Documentation was treated as part of the protocol, not as marketing. Contract addresses, facet
-inventory, token economics and the composability model are published as a docs site, because an
-ecosystem meant to be integrated with has to be legible to someone who did not build it.
+I treated documentation as part of the protocol, which is why contract addresses, the facet inventory, the
+token economics and the composability model are published on a documentation site. An ecosystem that
+others are meant to integrate with has to be understandable to people who did not build it.
 
 ## Outcome
 
-The contracts are deployed and verified on Polygon mainnet, the collections trade on the usual secondary
-venues, and the ecosystem now has several collections that share one protocol rather than one contract
-each. The upgrade path has been exercised in practice, which is the only test that counts for a diamond.
-The ecosystem is live at [cryptocolony42.com](https://cryptocolony42.com/).
+The contracts are deployed and verified on the Polygon mainnet, the collections trade on the usual
+secondary markets, and the ecosystem now comprises several collections that share one protocol instead of
+having a separate contract each. The upgrade path has been exercised in practice, which for a diamond is
+the only meaningful test, and the whole ecosystem is live at
+[cryptocolony42.com](https://cryptocolony42.com/).
 
-Two of the costs here were accepted knowingly. Upgradeability means holders trust an admin key, and pretending
-otherwise would be dishonest; the mitigation is that the boundary is documented rather than hidden.
-And shared storage across facets is unforgiving, a careless struct change corrupts state for every
-facet at once, so storage layout has to be reviewed with more discipline than ordinary contract code.
+This solution carries two costs that I accepted deliberately. The first is that upgradeability requires
+holders to trust an administrative key; I mitigate that risk by documenting the upgrade boundary openly.
+The second is the sensitivity of the facets' shared storage to errors, because a careless change to a
+data structure corrupts the state of every facet at once, so the storage layout has to be reviewed with
+more discipline than ordinary contract code.
 
 ## What it taught me
 
-The interesting question in an on-chain product is not what to put on the chain but what must never
-need changing. Everything that will need changing belongs behind an upgrade boundary you designed on
-purpose; everything else can be immutable and should be. Deciding that late means deciding it during an
-incident.
+The key design question in an on-chain product is which elements will never need to change. Everything
+that might need changing belongs behind a deliberately designed upgrade boundary, and the remaining
+elements can and should be immutable. Postponing that decision means that it is taken only in the middle
+of an incident.
 
-The second lesson is that standards are cheaper than they look. ERC-6220 and its neighbours cost more to
-implement than a bespoke equipment system, and they pay for themselves the first time an external
-marketplace displays a composed token correctly without anyone integrating anything.
+Standards turn out to be cheaper than a first assessment suggests, because implementing ERC-6220 and the
+related standards costs more than a bespoke equipment system, but it pays for itself the first time an
+external marketplace correctly displays a composed token without any integration work.

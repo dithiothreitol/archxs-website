@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
 import { routing } from "@/i18n/routing";
 import { SITE_CONFIG } from "@/lib/constants";
-import { buildAlternates, buildOpenGraph } from "@/lib/seo";
+import { buildAlternates, buildOpenGraph, localeUrl } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -51,7 +51,7 @@ export async function generateMetadata(props: {
     description: t("description"),
     keywords: t("keywords").split(", "),
     applicationName: SITE_CONFIG.name,
-    authors: [{ name: SITE_CONFIG.founder, url: SITE_CONFIG.linkedin }],
+    authors: [{ name: SITE_CONFIG.founder, url: localeUrl(locale, "/about") }],
     creator: SITE_CONFIG.founder,
     publisher: SITE_CONFIG.name,
     category: "technology consulting",
@@ -72,16 +72,18 @@ export async function generateMetadata(props: {
         "max-video-preview": -1,
       },
     },
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
-      verification: {
+    // Google and Bing are verified independently: Bing must not depend on the
+    // Google secret being set.
+    verification: {
+      ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
         google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-        ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {
-          other: {
-            "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
-          },
-        }),
-      },
-    }),
+      }),
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {
+        other: {
+          "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+        },
+      }),
+    },
   };
 }
 

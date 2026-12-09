@@ -1,18 +1,22 @@
 ---
-title: "Oprogramowanie rekrutacyjne napisane wokół audytu, który nadejdzie"
-summary: "Jak zbudować rekrutację wspieraną przez AI jako system wysokiego ryzyka wedle unijnego aktu o sztucznej inteligencji, w którym zabezpieczeniem przed wymyśleniem kwalifikacji przez model jest sprawdzenie zawierania się łańcucha znaków, a lista zachowań zakazanych powstała przed listą funkcji."
-sector: "Grupa produkcyjna, HR i rekrutacja"
+title: "Oprogramowanie rekrutacyjne projektowane z myślą o przyszłym audycie"
+seoTitle: "Rekrutacja z AI jako system wysokiego ryzyka"
+summary: "Zbudowałem rekrutację z udziałem AI jako system wysokiego ryzyka według aktu o sztucznej inteligencji: sprawdzenie dosłownego cytatu odrzuca zmyślone kwalifikacje, a zakazy spisałem przed funkcjami."
+seoDescription: "Studium pokazuje, jak zaprojektować rekrutację z AI jako system wysokiego ryzyka: zakazy przed funkcjami, dosłowne cytaty i ślad audytowy."
+sector: "Grupa produkcyjna, kadry i rekrutacja"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Klasyfikacja"
-    value: "Załącznik III pkt 4, wysokie ryzyko, obowiązki deployera z art. 26"
-  - label: "Ugruntowanie"
+    value: "Załącznik III pkt 4, wysokie ryzyko, obowiązki podmiotu stosującego z art. 26"
+  - label: "Ugruntowanie ocen"
     value: "Każdy cytat dowodowy musi być dosłownym fragmentem sparsowanego CV"
   - label: "Ślad audytowy"
-    value: "Append-only, hash-chain, retencja co najmniej sześć miesięcy"
-  - label: "Przegląd biasu"
-    value: "Kwartalny i idempotentny, progi ustalone z góry"
+    value: "Append-only z łańcuchem skrótów, przechowywany co najmniej sześć miesięcy"
+  - label: "Przegląd stronniczości"
+    value: "Kwartalny i idempotentny, z progami ustalonymi z góry"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -31,114 +35,106 @@ order: 5
 
 ## Kontekst
 
-Grupa produkcyjna rekrutuje bez przerwy na produkcję, do logistyki i do biura, a cały
-proces prowadziła na wspólnej skrzynce pocztowej i w arkuszu. Zamówienie dotyczyło
-własnego systemu rekrutacyjnego, w którym czytaniem zajmuje się AI: parsowaniem CV do
-struktury, punktowaniem wobec opublikowanej rubryki, przygotowywaniem korespondencji i
-pilnowaniem terminów za rekruterów.
+Grupa produkcyjna stale rekrutuje pracowników do produkcji, logistyki i biura, a cały proces prowadziła
+dotąd za pomocą wspólnej skrzynki pocztowej i arkusza kalkulacyjnego. Zamówienie dotyczyło własnego
+systemu rekrutacyjnego, w którym czytanie dokumentów przejmuje AI: parsuje CV do postaci ustrukturyzowanej,
+punktuje je według opublikowanej rubryki, przygotowuje korespondencję i pilnuje terminów w imieniu
+rekruterów.
 
 ## Problem
 
-Rekrutacja wspierana przez AI mieści się w załączniku III punkt 4 unijnego aktu o
-sztucznej inteligencji, obejmującym zatrudnienie i dostęp do samozatrudnienia, co czyni
-ją systemem wysokiego ryzyka. Organizacja, która ją wdraża, jest deployerem, a nie
-dostawcą, bo model pochodzi skądinąd, więc obowiązują ją wymogi z artykułu 26. Pełna
-egzekucja wchodzi 2 sierpnia 2026 roku, kary sięgają sześciu do siedmiu procent
-światowego obrotu rocznego, a RODO obowiązuje równolegle, zupełnie odrębną ścieżką
-egzekucyjną.
+Rekrutacja wspierana przez AI mieści się w załączniku III pkt 4 unijnego aktu o sztucznej inteligencji,
+który obejmuje zatrudnienie i dostęp do samozatrudnienia, co czyni ją systemem wysokiego ryzyka.
+Organizacja, która ją wdraża, jest podmiotem stosującym, ponieważ model pochodzi od innego dostawcy, więc
+obowiązują ją wymogi z art. 26. Pakiet omnibus cyfrowy z 2026 roku przesunął stosowanie obowiązków dla
+systemów wysokiego ryzyka z załącznika III z 2 sierpnia 2026 roku na 2 grudnia 2027 roku. Kara za
+naruszenie obowiązków podmiotu stosującego może sięgnąć 15 milionów euro albo 3 procent światowego rocznego
+obrotu, a RODO obowiązuje równolegle w ramach odrębnej ścieżki egzekwowania.
 
-Praktyczna konsekwencja jest niewygodna dla każdego, kto taki produkt specyfikuje.
-Funkcjami, które czynią AI atrakcyjnym w rekrutacji, są ranking, filtrowanie i
-automatyczne odrzucenie poniżej progu, czyli dokładnie te zachowania, które regulacja
-ogranicza. System zaprojektowany najpierw pod przepustowość, a dopiero potem pod
-zgodność, będzie wymagał wyjęcia z niego tej przepustowości z powrotem.
+Praktyczna konsekwencja jest niewygodna dla każdego, kto specyfikuje taki produkt. Funkcje, które czynią AI
+atrakcyjną w rekrutacji, czyli ranking, filtrowanie i automatyczne odrzucanie poniżej progu, są tymi samymi
+zachowaniami, które regulacja ogranicza. System zaprojektowany najpierw pod kątem przepustowości, a dopiero
+później pod kątem zgodności, będzie wymagał późniejszego usunięcia z niego tej przepustowości.
 
-Pod problemem prawnym leży drugi, ponieważ model czytający CV wystawia ocenę z płynnym
-uzasadnieniem niezależnie od tego, czy dowód znajduje się w dokumencie, a osoba
-przeglądająca czterdzieste zgłoszenie tego dnia nie wyłapie tego jednego, które zostało
-wymyślone.
+Problem prawny ma też warstwę techniczną: model czytający CV wystawia ocenę z płynnym uzasadnieniem
+niezależnie od tego, czy dowód znajduje się w dokumencie, a osoba przeglądająca czterdzieste zgłoszenie
+danego dnia nie wychwyci tego jednego, które zostało zmyślone.
 
 ## Podejście
 
-Specyfikacja otwiera się trybami, w których system nigdy nie może pracować. Nie wolno mu
-odrzucić ani przyjąć zgłoszenia bez rekrutera, przewidywać płci, wieku ani narodowości z
-CV, próbować dopasować zanonimizowanych zgłoszeń do realnych osób, odrzucać
-automatycznie po progu punktowym, wysyłać kandydatowi czegokolwiek bez akceptacji ani
-redagować umowy o pracę. Spisanie tego na początku zamieniło dyskusję o zgodności w
-architekturę, ponieważ każdy zakaz nazywa ścieżkę kodu, która nie ma prawa istnieć.
+Specyfikacja zaczyna się od listy trybów, w których system nie może nigdy działać. Nie wolno mu odrzucić
+ani przyjąć zgłoszenia bez udziału rekrutera, przewidywać płci, wieku ani narodowości na podstawie CV,
+próbować dopasować zanonimizowanych zgłoszeń do rzeczywistych osób, odrzucać zgłoszeń automatycznie na
+podstawie progu punktowego, wysyłać kandydatowi czegokolwiek bez akceptacji ani redagować umowy o pracę.
+Spisanie tych zakazów na początku zamieniło dyskusję o zgodności w architekturę, ponieważ każdy zakaz
+wskazuje ścieżkę kodu, która nie może istnieć.
 
-Tryby dozwolone są następnie wyliczone w tabeli z jawnie odnotowaną bramką akceptacji
-przy każdym z nich. Parsowanie i walidacja anomalii nie mają bramki, bo wydobywają i
-flagują, nie dochodząc do wniosku. Punktowanie, dopracowane odpowiedzi i informacja
-zwrotna przy odmowie wymagają, żeby rekruter zaakceptował, poprawił albo odrzucił
-propozycję, zanim cokolwiek opuści system. Trzy wąskie wyjątki działające samodzielnie
-to potwierdzenie wpłynięcia zgłoszenia, wewnętrzne przypomnienia, które nigdy nie
-docierają do kandydata, oraz informacje o zmianie etapu, generowane jako szkice i
-wysyłane automatycznie wyłącznie tam, gdzie rekruter włączył to dla konkretnego
+Następnie tabela wymienia tryby dozwolone i przy każdym z nich jawnie odnotowuje bramkę akceptacji.
+Parsowanie i walidacja anomalii nie mają bramki, ponieważ wyodrębniają dane i oznaczają nieprawidłowości,
+nie dochodząc do żadnego wniosku. Punktowanie, dopracowane odpowiedzi i informacja zwrotna przy odmowie
+wymagają, aby rekruter zaakceptował, poprawił albo odrzucił propozycję, zanim cokolwiek opuści system.
+Tylko trzy wąskie wyjątki działają samodzielnie: potwierdzenie wpłynięcia zgłoszenia, wewnętrzne
+przypomnienia, które nigdy nie trafiają do kandydata, oraz informacje o zmianie etapu, które powstają jako
+szkice i są wysyłane automatycznie wyłącznie wtedy, gdy rekruter włączył tę opcję dla konkretnego
 ogłoszenia.
 
-Ugruntowanie egzekwuję mechanicznie, bo każde kryterium w ocenie niesie uzasadnienie i
-cytat dowodowy, a ten cytat musi być dosłownym fragmentem sparsowanego CV. Kwalifikacja
-wymyślona przez model nie przechodzi więc sprawdzenia zawierania się łańcucha znaków
-wewnątrz serwisu, zanim trafi do człowieka, który musiałby ją wychwycić. Sam parser
-zwraca strukturę walidowaną schematem, z ponowieniami przy niepowodzeniu walidacji, a
-osobny walidator flaguje anomalie ekstrakcji, takie jak dana kontaktowa albo data, które
-nie trzymają się kupy.
+Kod egzekwuje ugruntowanie ocen w sposób mechaniczny: każde kryterium oceny zawiera uzasadnienie i cytat
+dowodowy, a cytat ten musi być dosłownym fragmentem sparsowanego CV. Kwalifikacja zmyślona przez model nie
+przechodzi więc sprawdzenia zawierania się łańcucha znaków wewnątrz serwisu, zanim trafi do człowieka,
+który musiałby ją wychwycić. Sam parser zwraca strukturę walidowaną schematem, z ponowieniami w przypadku
+niepowodzenia walidacji, a osobny walidator oznacza anomalie ekstrakcji, takie jak dane kontaktowe albo
+daty, które są wewnętrznie niespójne.
 
-Nadzór ludzki niosą jednocześnie role i interfejs. Przeniesienie kandydata do etapu
-zatrudnienia albo odmowy wymaga roli partnerskiej w dostawcy tożsamości, tranzycje
-etapów przechodzą przez maszynę stanów zapisującą wpisy audytowe, a interfejs nie
-oferuje żadnego sposobu na masowe odrzucenie po wyniku, ponieważ interfejs, który czyni
-działanie zakazane wygodnym, prędzej czy później doczeka się jego wykonania.
+Role i interfejs wspólnie zapewniają nadzór człowieka: przeniesienie kandydata do etapu zatrudnienia albo
+odmowy wymaga roli partnerskiej w dostawcy tożsamości, przejścia między etapami są obsługiwane przez
+maszynę stanów zapisującą wpisy audytowe, a interfejs nie oferuje żadnej możliwości masowego odrzucenia
+zgłoszeń według wyniku, ponieważ interfejs, który ułatwia działanie zakazane, z czasem doprowadzi do jego
+wykonania.
 
-Audit log jest append-only w Postgresie, z hash-chainem, i rejestruje każdą inferencję
-razem z hashem wejścia, wersją promptu, modelem, wyjściem oraz tym, co rekruter z nim
-następnie zrobił. Retencja sięga co najmniej sześciu miesięcy zgodnie z artykułem 12, a
-sam log celowo trzymam wolny od nadmiarowych danych osobowych, żeby zapis nie stał się
-osobnym ryzykiem.
+Dziennik audytowy w PostgreSQL działa w trybie append-only z łańcuchem skrótów i rejestruje każdą
+inferencję wraz ze skrótem wejścia, wersją promptu, modelem, wynikiem oraz działaniem, które rekruter
+następnie podjął. Okres przechowywania wynosi co najmniej sześć miesięcy zgodnie z art. 26 ust. 6, a sam dziennik
+celowo nie zawiera nadmiarowych danych osobowych, aby zapis nie stał się odrębnym ryzykiem.
 
-Monitoring biasu jest kwartalny, idempotentny w obrębie kwartału, a jego progi ustalono,
-zanim ktokolwiek zobaczył wynik: korelacja z płcią powyżej 0,2 co do wartości
-bezwzględnej, dysproporcja pochodzenia powyżej 1,5 albo stosunek wskaźników zatrudnienia
-powyżej 1,5 podnosi flagę. Jednostką analizy jest jeden kanoniczny wynik na zgłoszenie,
-złączony po ocenie automatycznej, żeby kandydat oceniony dwukrotnie nie liczył się dwa
-razy. Wskaźniki nieograniczone są przycinane do typu kolumny z zachowaniem surowej
-wartości w notatce, co zapobiega sytuacji, w której patologiczny stosunek po cichu
-przelewa się w liczbę wyglądającą akceptowalnie.
+Monitoring stronniczości odbywa się raz na kwartał, jest idempotentny w obrębie kwartału, a jego progi
+ustalono, zanim ktokolwiek zobaczył wynik: flagę podnosi korelacja z płcią przekraczająca 0,2 co do wartości
+bezwzględnej, dysproporcja pochodzenia powyżej 1,5 albo stosunek wskaźników zatrudnienia powyżej 1,5.
+Jednostką analizy jest jeden kanoniczny wynik na zgłoszenie, złączony według oceny automatycznej, aby
+kandydat oceniony dwukrotnie nie był liczony podwójnie. Wskaźniki bez górnego ograniczenia są przycinane do
+zakresu typu kolumny, a surowa wartość zostaje zachowana w notatce, co zapobiega sytuacji, w której skrajny
+stosunek niepostrzeżenie zamienia się w liczbę wyglądającą na akceptowalną.
 
-Prawo do wyjaśnienia z artykułu 86 jest endpointem, a nie obietnicą. Kandydat dociera do
-niego bezpiecznym linkiem z maila i otrzymuje kryteria rubryki wraz z punktacją,
-uzasadnieniem i dowodem przy każdym z nich, końcowy etap i jego powód oraz dane
-kontaktowe do ścieżki ochrony danych, wyrenderowane na żądanie do PDF.
+Prawo do wyjaśnienia, o którym mowa w art. 86, ma postać osobnego punktu końcowego API. Kandydat dociera do
+niego przez bezpieczny odnośnik w wiadomości e-mail i otrzymuje kryteria rubryki wraz z punktacją,
+uzasadnieniem i dowodem dla każdego z nich, końcowy etap i jego przyczynę oraz dane kontaktowe do ścieżki
+ochrony danych, a całość może na żądanie zostać wygenerowana jako PDF.
 
-Podstawy prawne są zmapowane cel po celu, a nie założone. Zgłoszenie na konkretne
-stanowisko opiera się na działaniach przed zawarciem umowy, przechowywanie na potrzeby
-obrony przed roszczeniami na prawnie uzasadnionym interesie i jest ograniczone do
-sześciu miesięcy jako odczyt ostrożny, a baza talentów wymaga wyraźnej zgody, sięga
-najwyżej dwudziestu czterech miesięcy i odnawia zgodę automatycznie.
+Podstawy prawne przypisałem do każdego celu przetwarzania osobno. Zgłoszenie na konkretne stanowisko opiera
+się na działaniach podejmowanych przed zawarciem umowy, przechowywanie danych na potrzeby obrony przed
+roszczeniami opiera się na prawnie uzasadnionym interesie i jest ograniczone do sześciu miesięcy jako
+ostrożna interpretacja, a baza talentów wymaga wyraźnej zgody, obejmuje najwyżej dwadzieścia cztery
+miesiące i automatycznie występuje o odnowienie zgody.
 
 ## Rezultat
 
-System pracuje na współdzielonej infrastrukturze obok pozostałych aplikacji wewnętrznych
-grupy, z własnymi klientami w realmie, własnym schematem i tym samym wzorcem wdrożenia,
-który zespół utrzymania już zna. Oceny skutków wymagane przed produkcją, zarówno ta
-dotycząca ochrony danych, jak i ta dotycząca praw podstawowych, traktuję jako warunek
-uruchomienia, nie jako dokument wytwarzany po fakcie.
+System działa na współdzielonej infrastrukturze obok pozostałych aplikacji wewnętrznych grupy, z własnymi
+klientami w realmie Keycloak, własnym schematem bazy danych i tym samym wzorcem wdrożenia, który zespół
+utrzymania już zna. Oceny skutków wymagane przed wdrożeniem produkcyjnym, zarówno w zakresie ochrony
+danych, jak i praw podstawowych, traktuję jako warunek, który musi zostać spełniony przed uruchomieniem
+systemu.
 
-Koszt tego wszystkiego warto nazwać wprost. System obsługuje się wolniej niż taki, który
-filtruje automatycznie, a kolejka przeglądu musi mieć obsadę, żeby całość w ogóle
-działała. W zamian organizacja dostaje proces rekrutacyjny, w którym każdą decyzję
-wspartą przez AI da się odtworzyć, wyjaśnić kandydatowi i przekazać organowi nadzoru bez
-uprzedniego projektu naprawczego.
+Rozwiązanie ma swój koszt: system obsługuje się wolniej niż taki, który filtruje zgłoszenia automatycznie, a
+kolejka przeglądu musi mieć zapewnioną obsadę, aby całość mogła działać. W zamian organizacja otrzymuje
+proces rekrutacyjny, w którym każdą decyzję wspartą przez AI można odtworzyć, wyjaśnić kandydatowi i
+przekazać organowi nadzoru bez wcześniejszego projektu naprawczego.
 
 ## Wnioski
 
-Spisanie zakazów przed funkcjami to najbardziej wartościowa godzina w projekcie tego
-rodzaju. Zakaz jest twierdzeniem o kodzie, który nie ma prawa istnieć, i ogranicza
-projekt w sposób, w jaki zasada wyrażona jako wartość nigdy tego nie zrobi.
+W projekcie tego rodzaju lista zakazów powinna powstać przed listą funkcji. Zakaz jest twierdzeniem o
+kodzie, który nie może istnieć, i ogranicza projekt w sposób, w jaki nie ogranicza go zasada wyrażona jako
+wartość.
 
-Drugi wniosek brzmi tak, że warto opierać się na tych kontrolach zgodności, które
-sprawdzi maszyna. Nadzór ludzki, wyjaśnialność i niedyskryminację łatwo zadeklarować w
-dokumencie polityki i trudno wykazać podczas kontroli. Sprawdzenie zawierania się
-łańcucha, hash-chain i próg ustalony z góry zamieniają każde z tych zobowiązań w coś, co
-albo się utrzymuje, albo przewraca w sposób widoczny.
+Największą wiarygodność mają te mechanizmy zgodności, które może sprawdzić maszyna. Nadzór człowieka,
+wyjaśnialność i niedyskryminację łatwo zadeklarować w dokumencie polityki, a trudno wykazać podczas
+kontroli. Sprawdzenie zawierania się łańcucha znaków, łańcuch skrótów i próg ustalony z góry zamieniają
+każde z tych zobowiązań w mechanizm, który albo działa, albo zawodzi w sposób widoczny.

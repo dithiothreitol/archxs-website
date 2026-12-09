@@ -1,16 +1,20 @@
 ---
-title: "A geometry engine whose regression tests a human can actually review"
-summary: "How to build a domain engine for furniture panels where the correctness gate is a golden test somebody will really read, instead of a diff of transformation matrices that gets approved unread."
+title: "A geometry engine with regression tests a reviewer can read"
+summary: "In a domain engine for furniture panels, the correctness gate consists of golden tests that a reviewer can read, replacing diffs of transformation matrices that are approved without being read."
+seoTitle: "Readable golden tests for a furniture panel engine"
+seoDescription: "The case shows how to write golden tests for a geometry engine that a reviewer can read, and why the project file stores only the design intent."
 sector: "Own products, domain engine"
 period: "2026"
+date: "2026-08-08"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Correctness gate"
-    value: "Golden tests, never regenerated in CI"
+    value: "Golden tests that CI never regenerates"
   - label: "Engine contract"
-    value: "Intent stored, geometry always recomputed"
+    value: "Intent is stored, geometry is always recomputed"
   - label: "State"
-    value: "Early phase, engine and gate in place"
+    value: "Early phase, engine and gate in operation"
 capabilities:
   - "Software delivery"
   - "Business processes"
@@ -31,74 +35,75 @@ draft: true
 
 ## Context
 
-Formatka is my own product, in an early phase: a web and mobile application for designing
-furniture out of board panels. Parametric modules are assembled into a fitted unit, the
-engine derives the panel sizes with edge banding and grain direction as Polish carpentry
-practice requires, the cutting is optimised for guillotine saws, and the output is a sheet a
-workshop can quote from plus an assembly guide.
+Formatka is my own product in an early phase of development: a web and mobile application for designing
+furniture made from board panels. The user assembles a fitted unit from parametric modules, and the engine
+derives panel dimensions with edge banding and grain direction according to Polish carpentry practice,
+optimises the cutting plan for guillotine saws and produces a cut list from which a workshop can prepare
+a quotation, together with an assembly guide.
 
 ## Problem
 
-The visible product is an editor. The real product is an engine: a module description in,
-a set of panels with dimensions, edges, grain, joints, hardware and machining operations out.
-Everything a user ends up paying for, boards ordered, cuts made, holes drilled, is derived
-from that computation, and an error in it is not a rendering glitch. It is a panel cut two
-millimetres short, which in furniture means scrap.
+The visible product is the editor, while the actual product is the engine, which derives from a module
+description a set of panels with dimensions, edge banding, grain, joints, hardware and machining
+operations. Everything the user ultimately pays for, namely the boards ordered, the cuts made and the
+holes drilled, follows from that computation. An error in it goes beyond the presentation layer and
+produces, for example, a panel two millimetres short, which in furniture making is scrap.
 
-That makes regression testing the whole game, and it is where this kind of project usually
-fails quietly. The natural golden test compares the engine's output structure, which for a
-door front means a transform such as rotate ninety about x, ninety about z, positioned at
-598, 0, 2. A human reviewing a diff of those numbers cannot tell a correct change from a
-wrong one. So the diff gets approved because the tests are red and the deadline is real, and
-from that moment the gate is decorative.
+Regression tests therefore determine the value of the whole product, and this is where projects
+of this kind often fail without anyone noticing. A typical golden test compares the structure of the
+engine's output, which for a door front means a transformation such as a rotation of ninety degrees about
+the x axis, a rotation of ninety degrees about the z axis and a position of (598, 0, 2). A reviewer
+looking at differences in such numbers cannot tell a correct change from a wrong one, and so approves it
+in order to restore passing tests before an approaching deadline, and from that moment the gate serves
+only a decorative function.
 
 ## Approach
 
-I made the expected output readable. Alongside the transform, every golden file records the
-axis-aligned bounding box of each panel: x from 2 to 598, y from minus 18 to 0, z from 2 to
-718. A person checks that by eye in about five seconds, and knows immediately whether a panel
-just moved through the carcass. The machine compares the transform, the human reviews the
-bounding box, and the same file serves both. Missing hardware and a machining operation that
-landed on the wrong side of the client-versus-workshop split are recorded in the same file,
-because they are errors of the same weight as a wrong dimension and must go red the same way.
+I recorded the expected output in a form that a person can read. Alongside the transformation, every
+golden file records the axis-aligned bounding box of each panel, for example x from 2 to 598, y from minus
+18 to 0 and z from 2 to 718. A reviewer checks such an entry by eye in about five seconds and sees at once
+whether a panel has moved through the carcass. The machine compares the transformation and the person
+reviews the bounding box, with the same file serving both. The same file also records missing hardware
+and machining operations assigned to the wrong side of the split between client and workshop, because
+these are errors of the same weight as a wrong dimension and should cause a test failure in the same way.
 
-CI never regenerates the golden files, because updating them is an explicit local command whose output a
-person reviews, which is the only arrangement under which a golden test means anything;
-regeneration in CI turns the gate into a stamp that records whatever the code currently does.
+The CI pipeline never regenerates the golden files. Updating them requires a deliberately run local
+command whose output somebody reviews, because only under that arrangement does a golden test retain its
+meaning, and regeneration in CI would turn the gate into a stamp that records whatever the code currently
+does.
 
-The data contract was decided early and written down as a decision record. The project file
-stores intent only, layouts and modules, plus snapshots of the catalogues used. Panels and
-features are never stored, they are the engine's result, recomputed every time. That removes
-a whole class of defect, since stored geometry and recomputed geometry cannot drift apart,
-and it means an old project benefits from an engine fix instead of preserving the bug it was
-saved with. The domain types live in one Zod schema shared by the web application, the mobile
-application and the engine, so there is one definition of what a panel is rather than three
-that agree for a while.
+I settled the data contract at an early stage and recorded it in the decision register. The project file
+stores only the intent, that is the layouts and modules, together with snapshots of the catalogues used.
+Panels and their features are never stored, because they are the engine's output and are computed afresh
+every time. This removes a whole class of defects, since stored and computed geometry cannot become
+inconsistent, and an old project benefits from a fix in the engine instead of preserving the defect it
+was saved with. The domain types are defined in one Zod schema shared by the web application, the mobile
+application and the engine, so there is one definition of a panel instead of three that remain consistent
+for a while.
 
-The AI track planned after the wedge follows the same rule as the rest of the practice: a
-photograph of a room and a description produce furnishing variants, and those variants are
-always renders of the parametric model with styling applied, never generated imagery. A
-picture a user cannot then turn into a cut list is a picture that wastes their afternoon.
+The AI module, planned for the stage after the initial release, follows the same rule as the rest of my
+work. A photograph of a room and a description yield furnishing variants, and each variant is a render of
+the parametric model with styling applied and never an image generated by a model. A picture that the
+user cannot subsequently turn into a cut list has no practical value to them.
 
 ## Outcome
 
-The engine, the geometry package, the schema and the golden gate exist and run in CI, with a
-test suite of a couple of thousand assertions and decision records covering the coordinate
-system, the panel-face UV convention, the engine contract and the split of operations between
-what a client does and what a workshop does. There is no release yet, and the case study is
-here for the method rather than for the milestone.
+The engine, the geometry package, the schema and the golden-test gate exist and run in CI. The test suite
+comprises about two thousand assertions, and the decision records cover the coordinate system, the UV
+convention on panel faces, the engine contract and the split of operations between client and workshop.
+The product has not yet been released, and this case study is concerned above all with the method.
 
-The cost of the intent-only contract is honest to state: every open of a project is a
-recomputation, and a change to the engine changes old projects. That is the intended
-behaviour, and it means engine changes need the same review discipline as a migration.
+The intent-only contract has its cost: every opening of a project requires a recomputation, and a change
+in the engine changes old projects. This is intended behaviour, and it means that changes to the engine
+require the same review discipline as a data migration.
 
 ## What it taught me
 
-A test gate is only as good as a reviewer's ability to disagree with it. If the expected
-values are unreadable, the review degenerates into approving whatever the code produced, and
-the suite goes from evidence to ritual without anyone deciding to let it. Making the expected
-output legible to a human was a small engineering cost and it is the reason the gate works.
+The value of a test gate depends on whether a reviewer is able to disagree with it. If the expected values
+are unreadable, review comes down to approving whatever the code produced, and the test suite turns from
+evidence into ritual although nobody decided that it should. Recording the expected output in a form
+legible to a person took little effort, and it is the reason this gate works.
 
-The second lesson is that storing derived data is a decision, not a default. Store the
-intent, recompute the rest, and the question "why does this project disagree with the engine"
-stops existing.
+Storing derived data should be a deliberate design decision and should not follow from default settings.
+When a project stores the intent and everything else is computed afresh, the question of why a saved
+project disagrees with the engine does not arise at all.

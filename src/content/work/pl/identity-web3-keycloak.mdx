@@ -1,12 +1,16 @@
 ---
 title: "Logowanie podpisem kryptograficznym bez rezygnacji z korporacyjnego IdP"
-summary: "Jak dopuścić uwierzytelnianie podpisem Ethereum, nie tracąc ról, MFA, audytu i federacji, które daje dostawca tożsamości klasy korporacyjnej."
+summary: "Uwierzytelnianie podpisem Ethereum dodałem do Keycloaka tak, aby zachować role, MFA, audyt i federację, które zapewnia dostawca tożsamości klasy korporacyjnej."
+seoTitle: "Logowanie portfelem Ethereum w Keycloaku przez SPI"
+seoDescription: "Opisuję, jak własne SPI Keycloaka dodają logowanie podpisem EIP-191 bez drugiego rejestru użytkowników, z zachowaniem MFA, passkeys, ról i federacji."
 sector: "Produkty własne, open source"
 period: "2025–2026"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Zakres rozszerzenia"
-    value: "Własne SPI, nie konfiguracja"
+    value: "Własne SPI zamiast konfiguracji"
   - label: "Część kliencka"
     value: "Publikowany pakiet npm (MIT)"
   - label: "Powtarzalność"
@@ -30,67 +34,74 @@ order: 16
 
 ## Kontekst
 
-Kilka produktów własnych miało ten sam wymóg: użytkownik loguje się portfelem EVM, podpisem
-kryptograficznym, bez hasła. Te same produkty potrzebują jednocześnie wszystkiego, co daje dostawca
-tożsamości klasy korporacyjnej, ról, drugiego czynnika, audytu logowań, federacji z zewnętrznymi IdP
-i jednego miejsca, w którym można komuś odebrać dostęp.
+Kilka moich produktów miało ten sam wymóg: użytkownik loguje się portfelem EVM za pomocą podpisu
+kryptograficznego, bez hasła. Te same produkty potrzebują jednocześnie wszystkiego, co zapewnia dostawca
+tożsamości klasy korporacyjnej, czyli ról, drugiego czynnika, audytu logowań, federacji z zewnętrznymi
+dostawcami tożsamości oraz jednego miejsca, w którym można odebrać dostęp.
 
 ## Problem
 
-Podpis Ethereum i klasyczny IdP opisują tożsamość inaczej. W pierwszym modelu tożsamością jest klucz
-i nie ma nikogo, kto ją potwierdza. W drugim tożsamością jest konto w rejestrze, którym ktoś
-administruje. Zszycie ich konfiguracją jest niemożliwe, bo Keycloak nie zna pojęcia „posiadacz adresu,
-który udowodnił kontrolę nad kluczem prywatnym".
+Podpis Ethereum i klasyczny dostawca tożsamości (IdP) opisują tożsamość w odmienny sposób. W pierwszym
+modelu tożsamością jest klucz, którego nikt nie poświadcza, a w drugim konto w rejestrze, którym ktoś
+administruje. Połączenie obu modeli samą konfiguracją jest niemożliwe, ponieważ Keycloak nie zna pojęcia
+„posiadacz adresu, który udowodnił kontrolę nad kluczem prywatnym”.
 
-Oczywiste obejście to postawić własny serwis autoryzacyjny obok Keycloaka: on weryfikuje podpisy
-i wydaje własne tokeny, Keycloak obsługuje resztę. Odrzuciłem ten wariant, bo dwa serwisy wydające tożsamość to dwa rejestry użytkowników, dwie ścieżki audytu i dwa miejsca, w których trzeba odebrać
-dostęp, a w trakcie incydentu liczy się dokładnie to, że jest jedno. Kosztem tej decyzji było pisanie
-kodu w Javie wewnątrz Keycloaka zamiast konfigurowania gotowego providera.
+Rozważałem uruchomienie obok Keycloaka osobnego serwisu autoryzacyjnego, który weryfikowałby podpisy
+i wydawał własne tokeny, pozostawiając resztę Keycloakowi. Odrzuciłem ten wariant, ponieważ dwa serwisy
+wydające tożsamość oznaczają osobne rejestry użytkowników, osobne ścieżki audytu i więcej niż jedno
+miejsce, w którym trzeba odebrać dostęp, a w trakcie incydentu decydujące znaczenie ma to, że takie
+miejsce jest jedno. Kosztem tej decyzji było pisanie kodu w Javie wewnątrz Keycloaka zamiast
+konfigurowania gotowego dostawcy.
 
 ## Podejście
 
-Rozszerzyłem Keycloak 26.x własnymi SPI tak, żeby podpis był po prostu kolejnym sposobem
-uwierzytelnienia w tym samym realmie. `Web3Authenticator` prowadzi przepływ challenge-response zgodnie
-z EIP-191, `Web3CredentialProvider` trzyma powiązanie konta z adresem. Nonce ma TTL, bez tego raz
-przechwycony podpis pozostaje bezterminowym biletem wejścia.
+Rozszerzyłem Keycloak 26.x o własne SPI, dzięki czemu podpis stał się kolejną metodą uwierzytelnienia
+w tym samym realmie. Komponent `Web3Authenticator` prowadzi przepływ typu challenge-response zgodnie
+z EIP-191, a `Web3CredentialProvider` przechowuje powiązanie konta z adresem. Jednorazowy kod (nonce) ma
+ograniczony czas ważności, ponieważ bez tego raz przechwycony podpis pozostawałby bezterminową
+przepustką.
 
-Reszta wynika z tego, że tożsamość została w jednym miejscu. Moduł OTP jako drugi czynnik i passkeys
-(webauthn4j) działają dla kont podpisowych tak samo jak dla pozostałych. RBAC, mapowanie roszczeń
-i federacja pozostają konfiguracją Keycloaka, a nie kodem do napisania jeszcze raz. Warstwę prezentacji
-stanowią własne szablony FreeMarker. Stos: Java 17, web3j, BouncyCastle, wdrożenie w Dockerze
-z opisanymi procedurami operacyjnymi, SPI, którego nie da się odtworzyć na czystym środowisku, jest
-długiem, nie funkcją.
+Pozostałe właściwości wynikają z tego, że tożsamość pozostała w jednym miejscu. Moduł OTP jako drugi
+czynnik i klucze dostępu (passkeys, webauthn4j) działają dla kont podpisowych tak samo jak dla pozostałych
+kont. Kontrola dostępu oparta na rolach (RBAC), mapowanie roszczeń i federacja pozostają konfiguracją
+Keycloaka i nie wymagają ponownego pisania kodu, a warstwę prezentacji tworzą własne szablony FreeMarker.
+Rozszerzenia są napisane w Javie 17 z bibliotekami web3j i BouncyCastle i wdrażane w Dockerze zgodnie
+z opisanymi procedurami operacyjnymi, ponieważ SPI, którego nie da się odtworzyć w czystym środowisku,
+staje się długiem technicznym.
 
-Po stronie klienta problem był odwrotny. Aplikacja webowa oczekuje portfela zgodnego z EIP-1193,
-a portfel jest zarządzany przez IdP (embedded, custodial), nie przez rozszerzenie w przeglądarce. Stąd
-publikowany pakiet npm `@archxs/keycloak-wagmi` na licencji MIT: connector wagmi v3, który wobec
-aplikacji wygląda jak zwykły portfel, a pod spodem korzysta z sesji Keycloaka. Obsługuje też ERC-4337,
-czyli konta jako smart kontrakty.
+Po stronie klienta problem miał odwrotny charakter, ponieważ aplikacja webowa oczekuje portfela zgodnego
+z EIP-1193, podczas gdy w tym przypadku portfel nie pochodzi z rozszerzenia przeglądarki, ponieważ jako
+portfel osadzony i powierniczy jest zarządzany przez IdP. Dlatego opublikowałem na licencji MIT pakiet npm `@archxs/keycloak-wagmi`,
+czyli konektor wagmi v3, który wobec aplikacji zachowuje się jak zwykły portfel, a wewnętrznie korzysta
+z sesji Keycloaka. Pakiet obsługuje również ERC-4337, czyli konta zrealizowane jako smart kontrakty.
 
-W aplikacji mobilnej nie skracałem drogi: Authorization Code z PKCE S256 przez `expo-auth-session`,
-tokeny w `expo-secure-store`, dedykowany klient publiczny, powrót deep linkiem.
+W aplikacji mobilnej zastosowałem pełny przepływ Authorization Code z PKCE S256 przez
+`expo-auth-session`, z tokenami przechowywanymi w `expo-secure-store`, dedykowanym klientem publicznym
+i powrotem do aplikacji przez deep link.
 
-Osobną decyzją były fizyczne granice bezpieczeństwa. Jeden z produktów dostał dedykowaną instancję Keycloaka
-i izolowaną sieć Dockera, żeby backend jednego systemu nie widział kontenerów drugiego. Współdzielony
-IdP jest oszczędnością do chwili, w której staje się wspólnym promieniem rażenia.
+Podjąłem też osobną decyzję w sprawie fizycznych granic bezpieczeństwa: jeden z produktów otrzymał
+dedykowaną instancję Keycloaka i izolowaną sieć Dockera, aby backend jednego systemu nie miał dostępu
+do kontenerów drugiego. Współdzielony IdP przynosi oszczędności, ale zarazem rozszerza skutki incydentu
+na wszystkie systemy, które z niego korzystają.
 
 ## Rezultat
 
-Powstały własne SPI zamiast konfiguracji, a to samo podejście zostało powtórzone w drugim, niezależnym
-systemie, z odrębnymi realmami i providerami w repozytorium. To rozstrzyga, że nie był to jednorazowy
-eksperyment. Warstwa kliencka jest publiczna jako pakiet npm na licencji MIT. Repozytoria:
-[github.com/dithiothreitol](https://github.com/dithiothreitol).
+Rozwiązanie opiera się na własnych SPI, a to samo podejście zostało powtórzone w drugim, niezależnym
+systemie, z odrębnymi realmami i dostawcami w repozytorium, co pokazuje, że nie był to jednorazowy
+eksperyment. Warstwa kliencka jest publicznie dostępna jako pakiet npm na licencji MIT, a repozytoria
+znajdują się pod adresem [github.com/dithiothreitol](https://github.com/dithiothreitol).
 
-Ograniczenie warto nazwać wprost: własne SPI wiąże się z wersją Keycloaka. Każdy upgrade jest testem
-kompatybilności, nie podmianą obrazu. Ostatni, do 26.7, potwierdził, że to koszt cykliczny, a nie
-jednorazowy.
+Własne SPI ma jednak istotne ograniczenie, ponieważ wiąże rozwiązanie z wersją Keycloaka, więc każda
+aktualizacja wymaga testu kompatybilności i nie sprowadza się do wymiany obrazu. Ostatnia aktualizacja,
+do wersji 26.7, potwierdziła, że jest to koszt cykliczny.
 
 ## Wnioski
 
-Kiedy pojawia się nowy sposób uwierzytelniania, podpis, passkey, cokolwiek następne, pytaniem nie
-jest, czy da się go obsłużyć, ale gdzie ma mieszkać tożsamość. Postawienie drugiego serwisu obok IdP
-jest szybsze o tygodnie i płaci się za to przy pierwszym audycie albo pierwszym odbieraniu dostępu.
+Gdy pojawia się nowa metoda uwierzytelniania, czy to podpis, czy passkey, czy kolejna technologia,
+rozstrzygające pytanie dotyczy tego, gdzie ma być utrzymywana tożsamość. Uruchomienie drugiego serwisu
+obok IdP skraca wdrożenie o kilka tygodni, a koszt tej decyzji ujawnia się przy pierwszym audycie albo
+przy pierwszym odbieraniu dostępu.
 
-Drugi wniosek dotyczy wyboru platformy tożsamości. Jej rozszerzalność jest kryterium, którego prawie
-nikt nie testuje przed zakupem, bo sprawdza się dopiero wtedy, gdy trzeba dodać czynnik, którego
-dostawca nie przewidział.
+Przy wyborze platformy tożsamości jej rozszerzalność jest kryterium, którego prawie nikt nie sprawdza
+przed zakupem, ponieważ ujawnia się ono dopiero wtedy, gdy trzeba dodać czynnik uwierzytelniania
+nieprzewidziany przez dostawcę.

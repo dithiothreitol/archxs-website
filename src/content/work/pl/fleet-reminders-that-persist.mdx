@@ -1,18 +1,22 @@
 ---
-title: "Ewidencja floty, której przypomnienia nie odpuszczają"
-summary: "Jak zbudować obsługę pojazdów wokół powiadomienia ponawianego do czasu, aż odczyt naprawdę dotrze, i dlaczego granicę audytu poprowadziłem tak, żeby celowo wykluczyć z niej mechanikę powiadomień."
+title: "Ewidencja floty z przypomnieniami ponawianymi do skutku"
+seoTitle: "System zarządzania flotą samochodów służbowych"
+summary: "Zbudowałem obsługę pojazdów służbowych wokół monitu ponawianego do chwili, gdy kierowca poda odczyt licznika, a granicę audytu poprowadziłem tak, aby celowo wykluczyć z niej mechanikę powiadomień."
+seoDescription: "Studium pokazuje, jak ponawiane monity, outbox z jednokrotnym dostarczeniem i świadomie wyznaczona granica audytu porządkują ewidencję floty."
 sector: "Grupa produkcyjna, flota pojazdów"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Monity o przebieg"
-    value: "Ponawiane, dopóki kierowca nie poda odczytu"
+    value: "Ponawiane, dopóki kierowca nie poda odczytu licznika"
   - label: "Skan terminów"
-    value: "Progi 30, 14 i 7 dni przed upływem"
+    value: "Progi 30, 14 i 7 dni przed upływem terminu"
   - label: "Wysyłka"
-    value: "Outbox z dostarczeniem exactly-once, nigdy z requestu HTTP"
+    value: "Outbox z jednokrotnym dostarczeniem, poza ścieżką obsługi żądania HTTP"
   - label: "Granica audytu"
-    value: "Wyłącznie zmiany stanu domenowego, mechanika powiadomień świadomie poza"
+    value: "Wyłącznie zmiany stanu domenowego, z mechaniką powiadomień celowo poza nią"
 capabilities:
   - "Procesy biznesowe"
   - "Wytwarzanie oprogramowania"
@@ -30,85 +34,78 @@ order: 20
 
 ## Kontekst
 
-Grupa produkcyjna prowadzi flotę samochodów służbowych rozproszoną po lokalizacjach i
-kierowcach. Odnowienia ubezpieczeń, przeglądy techniczne, terminy leasingowe i okna
-serwisowe pilnowały się w kalendarzu tej osoby, której akurat przypadły, usterki
-zgłaszano telefonem albo mailem, a nikt nie potrafił powiedzieć, kto co zmienił.
+Grupa produkcyjna prowadzi flotę samochodów służbowych rozproszoną między lokalizacjami i kierowcami.
+Odnowienia ubezpieczeń, przeglądy techniczne, terminy leasingowe i okna serwisowe były pilnowane w
+kalendarzach osób, którym akurat przypisano te sprawy, usterki zgłaszano telefonicznie albo pocztą
+elektroniczną, a nikt nie potrafił ustalić, kto i co zmienił.
 
 ## Problem
 
-Ciekawa trudność w oprogramowaniu flotowym nie leży w modelu danych, który jest prosty,
-ani w przypomnieniach, które wyśle dowolny scheduler. Leży w tym, że wartość całego
-systemu opiera się na odczycie, który człowiek musi wpisać, stojąc przy samochodzie, a
-ten człowiek ma swoje zajęcia.
+Model danych oprogramowania flotowego jest prosty, a przypomnienia może wysyłać dowolny harmonogram zadań.
+Trudność polega na tym, że wartość całego systemu zależy od odczytu, który człowiek musi wpisać, stojąc przy
+samochodzie, a ta osoba ma w tym czasie inne obowiązki.
 
-Monit o przebieg wysłany raz i zapomniany produkuje ewidencję pewną siebie i błędną.
-Interwały serwisowe liczą się z przebiegu, więc brakujący odczyt nie zostawia po prostu
-luki; po cichu przesuwa każdą datę pochodną, a system dalej wystawia wiarygodnie
-wyglądające okna serwisowe oparte na liczbie sprzed sześciu tygodni.
+Monit o przebieg wysłany raz i pozostawiony bez kontynuacji prowadzi do ewidencji, która sprawia wrażenie
+rzetelnej, a zawiera błędy. Interwały serwisowe są liczone na podstawie przebiegu, więc brakujący odczyt
+pozostawia lukę i jednocześnie niepostrzeżenie przesuwa każdą datę pochodną, a system nadal wyznacza
+wiarygodnie wyglądające okna serwisowe na podstawie liczby sprzed sześciu tygodni.
 
 ## Podejście
 
-Monity ponawiają się do skutku, a ta jedna decyzja kształtuje resztę architektury,
-ponieważ powiadomienie, które ponawia, potrzebuje miejsca na zapis, ile razy poszło i
-kiedy, oraz ścieżki wysyłki, która nie potrafi wysłać dwa razy.
+Monity są ponawiane do skutku i ta jedna decyzja kształtuje resztę architektury, ponieważ ponawiane
+powiadomienie potrzebuje miejsca, w którym zapisuje się, ile razy i kiedy zostało wysłane, oraz ścieżki
+wysyłki, która nie może wysłać wiadomości dwukrotnie.
 
-Wszystko, co ma efekt zewnętrzny, wychodzi przez outbox opróżniany przez zaplanowany
-proces pobierający wiersze z pominięciem zablokowanych, co daje dostarczenie
-exactly-once i wyprowadza wysyłkę ze ścieżki żądania. Request HTTP wysyłający maila
-bezpośrednio prędzej czy później wyśle dwa, a żadna staranność w handlerze tego nie
-powstrzyma.
+Wszystkie operacje o skutkach zewnętrznych przechodzą przez outbox opróżniany przez zaplanowany proces,
+który pobiera wiersze z pominięciem wierszy zablokowanych, co zapewnia dostarczenie typu exactly-once i
+wyprowadza wysyłkę ze ścieżki obsługi żądania. Żądanie HTTP, które wysyła wiadomość e-mail bezpośrednio, z
+czasem wyśle ją dwukrotnie i żadna staranność w kodzie obsługi żądania temu nie zapobiegnie.
 
-Terminy skanuję na progach trzydziestu, czternastu i siedmiu dni, z zapisanym per
-pozycja progiem już zgłoszonym, dzięki czemu skan jest idempotentny, a nie drugą falą
-tego samego ostrzeżenia. Terminy serwisu proponuję wewnątrz okien interwałowych
-producenta, a zgłoszenie usterki wraca do kierowcy automatyczną odpowiedzią
-potwierdzającą przyjęcie oraz to, kiedy i gdzie naprawa jest umówiona.
+Terminy skanuję przy progach trzydziestu, czternastu i siedmiu dni, a dla każdej pozycji zapisuję próg, o
+którym już powiadomiono, dzięki czemu skan jest idempotentny i nie wysyła ponownie tego samego ostrzeżenia.
+Terminy serwisowe proponuję w obrębie okien interwałowych producenta, a na zgłoszenie usterki kierowca
+otrzymuje automatyczną odpowiedź, która potwierdza przyjęcie zgłoszenia oraz podaje termin i miejsce
+umówionej naprawy.
 
-Granica audytu to miejsce, w którym ten projekt podjął swoją najmniej oczywistą decyzję.
-Każda mutacja stanu domenowego pisze do append-only logu z hash-chainem per encja i nie
-istnieje ścieżka zapisu omijająca ten log. Mechanika powiadomień stoi świadomie poza tą
-granicą: liczniki ponowień, znaczniki ostatniej wysyłki i zgłoszone progi nie są
-audytowane, ponieważ źródłem prawdy o tym, co faktycznie poszło, są outbox i rekordy
-powiadomień ze swoimi statusami i kluczami idempotencji. Audytowanie obu wyprodukowałoby
-dwie relacje z tego samego zdarzenia, które z czasem się rozjadą, a uzasadnienie jest
-wpisane do rekordu decyzyjnego, zamiast czekać, aż ktoś odkryje je ponownie. Mutacje
-wykonane przez samą automatyzację audytuję pod aktorem systemowym, więc zmiana
-automatyczna jest przypisywalna tak samo jak ludzka.
+Wyznaczenie granicy audytu było najmniej oczywistą decyzją w tym projekcie. Każda zmiana stanu domenowego
+jest zapisywana w dzienniku typu append-only z łańcuchem skrótów prowadzonym dla każdej encji i nie istnieje
+ścieżka zapisu, która by ten dziennik omijała. Mechanika powiadomień znajduje się celowo poza tą granicą:
+liczniki ponowień, znaczniki ostatniej wysyłki i zapisane progi nie podlegają audytowi, ponieważ źródłem
+prawdy o tym, co faktycznie wysłano, są outbox i rekordy powiadomień wraz z ich statusami i kluczami
+idempotencji. Audytowanie obu warstw prowadziłoby do dwóch zapisów tego samego zdarzenia, które z czasem
+stałyby się niespójne, a uzasadnienie tej decyzji zostało wpisane do rejestru decyzji architektonicznych,
+aby nikt nie musiał go odkrywać ponownie. Zmiany wykonywane przez samą automatyzację są audytowane pod
+aktorem systemowym, więc zmianę automatyczną można przypisać tak samo jak zmianę wykonaną przez człowieka.
 
-System proponuje i nigdy nie konkluduje. Przypomina, sugeruje termin i redaguje treść, a
-nie zamyka zgłoszenia, nie kasuje danych i nie wysyła niczego wiążącego bez człowieka.
-Automatyczna odpowiedź do kierowcy potwierdza fakt, zamiast podejmować decyzję.
+System wyłącznie proponuje działania i nigdy samodzielnie niczego nie rozstrzyga: przypomina, sugeruje
+termin i redaguje treść, natomiast zamknięcie zgłoszenia, usunięcie danych i wysłanie czegokolwiek
+wiążącego wymagają udziału człowieka. Automatyczna odpowiedź do kierowcy jedynie potwierdza fakt przyjęcia
+zgłoszenia.
 
-Panel kierowcy projektowałem najpierw na telefon, trzymany w jednej ręce, w ostrym
-słońcu, przy słabym zasięgu, ze zdjęciami licznika i usterek robionymi wprost z aparatu.
-Natywna aplikacja androidowa doszła później z jednego tylko powodu, jakim jest to, że
-powiadomienia push nie docierają do panelu webowego, i dubluje ten panel, zamiast go
-zastępować, więc trasy webowe pozostają pełnym zakresem, a zmiana w jednym oznacza
-sprawdzenie drugiego.
+Panel kierowcy zaprojektowałem przede wszystkim na telefon trzymany w jednej ręce, w ostrym słońcu i przy
+słabym zasięgu, ze zdjęciami licznika i usterek wykonywanymi bezpośrednio aparatem. Natywną aplikację na
+Androida dodałem później z jednego powodu, którym jest brak powiadomień push w panelu internetowym.
+Aplikacja ta powiela panel internetowy i go nie zastępuje, więc trasy internetowe pozostają pełnym zakresem
+funkcji, a zmiana w jednym kanale wymaga sprawdzenia drugiego.
 
-Anty-cele są spisane wprost: magazyn, telematyka, integracja z ERP, SMS, raportowanie
-analityczne, wypożyczalnia i automatyczne faktury stoją poza zakresem, a zadanie
-dryfujące w którąkolwiek z tych stron zatrzymuje się po potwierdzenie. Kiedy natywna
-aplikacja przeszła z anty-celu do zakresu, ta zmiana została zapisana jako decyzja z
-uzasadnieniem, a nie wchłonięta po cichu.
+Zakres wykluczony jest spisany jawnie: magazyn, telematyka, integracja z ERP, SMS, raportowanie analityczne,
+wypożyczalnia pojazdów i automatyczne fakturowanie pozostają poza zakresem, a zadanie zmierzające w
+którąkolwiek z tych stron zostaje wstrzymane do czasu potwierdzenia. Gdy natywna aplikacja przeszła z listy
+wykluczeń do zakresu, zmianę tę zapisano jako decyzję wraz z uzasadnieniem.
 
 ## Rezultat
 
-Flota staje się jednym źródłem prawdy o autach, ich terminach, przebiegach, historii
-serwisowej, szkodach, oponach i dokumentach, z panelem administracyjnym i panelem
-kierowcy w tej samej aplikacji oraz dostępem egzekwowanym w API, a nie w interfejsie,
-dzięki czemu kierowca widzi własne auto, a nie całą flotę.
+Moduł floty staje się jednym źródłem prawdy o samochodach, ich terminach, przebiegach, historii serwisowej,
+szkodach, oponach i dokumentach. Panel administracyjny i panel kierowcy działają w tej samej aplikacji, a
+dostęp jest egzekwowany po stronie API, dzięki czemu kierowca widzi wyłącznie własny samochód.
 
 ## Wnioski
 
-Decyzja o tym, czego nie audytować, jest aktem projektowym w takim samym stopniu jak
-decyzja o tym, co audytować. Dwa niezależne zapisy tego samego zdarzenia wyglądają na
-skrupulatność, a zachowują się jak usterka, bo kiedyś się rozejdą i nikt nie będzie
-wiedział, któremu wierzyć.
+Decyzja o tym, czego nie audytować, jest decyzją projektową w takim samym stopniu jak decyzja o tym, co
+audytować. Dwa niezależne zapisy tego samego zdarzenia sprawiają wrażenie skrupulatności, ale z czasem
+stają się niespójne i nikt nie wie, któremu z nich wierzyć.
 
-Drugi wniosek dotyczy niezawodności na styku systemu i człowieka. Trudna część obsługi
-floty polega na wydobyciu liczby od kogoś, kto stoi na parkingu; policzenie daty serwisu
-jest przy tym drobiazgiem. Projekt traktujący to jako problem dostarczenia, z
-ponowieniami, idempotencją i zapisem tego, co poszło, wykonuje właściwą pracę tego
-produktu.
+Kolejna obserwacja dotyczy niezawodności na styku systemu i człowieka. Trudność w obsłudze floty polega na
+uzyskaniu liczby od osoby stojącej na parkingu, a wyliczenie daty serwisu jest w porównaniu z tym zadaniem
+proste. Projekt, który traktuje uzyskanie odczytu jako problem dostarczenia, z ponowieniami, idempotencją i
+zapisem wysłanych wiadomości, realizuje główne zadanie tego produktu.

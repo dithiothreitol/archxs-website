@@ -1,18 +1,22 @@
 ---
 title: "Building a project tool by deciding what it will never contain"
-summary: "How to replace a commercial project and CRM product with an internal module, when the decision that makes the build viable is the list of features deliberately excluded for good rather than postponed."
-sector: "Manufacturing group, project delivery and CRM"
+seoTitle: "Build versus buy for a project and CRM tool"
+summary: "I replaced a commercial project management and CRM product with an internal module, and the build became viable through a list of features excluded for good, each with its reason recorded."
+seoDescription: "This case study shows how a list of permanently excluded features made it viable to replace a commercial project and CRM tool with an internal module."
+sector: "Manufacturing group, project management and CRM"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Scope decision"
-    value: "Benchmarked feature by feature against the incumbent product"
+    value: "Compared feature by feature with the incumbent product"
   - label: "Permanently excluded"
     value: "Chat and absence management, with the reasons recorded"
   - label: "Process metrics"
-    value: "Flow metrics computed from append-only state transitions"
-  - label: "Reuse"
-    value: "Audit chain, identity, component library and AI layer from the platform"
+    value: "Flow metrics computed from an append-only record of state transitions"
+  - label: "Reused"
+    value: "Audit chain, identity, component library and AI layer of the platform"
 capabilities:
   - "Business processes"
   - "Enterprise architecture"
@@ -30,75 +34,67 @@ order: 24
 
 ## Context
 
-A manufacturing group ran its project work and part of its commercial pipeline on a
-commercial platform covering tasks, boards, Gantt charts, time tracking, budgets, a CRM,
-workflow automation, a chat, a wiki, client ticketing and guest access. Most of the
-organisation used a fraction of it, and the fraction differed by department.
+A manufacturing group ran its project work and part of its sales pipeline on a commercial platform covering
+tasks, boards, Gantt charts, time tracking, budgets, a CRM, workflow automation, a chat, a wiki, client
+ticketing and guest access. Most of the organisation used a small part of those functions, and which part
+differed from one department to another.
 
 ## Problem
 
-Replacing a mature commercial product with an internal module invites the failure
-everybody has seen. The comparison is drawn feature by feature, every gap looks like a
-risk, the scope expands to close the gaps, and two years later the organisation
-maintains a worse version of something it used to rent.
+Replacing a mature commercial product with an internal module risks a well-known failure. The comparison is
+drawn feature by feature, every gap looks like a risk, the scope grows to close the gaps, and two years
+later the organisation maintains a worse version of a product it used to rent.
 
-The build only makes sense if the answer to some of those features is a permanent no,
-recorded with a reason, rather than a place on a roadmap. Deciding that is
-uncomfortable, because each exclusion is an argument with whoever asked for it.
+The build only makes sense if some of those features are rejected for good with a recorded reason, not
+moved onto a roadmap. Making that decision is uncomfortable, because each exclusion means an argument with
+the person who asked for the feature.
 
 ## Approach
 
-The incumbent product was benchmarked area by area, and each row of the table received
-one of three answers: in the first release, in a later one, or never. The third column
-is the one that made the project viable.
+I compared the incumbent product area by area, and each row of the table received one of three answers: in
+the first release, in a later release, or never, with the third of those answers being the one that made
+the project viable.
 
-Chat is excluded permanently, because the company already has communication channels and
-a project tool that adds a fourth place to write a message makes conversations harder to
-find rather than easier. Absence management is excluded permanently, because it belongs
-to the HR domain and lives in the system that owns employment data. Client ticketing and
-a wiki sit in the later column with the conditions for revisiting them written down.
-Custom fields were declined in the first release with a JSON column as an explicit
-escape hatch, which is the honest version of that decision: the need is real, the editor
-is expensive, and the escape hatch says so instead of pretending the need does not
-exist.
+Chat is excluded permanently, because the company already has communication channels and a project tool
+that adds a fourth place to write messages makes conversations harder to find. Absence management is
+excluded permanently, because it belongs to the HR domain and is maintained in the system that owns
+employment data. Client ticketing and the wiki sit in the later column with the conditions for revisiting
+them written down. In the first release I declined user-defined fields and provided a JSON column as an
+explicit fallback, which records the decision without concealing the need: the need exists, a field editor
+is expensive, and the JSON column documents both facts.
 
-What was built covers tasks with configurable states, boards and timelines, cycles, time
-tracking by timer and by hand, budgets and profitability computed from tracked time
-against rates, a capacity view built from facts rather than estimates, a lightweight CRM
-of accounts, contacts, deals and activities, a workflow rule engine and project
-templates.
+The scope of the build covers tasks with configurable states, boards and timelines, cycles, time tracking
+by timer and by hand, budgets and profitability calculated from tracked time against rates, a capacity view
+built on recorded facts, a lightweight CRM of accounts, contacts, sales opportunities and activities, a
+workflow rule engine and project templates.
 
-Process metrics are the part that would be hard to buy. State transitions are written to
-an append-only log, and flow metrics are computed from it rather than sampled, so cycle
-time and throughput describe what happened rather than what the board looked like when
-somebody exported it. That log reuses the hash-chained audit pattern already established
-across the estate.
+Process metrics are the part that would be hard to buy. I write state transitions to an append-only log and
+calculate flow metrics from it, so cycle time and throughput describe how the work actually proceeded
+regardless of how the board looked at the moment of an export. The log reuses the hash-chained audit pattern
+already adopted in all the internal systems.
 
-The AI features run through the shared assistant platform rather than being built here:
-a status reporter that drafts a project update, and natural language queries answered
-against published read-only views. The pattern holds as it does elsewhere, with the
-model summarising and querying while the numbers come from the views.
+The AI features run through the shared assistant platform and are not built in this module: a status
+reporter drafts a project update, and natural language queries are answered from published read-only views.
+The same pattern applies as in the other systems, with the model summarising and querying while the numbers
+come from the views.
 
-The module reuses the platform underneath it in full, with its own schemas beside the
-existing ones, the established audit chain, the shared identity provider, the shared
-component library for the new front end, and the deployment pattern the operations team
-already runs.
+The module reuses the platform beneath it in full: it has its own schemas beside the existing ones and uses
+the established audit chain, the shared identity provider, the shared component library for the new front
+end and the deployment pattern the operations team already runs.
 
 ## Outcome
 
-Project and CRM become a module of the internal platform rather than a separate
-subscription, with the data sitting beside the recruitment, document and planning data
-that projects actually touch, and with the excluded features excluded on record so the
-conversation does not restart every quarter.
+Projects and CRM become a module of the internal platform in place of a separate subscription, and their
+data sits beside the recruitment, document and planning data that projects are connected with. The excluded
+features remain excluded on record, so the conversation about them does not start afresh every quarter.
 
 ## What it taught me
 
-A build-versus-buy decision is usually presented as a comparison of capability and cost,
-and it is better understood as a question about scope discipline. An internal build wins
-where an organisation is willing to use less, and it loses wherever the internal version
-is asked to match a commercial product feature for feature.
+A build-versus-buy decision is usually presented as a comparison of capability and cost, and it is better
+understood as a question of scope discipline. An internal build wins where the organisation accepts using
+fewer functions and loses wherever the internal version is expected to match a commercial product feature
+for feature.
 
-The second lesson is that an exclusion needs a reason attached to survive. A feature
-marked as out of scope will be requested again within a quarter, and the only thing that
-makes the second conversation short is a written reason that somebody can either accept
-or argue with directly.
+An exclusion survives only when a recorded reason accompanies it. Within a quarter somebody will ask again
+for a feature marked as out of scope, and the only thing that shortens the second conversation is a written
+reason that can be accepted or openly disputed.

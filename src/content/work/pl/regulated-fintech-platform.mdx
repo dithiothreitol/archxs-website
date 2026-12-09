@@ -1,8 +1,12 @@
 ---
 title: "Platforma finansowania społecznościowego od zera, pod nadzorem"
-summary: "Jak zbudować platformę fintech od pustego repozytorium do produkcji w chmurze, gdy wymagania nadzorcze obowiązują od pierwszego dnia, a nie od pierwszego audytu."
+summary: "Platforma finansowania społecznościowego przeszła od pustego repozytorium do produkcji w chmurze, a wymogi nadzorcze obowiązywały w tym projekcie już od pierwszego dnia prac."
+seoTitle: "Platforma crowdfundingowa pod nadzorem KNF w Azure"
+seoDescription: "Opisuję budowę platformy fintech pod nadzorem KNF, w której tożsamość, rozliczalność operacji i model danych powstały przed funkcjami produktowymi."
 sector: "Fintech pod nadzorem KNF"
 period: "2021–2022"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Punkt startu"
@@ -27,60 +31,67 @@ order: 4
 
 ## Kontekst
 
-StockAmbit S.A. to regulowany fintech działający pod nadzorem KNF. Odpowiadałem tam za technologię
-w roli CTO: strategię technologiczną, architekturę, budowę i rozwój zespołu, kulturę DevOps oraz
-zgodność regulacyjną. Punktem wyjścia było puste repozytorium, platforma finansowania społecznościowego
-powstawała od zera i miała trafić na produkcję w chmurze Azure.
+StockAmbit S.A. to regulowany fintech działający pod nadzorem Komisji Nadzoru Finansowego (KNF).
+Pełniłem tam funkcję CTO i odpowiadałem za strategię technologiczną, architekturę, budowę i rozwój
+zespołu, kulturę DevOps oraz zgodność regulacyjną. Punktem wyjścia było puste repozytorium, ponieważ
+platforma finansowania społecznościowego powstawała od zera i miała zostać uruchomiona produkcyjnie
+w chmurze Azure.
 
 ## Problem
 
-Startup technologiczny i podmiot nadzorowany optymalizują dwie różne rzeczy. Startup kupuje sobie czas
-skrótami: wdrożyć, zmierzyć, poprawić, a dokumentację dopisać, kiedy będzie już wiadomo, co się utrzymało.
-Podmiot nadzorowany nie ma tej opcji, musi umieć wykazać, jak działa, na podstawie zapisów powstałych
-wtedy, gdy to działanie miało miejsce. Zgodności nie da się dopisać wstecz, bo dowodem jest ślad,
-a nie oświadczenie.
+Startup technologiczny i podmiot nadzorowany kierują się odmiennymi priorytetami. Startup zyskuje czas
+dzięki skrótom: wdraża, mierzy i poprawia, a dokumentację uzupełnia dopiero wtedy, gdy wiadomo, które
+rozwiązania się utrzymały. Podmiot nadzorowany nie ma takiej możliwości, ponieważ musi umieć wykazać
+sposób swojego działania na podstawie zapisów powstałych w chwili, gdy to działanie miało miejsce.
+Zgodność nie może więc zostać uzupełniona wstecz, gdyż dowodem jest ślad w systemie, którego nie zastąpi
+późniejsze oświadczenie.
 
-Naiwne podejście brzmi: najpierw MVP, potem warstwa zgodności. Nie działa, bo dwie decyzje z pierwszego
-tygodnia są praktycznie nieodwracalne. Pierwsza to model danych osobowych i granice ich przetwarzania.
-Druga to sposób, w jaki system rejestruje zdarzenia, jeśli logi nie są rozliczalne i niezmienne od
-początku, to każde późniejsze pytanie o to, kto co zatwierdził, kończy się rekonstrukcją z pamięci.
-Koszt cofnięcia obu rośnie z każdym tygodniem szybciej niż koszt zrobienia ich od razu.
+Kolejność, w której najpierw powstaje MVP, a warstwa zgodności zostaje dodana później, nie sprawdza się,
+ponieważ dwie decyzje podejmowane w pierwszym tygodniu są w praktyce nieodwracalne. Pierwsza dotyczy
+modelu danych osobowych i granic ich przetwarzania. Druga dotyczy sposobu rejestrowania zdarzeń przez
+system: jeśli logi nie są rozliczalne i niezmienne od początku, każde późniejsze pytanie o to, kto co
+zatwierdził, kończy się odtwarzaniem przebiegu zdarzeń z pamięci. Koszt zmiany obu decyzji rośnie
+z każdym tygodniem szybciej niż koszt ich prawidłowego podjęcia na starcie.
 
 ## Podejście
 
-Odwróciłem typową kolejność prac w projekcie. Zacząłem od tych elementów, które są najdroższe do zmiany później,
-a nie od tych, które najlepiej wyglądają w demonstracji: tożsamość i kontrola dostępu, rozliczalność
-operacji, model danych i podstawy ich przetwarzania, a dopiero potem funkcje produktowe budowane na
-gotowym fundamencie.
+Odwróciłem typową kolejność prac i zacząłem od elementów, których późniejsza zmiana byłaby najdroższa,
+odkładając te, które najlepiej prezentują się w demonstracji. Pierwszeństwo miały tożsamość i kontrola
+dostępu, rozliczalność operacji, model danych i podstawy prawne ich przetwarzania, a funkcje produktowe
+powstawały dopiero na gotowym fundamencie.
 
-Wybór chmury publicznej w podmiocie nadzorowanym jest przede wszystkim decyzją o zgodności, a dopiero potem infrastrukturalną. Architekturę na Azure projektowałem wobec wymogów nadzorczych dotyczących przetwarzania
-informacji w chmurze: klasyfikacja informacji przed wyborem usług, jawna lokalizacja i szyfrowanie
-danych, zdefiniowany scenariusz wyjścia. To zawężało katalog usług, z których mogłem korzystać,
-świadomie kosztem części wygody, jaką daje chmura zarządzana.
+W podmiocie nadzorowanym wybór chmury publicznej jest przede wszystkim decyzją dotyczącą zgodności
+i dopiero w drugiej kolejności decyzją infrastrukturalną. Projektowałem architekturę w Azure
+z uwzględnieniem wymogów nadzorczych dotyczących przetwarzania informacji w chmurze, które obejmują
+klasyfikację informacji przed wyborem usług, jawne określenie lokalizacji i szyfrowania danych oraz
+zdefiniowany scenariusz wyjścia. Zawęziło to katalog dostępnych usług, co świadomie przyjąłem kosztem
+części wygody, jaką daje chmura zarządzana.
 
-DevOps traktowałem jako mechanizm dowodowy, nie jako kulturę pracy w sensie deklaratywnym. Wdrożenie
-przechodzące przez potok CI/CD z rejestrem tego, co, kiedy i za czyją zgodą trafiło na produkcję, jest
-jednocześnie praktyką inżynierską i materiałem, który da się przedstawić. Ręczne wdrożenie na produkcję zostawia w takiej organizacji lukę w dokumentacji, niezależnie od wygody, którą daje tego dnia.
+Traktowałem praktyki DevOps jako mechanizm dowodowy, ponieważ wdrożenie przechodzące przez potok CI/CD,
+który rejestruje, co, kiedy i za czyją zgodą trafiło na produkcję, jest jednocześnie praktyką inżynierską
+i materiałem, który można przedstawić jako dowód. Ręczne wdrożenie na produkcję pozostawia w takiej
+organizacji lukę w dokumentacji, niezależnie od wygody, jaką daje w danym dniu.
 
-Rekrutację uznałem za element architektury, bo w małym zespole rozkład kompetencji przekłada się
-bezpośrednio na to, jakie rozwiązania są utrzymywalne. Zespół, który nie ma nikogo od bezpieczeństwa,
-zawsze zbuduje system, w którym bezpieczeństwo jest opcją konfiguracyjną.
+Uznałem rekrutację za element architektury, ponieważ w małym zespole rozkład kompetencji bezpośrednio
+decyduje o tym, które rozwiązania da się utrzymać. Zespół, w którym nikt nie odpowiada za bezpieczeństwo,
+zawsze zbuduje system traktujący bezpieczeństwo jako opcję konfiguracyjną.
 
-Koszt tej kolejności był realny: pierwsze widoczne funkcje produktowe pojawiły się później, niż
-pojawiłyby się bez reżimu regulacyjnego. Ta cena jest warunkiem wejścia na ten rynek i nie podlega negocjacji.
+Taka kolejność miała realny koszt, ponieważ pierwsze widoczne funkcje produktowe pojawiły się później,
+niż pojawiłyby się bez reżimu regulacyjnego. Jest to jednak warunek wejścia na ten rynek, którego nie
+można pominąć.
 
 ## Rezultat
 
-Platforma finansowania społecznościowego przeszła od zera do produkcji w chmurze Azure w reżimie wymogów
-KNF, z zespołem i praktyką wytwarzania zbudowanymi w tym samym czasie. Zgodność była właściwością
-architektury, a nie osobnym projektem prowadzonym obok wytwarzania.
+Platforma finansowania społecznościowego przeszła od zera do produkcji w chmurze Azure zgodnie
+z wymogami KNF, a zespół i praktyka wytwarzania powstawały w tym samym czasie. Zgodność była
+właściwością architektury i nie wymagała osobnego projektu prowadzonego równolegle z wytwarzaniem.
 
 ## Wnioski
 
-„Compliance by design" ma sens tylko wtedy, gdy oznacza kolejność prac, a nie deklarację w dokumencie.
-W praktyce sprowadza się do jednego pytania zadawanego przy każdej decyzji: czy za rok będę w stanie
-wykazać, jak to działało, na podstawie zapisów, które powstają dziś.
+Zasada „compliance by design” ma sens tylko wtedy, gdy wyznacza kolejność prac i nie pozostaje
+deklaracją w dokumencie. W praktyce sprowadza się do pytania zadawanego przy każdej decyzji o to, czy za
+rok będę w stanie wykazać, jak dane rozwiązanie działało, na podstawie zapisów powstających dzisiaj.
 
-Drugi wniosek jest mniej oczywisty: reżim nadzorczy bywa dla młodej organizacji korzystny. Wymusza
-rozstrzygnięcie kwestii tożsamości, rozliczalności i danych w momencie, gdy jeszcze nic nie jest
-zastane, czyli wtedy, gdy jest to najtańsze.
+Reżim nadzorczy bywa też, wbrew pozorom, korzystny dla młodej organizacji, ponieważ wymusza
+rozstrzygnięcie kwestii tożsamości, rozliczalności i danych w chwili, gdy nie istnieją jeszcze żadne
+zastane rozwiązania, czyli wtedy, gdy jest to najtańsze.

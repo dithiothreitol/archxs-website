@@ -1,16 +1,20 @@
 ---
 title: "Dokumentacja architektury, która nie starzeje się w dniu publikacji"
-summary: "Jak sprawić, żeby model architektury i governance zostawiały dowód sprawdzalny maszynowo, zamiast diagramów i notatek ze spotkań, których nikt nie weryfikuje."
+summary: "Diagramy architektury i notatki z rad architektury starzeją się, zanim ktokolwiek je sprawdzi. Zbudowałem zestaw narzędzi, który zapisuje model jako kod i weryfikuje go maszynowo przy każdej zmianie."
+seoTitle: "Architektura jako kod z walidacją ArchiMate w CI"
+seoDescription: "Opisuję, jak zapisać architekturę jako kod, skompilować ją do ArchiMate 3.2 i egzekwować standardy, dyspensy oraz decyzje w potoku CI."
 sector: "Narzędzia własne, open source"
 period: "2026"
+date: "2026-08-03"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
-  - label: "Pokrycie cyklu"
-    value: "19 skills, define do maintain"
+  - label: "Pokrycie cyklu pracy"
+    value: "19 skills, od define do maintain"
   - label: "Format wyjściowy"
-    value: "ArchiMate 3.2 walidowany wobec XSD"
+    value: "ArchiMate 3.2 walidowany względem XSD"
   - label: "Egzekwowanie"
-    value: "validate zwraca exit 1, więc jest bramką CI"
+    value: "validate kończy się kodem 1 i działa jako bramka CI"
 capabilities:
   - "Architektura korporacyjna"
   - "Applied AI"
@@ -30,67 +34,74 @@ order: 12
 ## Kontekst
 
 Praktyka architektury korporacyjnej wytwarza artefakty, które starzeją się szybciej, niż powstają:
-diagramy w narzędziu graficznym, decyzje w protokołach spotkań, standardy w dokumentach, których nikt
-nie egzekwuje. Zbudowałem toolchain, który traktuje model architektury jak kod, trzyma go w git
-i sprawdza maszynowo.
+diagramy w narzędziu graficznym, decyzje zapisane w protokołach spotkań i standardy w dokumentach,
+których nikt nie egzekwuje. Zbudowałem zestaw narzędzi, który traktuje model architektury jak kod,
+przechowuje go w repozytorium git i weryfikuje maszynowo.
 
 ## Problem
 
-Dwie awarie są typowe i niezależne od wybranego narzędzia. Pierwsza: dokumentacja jest nieaktualna
-w dniu publikacji, bo jej aktualizacja nie należy do żadnego przepływu pracy, jest osobnym zadaniem
-dla osobnej roli. Druga: governance nie zostawia po sobie dowodu. Rada architektury podejmuje decyzję, decyzja
-trafia do notatki, a pół roku później nikt nie umie odpowiedzieć, czy dany system jest z nią zgodny, poza wyrażeniem opinii. Oczywiste rozwiązanie, czyli repozytorium architektury z porządnym interfejsem, adresuje
-przechowywanie, nie egzekwowanie. Model może być wewnętrznie spójny w bazie narzędzia i całkowicie
-rozjechany z rzeczywistością, ponieważ nic go nie sprawdza w momencie zmiany.
+Dwie typowe awarie występują niezależnie od wybranego narzędzia, a pierwszą z nich jest dokumentacja
+nieaktualna już w dniu publikacji, ponieważ jej aktualizacja nie należy do żadnego przepływu pracy i pozostaje osobnym
+zadaniem przypisanym osobnej roli. Drugą jest governance, które nie zostawia po sobie dowodu. Rada
+architektury podejmuje decyzję, decyzja trafia do notatki, a pół roku później nikt nie potrafi
+stwierdzić inaczej niż w formie opinii, czy dany system jest z nią zgodny. Repozytorium architektury
+z dobrym interfejsem rozwiązuje problem przechowywania i pozostawia otwartą kwestię egzekwowania: model
+może być wewnętrznie spójny w bazie narzędzia i jednocześnie niezgodny z rzeczywistością, ponieważ nic
+go nie sprawdza w chwili zmiany.
 
-Trzecia trudność jest nowa: model językowy bardzo dobrze pisze o architekturze i przy tym zmyśla
-cytaty. Podpowiedź o semantyce ArchiMate albo o treści standardu brzmi identycznie, gdy jest prawdziwa,
-i gdy nie jest.
+Trzecia trudność pojawiła się niedawno i wynika z tego, że model językowy przekonująco pisze
+o architekturze, a przy tym zmyśla cytaty, więc twierdzenie o semantyce ArchiMate albo o treści standardu brzmi tak samo niezależnie
+od tego, czy jest prawdziwe.
 
 ## Podejście
 
-Rdzeń toolchainu jest w całości deterministyczny. Architektura zapisywana jest we własnym DSL, przechodzi trójwarstwowy
-walidator, a potem kompiluje się do ArchiMate 3.2 w formacie Open Exchange XML, walidowanym wobec XSD
-Open Group. Powód jest praktyczny, a nie estetyczny: format wymienialny oznacza, że model da się otworzyć w narzędziu, którego
-jeszcze nie kupiono, a wyjście da się sprawdzić maszyną zamiast oglądaniem. Widoki SVG są generowane
-z modelu, więc diagram nie może opisywać czegoś innego niż model.
+Rdzeń zestawu narzędzi jest w całości deterministyczny: architekturę zapisuje się we własnym języku
+dziedzinowym (DSL), model przechodzi przez trójwarstwowy walidator, a następnie kompiluje się do
+ArchiMate 3.2 w formacie Open Exchange XML, walidowanym względem schematu XSD Open Group. Wybór formatu
+wymiany ma uzasadnienie praktyczne: model da się otworzyć w narzędziu, którego organizacja jeszcze nie
+kupiła, a wynik kompilacji można sprawdzić automatycznie zamiast przeglądać go ręcznie. Widoki SVG są
+generowane z modelu, dzięki czemu diagram nie może przedstawiać niczego innego niż model.
 
-Governance dostało strukturę danych, nie katalog plików: bazę standardów z wymuszanym cyklem życia,
-dyspensy z datą wygaśnięcia, rejestr decyzji (ADR), rekordy zgodności z sześciostopniowym werdyktem
-i raporty zdrowia. Najważniejszy z tych elementów jest najprostszy, dyspensa bez daty wygaśnięcia jest
-po cichu nową normą.
+Governance zapisane jest jako struktura danych, która obejmuje bazę standardów z wymuszanym cyklem
+życia, dyspensy z datą wygaśnięcia, rejestr decyzji (ADR), rekordy zgodności z sześciostopniowym
+werdyktem oraz raporty stanu. Najprostszy z tych elementów jest zarazem najważniejszy, ponieważ dyspensa
+bez daty wygaśnięcia z czasem niepostrzeżenie staje się nową normą.
 
-Model ma dwie strefy, `staging` i `approved`, z bramkowaną promocją. Polecenie `validate` kończy się
-kodem wyjścia 1, gdy model nie przechodzi, więc wchodzi do CI jak każdy inny test. Od tego momentu
-nieaktualność modelu przestaje być kwestią dyscypliny i staje się czerwonym buildem.
+Model ma dwie strefy, `staging` i `approved`, a przeniesienie elementu ze strefy roboczej do
+zatwierdzonej wymaga przejścia bramki. Polecenie `validate` kończy się kodem wyjścia 1, gdy model nie
+przechodzi walidacji, więc działa w CI jak każdy inny test. Od tej chwili nieaktualny model przestaje
+być kwestią dyscypliny zespołu i staje się błędem builda.
 
-Dziewiętnaście „skills" pokrywa cykl define → document → govern → maintain, czyli dokładnie te
-czynności, przy których naturalnie sięga się po model językowy. Obowiązuje jedna zasada: model
-dostarcza sądu, narzędzie dostarcza dowodu. Każde twierdzenie o semantyce ArchiMate albo o treści źródła
-jest weryfikowane kodem wobec cytatu zlokalizowanego w tym źródle; powstaje z tego rejestr faktów
-i mierzalne pokrycie. Osobny komponent, „oracle", sprawdza dopuszczalność relacji wobec zawendorowanych
-źródeł pierwotnych. Nie zakazuję modelowi twierdzić, odbieram mu prawo bycia ostatnią instancją.
+Dziewiętnaście „skills” obejmuje cykl define → document → govern → maintain, czyli te czynności, przy
+których architekt najczęściej sięga po model językowy. Obowiązuje przy tym jedna zasada: model dostarcza
+oceny, a narzędzie dostarcza dowodu. Każde twierdzenie o semantyce ArchiMate albo o treści źródła jest
+weryfikowane kodem względem cytatu odnalezionego w tym źródle, co daje rejestr faktów i mierzalne
+pokrycie. Osobny komponent, nazwany „oracle”, sprawdza dopuszczalność relacji względem źródeł
+pierwotnych dołączonych do repozytorium. Model może zatem formułować twierdzenia, a o ich przyjęciu
+rozstrzyga weryfikacja w kodzie.
 
-Dokumentacja generuje się w kształcie klauzuli 6 normy ISO/IEC/IEEE 42010: rejestr interesariuszy i ich
-trosk, portfel aplikacyjny z kwadrantami TIME, mapa zdolności, triage zmian.
+Dokumentacja jest generowana w strukturze klauzuli 6 normy ISO/IEC/IEEE 42010 i obejmuje rejestr
+interesariuszy wraz z ich obszarami zainteresowania, portfel aplikacji z kwadrantami TIME, mapę
+zdolności oraz klasyfikację zmian.
 
 ## Rezultat
 
-Model architektury żyje w tym samym repozytorium i tym samym rytmie pull requestów co kod. Zgodność ze
-standardem jest rekordem z werdyktem, a nie zdaniem; wyjątek ma termin; decyzja ma numer i uzasadnienie.
-Sprawdzenie, czy model jest poprawny, trwa tyle, ile trwa build.
+Model architektury jest utrzymywany w tym samym repozytorium i w tym samym rytmie pull requestów co
+kod. Zgodność ze standardem ma postać rekordu z werdyktem, każdy wyjątek ma termin, a każda decyzja ma
+numer i uzasadnienie. Sprawdzenie poprawności modelu trwa tyle, ile trwa build.
 
-Ograniczenia tej metody są całkiem realne. Toolchain wymusza dyscyplinę zapisu, więc zespół, który nie chce pisać modelu
-w tekście, nie zacznie go pisać dzięki narzędziu. I dalej nie odpowiada na pytanie, czy model opisuje
-rzeczywistość, pilnuje spójności modelu, nie prawdziwości wobec produkcji. To osobny problem, którego
-nie rozwiązuje żadna walidacja składni.
+Metoda ma realne ograniczenia, ponieważ wymusza dyscyplinę zapisu tekstowego: zespół, który nie chce
+opisywać modelu w tekście, nie zacznie tego robić tylko dlatego, że ma do dyspozycji narzędzie. Zestaw
+narzędzi nie rozstrzyga też, czy model opisuje rzeczywistość, ponieważ pilnuje wyłącznie jego spójności
+wewnętrznej, a zgodność modelu z systemami produkcyjnymi pozostaje osobnym problemem, którego nie
+rozwiąże żadna walidacja składni.
 
 ## Wnioski
 
-Governance bez artefaktu sprawdzalnego maszynowo zamienia się w rytuał, i to nie z powodu złej woli:
-nikt nie umie ręcznie utrzymać spójności kilkuset elementów. Reguła, której nie da się wykonać na CI,
-jest rekomendacją.
+Governance bez artefaktu sprawdzalnego maszynowo zamienia się w rytuał, ponieważ nikt nie jest w stanie
+ręcznie utrzymać spójności kilkuset elementów, nawet przy najlepszej woli, a reguła, której nie da się
+wykonać w CI, ma w praktyce status rekomendacji.
 
-Drugi wniosek dotyczy używania modeli językowych w pracy architekta. Przydatność nie zależy od tego, jak
-dobre są ich odpowiedzi, tylko od tego, czy istnieje tańsza od nich instancja, która potrafi tę odpowiedź
-odrzucić.
+Praca z modelami językowymi w roli architekta prowadzi do podobnej obserwacji. Ich przydatność zależy
+mniej od jakości odpowiedzi niż od tego, czy istnieje tańsza od modelu instancja zdolna odrzucić błędną
+odpowiedź.

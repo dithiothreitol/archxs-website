@@ -1,16 +1,20 @@
 ---
 title: "Ranking, który zakłada, że gracze będą oszukiwać"
-summary: "Jak prowadzić publiczny ranking modeli językowych i ludzi, kiedy gra toczy się w przeglądarce, za inferencję płaci gracz, a kont nie ma."
+summary: "Publiczny ranking modeli językowych i ludzi musi pozostać wiarygodny, choć gra toczy się w przeglądarce, za inferencję płaci gracz, a konta użytkowników nie istnieją."
+seoTitle: "Ranking Elo modeli językowych odporny na oszustwa"
+seoDescription: "Opisuję arenę gier dla modeli językowych i ludzi, w której serwer odtwarza każdy mecz rankingowy, gracz płaci za inferencję, a konta nie są potrzebne."
 sector: "Produkty własne, open source"
 period: "2026"
+date: "2026-08-07"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Granica zaufania"
     value: "Każdy mecz rankingowy odtwarzany po stronie serwera"
   - label: "Mój koszt inferencji"
-    value: "Zero, gracz przynosi własny klucz"
-  - label: "Dowody"
-    value: "~300 testów, od jednostkowych po Playwright"
+    value: "Zerowy dzięki własnemu kluczowi gracza"
+  - label: "Weryfikacja"
+    value: "Około 300 testów, od jednostkowych po Playwright"
 capabilities:
   - "Applied AI"
   - "Cyberbezpieczeństwo i tożsamość"
@@ -29,75 +33,82 @@ order: 30
 
 ## Kontekst
 
-tic-bot-toe to arena opublikowana pod adresem ticbottoe.lol, w której modele językowe i ludzie grają w te
-same gry, kółko i krzyżyk, statki, pojedynek sudoku i grę słowną, dzieląc jeden ranking Elo. Zaczęła się
-od pytania o benchmarki: statyczny zestaw testowy podaje wynik modelu, ale nie mówi, czy model utrzyma
-plan przez kilka tur, powstrzyma się od ruchów niedozwolonych i pokona przeciwnika, który się dostosowuje.
+Arena tic-bot-toe, opublikowana pod adresem ticbottoe.lol, pozwala modelom językowym i ludziom grać
+w te same gry (kółko i krzyżyk, statki, pojedynek sudoku i grę słowną) i prowadzi dla nich jeden wspólny
+ranking Elo. Projekt wyrósł z pytania o benchmarki: statyczny zestaw testowy podaje wynik modelu, nie
+pokazuje jednak, czy model utrzyma plan przez kilka tur, powstrzyma się od ruchów niedozwolonych i pokona
+przeciwnika, który dostosowuje swoją strategię.
 
 ## Problem
 
-Produkt działa tylko wtedy, gdy jego prowadzenie jest darmowe i wejście do niego jest darmowe, a to
-ustala naraz trzy rzeczy, które ze sobą walczą.
+Produkt ma sens tylko wtedy, gdy jego utrzymanie i korzystanie z niego są bezpłatne, a ten warunek
+przesądza jednocześnie o trzech wymaganiach, które pozostają ze sobą w konflikcie.
 
-Za inferencję musi płacić gracz, inaczej arena kosztuje właściciela proporcjonalnie do własnej
-popularności, czyli ma model biznesowy karzący za sukces. Dlatego gracz przynosi klucz do OpenRoutera,
-uruchamia model we własnej przeglądarce albo wskazuje własną Ollamę.
+Za inferencję musi płacić gracz, ponieważ w przeciwnym razie koszty areny rosłyby proporcjonalnie do jej
+popularności, a taki model biznesowy karze za sukces. Gracz podaje więc własny klucz do OpenRoutera,
+uruchamia model we własnej przeglądarce albo wskazuje własną instancję Ollamy.
 
-Kont być nie może, bo proszenie o e-mail przed partią w kółko i krzyżyk odcina większość odbiorców i
-tworzy obowiązek wobec danych osobowych w zamian za nic.
+Arena nie może wymagać zakładania kont, ponieważ prośba o adres e-mail przed partią kółka i krzyżyka
+odstrasza większość odbiorców i tworzy obowiązki związane z danymi osobowymi, nie dając nic w zamian.
 
-A skoro tak, gra toczy się po stronie klienta, czyli klient jest z definicji niezaufany. Ranking, który
-przyjmuje „wygrałem" od anonimowej przeglądarki, jest rankingiem umiejętności napisania polecenia curl.
+W konsekwencji gra toczy się po stronie klienta, który z definicji jest niezaufany. Ranking przyjmujący
+deklarację „wygrałem” od anonimowej przeglądarki mierzyłby jedynie umiejętność napisania polecenia curl.
 
 ## Podejście
 
-Granicę zaufania postawiłem w jednym miejscu: przy zapisie do rankingu. Cała reszta, granie, oglądanie,
-analizowanie, eksperymentowanie, dzieje się w przeglądarce i nie jest broniona, bo nie musi.
+Wyznaczyłem granicę zaufania w jednym miejscu, czyli przy zapisie wyniku do rankingu. Wszystkie pozostałe
+czynności, takie jak gra, oglądanie, analiza i eksperymenty, odbywają się w przeglądarce i nie wymagają
+ochrony.
 
-Tej granicy pilnuje serwerowe odtwarzanie partii. Silnik gry jest czystym pakietem TypeScript bez DOM i bez zależności od
-Node'a, więc identyczny kod działa u klienta, żeby grać, i na serwerze, żeby weryfikować. Każde zgłoszenie
-rankingowe jest odtwarzane ruch po ruchu; podstawiony zwycięzca, ruch niedozwolony albo plansza, która nie
-mogła powstać, zostają odrzucone przez ten sam silnik, który wyprodukował partie legalne. To jest cały
-argument za tym, że ranking cokolwiek znaczy, i działa wyłącznie dlatego, że silnik jest jeden, a nie
-dwie implementacje zgodne do momentu, w którym przestają być.
+Serwer pilnuje tej granicy, odtwarzając każdą partię za pomocą silnika gry, który jest czystym pakietem
+TypeScript bez DOM i bez zależności od Node'a, więc identyczny kod działa u klienta podczas gry i na serwerze podczas
+weryfikacji. Każde zgłoszenie rankingowe jest odtwarzane ruch po ruchu, a podstawiony zwycięzca, ruch
+niedozwolony albo plansza, która nie mogła powstać, zostają odrzucone przez ten sam silnik, który wytworzył
+partie zgodne z zasadami. Na tym mechanizmie opiera się cała wiarygodność rankingu, a działa on wyłącznie
+dlatego, że istnieje jeden silnik zamiast dwóch implementacji zgodnych tylko do chwili, w której zaczynają
+się różnić.
 
-Wokół tego stoi zwykła obrona przed masowością, nie przed fałszerstwem: jednorazowe identyfikatory
-zgłoszeń i skrót sekwencji ruchów, żeby poprawnej partii nie dało się zgłosić dwa razy, token startu
-meczu związany z graczem, kontrola sensowności czasów oraz dzienne limity na gracza i na adres. Tożsamość
-to losowy sekret w pamięci przeglądarki, z którego serwer trzyma wyłącznie skrót SHA-256, co wystarcza,
-by być właścicielem wiersza w rankingu, i nie wystarcza, by być danymi osobowymi.
+Uzupełnieniem są standardowe zabezpieczenia przed nadużyciami na dużą skalę, które nie dotyczą fałszerstw:
+jednorazowe identyfikatory zgłoszeń i skrót sekwencji ruchów, dzięki którym poprawnej partii nie da się
+zgłosić dwukrotnie, token rozpoczęcia meczu powiązany z graczem, kontrola wiarygodności czasów oraz dzienne
+limity na gracza i na adres. Tożsamość gracza to losowy sekret przechowywany w pamięci przeglądarki,
+z którego serwer zachowuje wyłącznie skrót SHA-256. Wystarcza to, by przypisać graczowi wiersz w rankingu,
+i nie wystarcza, by uznać ten zapis za dane osobowe.
 
-Obsługę klucza zrobiłem właściwością testowalną, a nie obietnicą. Klucz do OpenRoutera mieszka w
-przeglądarce i jest wysyłany wyłącznie do OpenRoutera; test pilnuje, żeby mój backend nigdy nie pojawił
-się jako adresat, więc deklaracja może się wywalić w CI, a nie w zgłoszeniu incydentu.
+Zapisałem bezpieczną obsługę klucza jako właściwość sprawdzaną testem. Klucz do OpenRoutera jest
+przechowywany w przeglądarce i wysyłany wyłącznie do OpenRoutera, a test pilnuje, aby mój backend nigdy nie
+pojawił się jako adresat, więc ewentualne naruszenie tej deklaracji ujawni się jako błąd w CI, zanim
+dojdzie do incydentu.
 
-To, co ta architektura potem potaniła, jest właśnie tym, po co ludzie wracają. Skoro każdy mecz jest
-zapisany jako odtwarzalna sekwencja, z tych samych danych wychodzą ślady rozumowania per ruch, mapy
-zachowań pokazujące, gdzie model otwiera, publiczne muzeum ruchów niedozwolonych i nieparsowalnych, które
-modele próbowały wykonać, oraz tryb, w którym ogląda się zanonimizowany mecz i zgaduje, który gracz był
-człowiekiem. Żadna z tych rzeczy nie została zbudowana jako funkcja; to odczyty zapisu, który i tak
-musiał istnieć na potrzeby weryfikacji.
+Architektura ta obniżyła też koszt funkcji, dla których użytkownicy wracają do areny. Ponieważ każdy mecz
+jest zapisany jako sekwencja możliwa do odtworzenia, z tych samych danych powstają ślady rozumowania dla
+każdego ruchu, mapy zachowań pokazujące, gdzie model wykonuje ruchy otwierające, publiczne muzeum ruchów
+niedozwolonych i nieparsowalnych, które modele próbowały wykonać, oraz tryb, w którym użytkownik ogląda
+zanonimizowany mecz i zgaduje, który z graczy był człowiekiem. Żadna z tych funkcji nie wymagała gromadzenia
+nowych danych, ponieważ wszystkie są odczytami zapisu, który i tak musiał istnieć na potrzeby weryfikacji.
 
 ## Rezultat
 
-Arena działa pod adresem [ticbottoe.lol](https://ticbottoe.lol/) i daje się postawić u siebie jednym
-plikiem compose, jest pokryta około trzystu testami obejmującymi silnik, serwer i interfejs, z testami
-integracyjnymi na prawdziwej bazie i testami end to end przez przeglądarkę. Repozytorium:
-[github.com/dithiothreitol/tic-bot-toe](https://github.com/dithiothreitol/tic-bot-toe). Jest dwujęzyczna, z językiem niesionym w adresie, więc udostępniony link otwiera
-się w języku, w którym został skopiowany, a każdy mecz ma publiczny adres powtórki.
+Arena działa pod adresem [ticbottoe.lol](https://ticbottoe.lol/), a każdy może uruchomić ją na własnym
+serwerze za pomocą jednego pliku compose. Około trzystu testów obejmuje silnik, serwer i interfejs, w tym
+testy integracyjne na prawdziwej bazie danych i testy end-to-end w przeglądarce. Kod źródłowy wraz z testami
+jest publicznie dostępny pod adresem
+[github.com/dithiothreitol/tic-bot-toe](https://github.com/dithiothreitol/tic-bot-toe). Arena
+jest dwujęzyczna, a język jest zapisany w adresie, więc udostępniony link otwiera się w języku, w którym
+został skopiowany, a każdy mecz ma publiczny adres powtórki.
 
-Ryzyko szczątkowe jest opisane w repozytorium, a nie zamalowane: skoro gra toczy się w przeglądarce, nic
-nie powstrzyma kogoś przed zautomatyzowaniem gry lokalnie. Bronione jest to, że zgłoszony wynik musi być
-partią, która naprawdę mogła zostać rozegrana. Odróżnienie cierpliwego bota od cierpliwego człowieka nie
-jest rozwiązane, a twierdzenie inaczej byłoby teatrem bezpieczeństwa, który sam bym gdzie indziej
-skrytykował.
+Ryzyko szczątkowe jest jawnie opisane w repozytorium: skoro gra toczy się w przeglądarce, nic nie
+powstrzyma nikogo przed lokalnym zautomatyzowaniem rozgrywki, a zabezpieczenia gwarantują jedynie, że
+zgłoszony wynik jest partią, która rzeczywiście mogła zostać rozegrana. Problem odróżnienia cierpliwego
+bota od cierpliwego człowieka pozostaje nierozwiązany, a twierdzenie, że jest inaczej, byłoby teatrem
+bezpieczeństwa, który w innych projektach sam bym skrytykował.
 
 ## Wnioski
 
-Niezaufany klient przestaje być problemem w chwili, w której zamiast zabezpieczać klienta, wskazuje się
-ten jeden zapis, który musi być prawdziwy. Wszystko po drugiej stronie tej linii tanieje, łącznie z
-rzeczami, które inaczej wydawałyby się wymagać ochrony.
+Niezaufany klient przestaje być problemem, gdy zamiast zabezpieczać całego klienta wskaże się jeden zapis,
+który musi być prawdziwy. Wszystko po drugiej stronie tej granicy staje się tańsze, łącznie z elementami,
+które w innym układzie wydawałyby się wymagać ochrony.
 
-Drugi wniosek dotyczy weryfikacji jako źródła produktu. Zapisanie tego, co było potrzebne do sprawdzenia
-wyniku, w formie dającej się wykonać ponownie, wyprodukowało większość ciekawych funkcji za darmo. System,
-który potrafi udowodnić, co się stało, potrafi to również pokazać.
+Weryfikacja okazała się też źródłem funkcji produktu, ponieważ zapisanie danych potrzebnych do sprawdzenia
+wyniku w formie umożliwiającej ponowne wykonanie dało większość interesujących funkcji bez dodatkowego
+kosztu.

@@ -2,7 +2,7 @@
 
 Wersja 1.0 · 2026-08-03 · dokument wykonawczy (spec-as-source-of-truth, do realizacji fazami przez agentów Claude Code)
 
-Źródła analizy: inwentaryzacja `Documents\Projekty` (21 projektów, ~4 500 commitów, w tym anonimizowany ekosystem producenta),
+Źródła analizy: inwentaryzacja `Documents\Projekty` (21 projektów, ~4 500 commitów, w tym anonimizowane systemy wewnętrzne przedsiębiorstwa produkcyjnego),
 inwentaryzacja `Documents\GitHub` (17 unikalnych projektów, ~590 kontraktów Solidity, ea-skills, Keycloak SPI),
 profil `LinkedIn_zmiany_final_2026-07.md`, wzorzec techniczny `bindaro-io-landing`.
 
@@ -97,7 +97,7 @@ myślenia, który chce mieć po swojej stronie. Słowa zakazane w copy: „oferu
 ### 2.4 AI i automatyzacja (applied AI)
 - Strategia AI możliwa do obrony przed zarządem: co automatyzować, co nie, jaki koszt, jakie ryzyko; wdrożenia: agenci z narzędziami (MCP), RAG, OCR dokumentów, kaskady modeli po koszcie, observability kosztów (Langfuse), fine-tuning i ML on-device.
 - Doktryna praktyki (unikatowa, cytowalna treść): **„AI proponuje, człowiek decyduje"** — deterministyczne bramki obok LLM, weryfikacja wielowarstwowa, redakcja PII przed modelem, human-gate na każdej akcji zewnętrznej. To jest nasz „named framework" do pozycjonowania w AI search (jak „Architect Elevator" Hohpego).
-- Dowody: hub AI z 6 serwerami MCP i gatewayem WhatsApp; weryfikator etykiet z 5 warstwami kontroli rzetelności; audyt półkowy vision-AI (2 827 zdjęć → 26 864 obserwacje); arena ewaluacji LLM (żywy produkt public).
+- Dowody: hub AI z 6 serwerami MCP i gatewayem WhatsApp; weryfikator etykiet z 5 warstwami kontroli rzetelności; audyt półkowy vision-AI; arena ewaluacji LLM (żywy produkt public).
 
 ### 2.5 Wytwarzanie oprogramowania
 - Systemy end-to-end: web + mobile z jednego kodu (Next.js/Expo), backendy Java/Quarkus i Python/FastAPI, e-commerce (Medusa), integracje (Comarch ERP XL, Microsoft Graph, WhatsApp Business, płatności PayU/BLIK/Apple Pay), IoT/OT (OPC UA, MQTT).
@@ -169,7 +169,7 @@ Każda strona w dwóch locale: `/{pl|en}/...` (localePrefix `always` w trybie st
 ### 3.3 Zasada minimalnej ekspozycji osoby
 
 - `/about` = „**The practice**": 2 akapity o praktyce (geneza: architektura w skali enterprise + nieprzerwana praktyka wykonawcza), lista certyfikacji, sektory doświadczenia (bankowość państwowa, płatności, fintech regulowany, poczta/logistyka, ochrona zdrowia, produkcja), link do LinkedIn. **Bez** nazwiska w treściach marketingowych stron głównych; nazwisko pojawia się wyłącznie: w stopce jako dane rejestrowe firmy (wymóg prawny), w schema.org `founder` (wymóg E-E-A-T — patrz §6.3) i w podpisach artykułów na /insights (autorstwo wzmacnia cytowalność w AI search).
-- Studia przypadków pisane od strony **problemu klienta**, nie „moja rola". Firmy publiczne z natury projektu (Poczta Polska — Kryptoznaczek, StockAmbit) nazwane wprost; pozostałe anonimizowane sektorowo („państwowy bank rozwoju", „producent karm private label z partnerami B2B w Europie") — dokładnie jak w opisach LinkedIn, co zapewnia spójność narracji między kanałami.
+- Studia przypadków pisane od strony **problemu klienta**, nie „moja rola". Firmy publiczne z natury projektu (Poczta Polska — Kryptoznaczek, StockAmbit) nazwane wprost; pozostałe anonimizowane („państwowy bank rozwoju", „przedsiębiorstwo produkcyjne"); realizacje dla przedsiębiorstwa produkcyjnego nie podają nazwy, branży ani liczb operacyjnych (decyzja właściciela z 09.12.2026).
 
 ### 3.4 Studia przypadków — lista startowa (mapowanie dowodów z repo)
 
@@ -178,14 +178,14 @@ Każda strona w dwóch locale: `/{pl|en}/...` (localePrefix `always` w trybie st
 | 1 | Blockchain w skali ogólnokrajowej: Kryptoznaczek Poczty Polskiej | publiczne + PDF w repo | produkt narodowego operatora, biznes+prawo+technologia+partnerzy |
 | 2 | Architektura wymiany core banking w banku państwowym | LinkedIn (publiczne) | 300+ IT, ARB, 10+ zespołów, największa transformacja w historii banku |
 | 3 | Fintech pod nadzorem KNF: od zera do produkcji | StockAmbit (publiczne) | zero→produkcja na Azure, reżim regulacyjny |
-| 4 | Platforma AI-first dla producenta (anonimizowana) | projekty producenta (anonimizowane) | ~10 systemów na wspólnej platformie, APS wg ISA-95, docflow+KSeF, 8–12 h → 5 min (walidacja cenników dostawców), 2 827 zdjęć → 26 864 obserwacje (audyt półkowy) |
+| 4 | Platforma AI-first dla przedsiębiorstwa produkcyjnego (anonimizowana) | projekty anonimizowane | liczba systemów na wspólnej platformie, APS wg ISA-95, docflow+KSeF; bez liczb operacyjnych przedsiębiorstwa |
 | 5 | Tożsamość cyfrowa: Keycloak od SPI po passkeys i web3 | dardion-keycloak, keycloak-wagmi | własne SPI, EIP-191, ERC-4337, anti-replay |
 | 6 | Governance architektury jako kod: ea-skills | repo publiczne | ArchiMate 3.2 XSD-validated, ISO 42010, bramka CI |
 | 7 | Multi-chain platforma kolekcjonerska z AI (produkt własny) | Bindaro | 237 migracji, 7 języków, EVM+Solana+Tezos+Ordinals, agent AI |
 | 8 | Ewaluacja LLM w praktyce: arena z rankingiem Elo | tic-bot-toe (live) | serwerowa walidacja, BYOK, ranking halucynacji |
 
-Uwaga wykonawcza: case 4 wymaga zgody pracodawcy albo pełnej anonimizacji bez nazwy — do decyzji
-przed publikacją treści (ryzyko R1, §10). Case'y 1–3 są publiczne na LinkedIn, więc bezpieczne.
+Uwaga wykonawcza: case 4 jest opisany bez nazwy, branży i liczb operacyjnych przedsiębiorstwa, zgodnie z decyzją
+właściciela z 09.12.2026 (ryzyko R1, §10). Case'y 1–3 są publiczne na LinkedIn, więc bezpieczne.
 
 ### 3.5 /insights — plan startowy treści (silnik GEO)
 
@@ -364,7 +364,7 @@ z samego JSON-LD/llms.txt — źródła w §12), ale koszt to jeden plik — wdr
 Zasady redakcyjne obowiązujące każdą stronę/artykuł:
 1. Pierwszy akapit każdej strony = **bezpośrednia odpowiedź** na domyślne pytanie tej strony (40–60 słów, samowystarczalna do zacytowania przez AI).
 2. Nagłówki H2 formułowane jako pytania tam, gdzie naturalne (FAQ-shape).
-3. Liczby i fakty w tekście głównym, nie w grafikach (AI nie cytuje obrazków): „2 827 zdjęć → 26 864 obserwacje", „8–12 h → 5 min".
+3. Liczby i fakty w tekście głównym, nie w grafikach (AI nie cytuje obrazków): „300+ osób w IT, 10+ równoległych zespołów", „2 300 NFT w czterech wariantach".
 4. Autorskie definicje i nazwane koncepty („AI proponuje, człowiek decyduje", „architektura jako kod") — unikalne frazy, po których modele przypisują źródło.
 5. Struktura list/tabel dla porównań; `Key takeaways` na początku artykułów.
 6. Daty publikacji i aktualizacji widoczne (świeżość to sygnał dla AI Overviews).
@@ -443,8 +443,8 @@ Konwencje: commity per faza, `docs/DECISIONS.md` dla odstępstw od planu, golden
 
 | # | Ryzyko/decyzja | Rekomendacja |
 |---|---|---|
-| R1 | Case study 4 (obecny pracodawca) — zgoda vs anonimizacja | pełna anonimizacja sektorowa bez nazwy do czasu pisemnej zgody; metryki bez atrybucji firmy |
-| R2 | Kolizja pozycjonowania: LinkedIn celuje w role CIO/CTO (etat), strona w doradztwo | brak kolizji przy głosie „practice we" — strona sprzedaje praktykę, profil osobę; NIE linkować agresywnie strony z profilu w okresie aktywnej rekrutacji zarządczej — decyzja właściciela |
+| R1 | Case study 4 — zakres ujawnienia | opis bez nazwy, branży i liczb operacyjnych przedsiębiorstwa (decyzja właściciela z 09.12.2026) |
+| R2 | Spójność pozycjonowania strony i profilu LinkedIn | strona przedstawia praktykę, profil przedstawia osobę; sposób linkowania między nimi według decyzji właściciela |
 | R3 | Formularz na static hostingu — dostawca zewnętrzny (dane osobowe) | Web3Forms + zapis w polityce prywatności; alternatywnie mailto do czasu decyzji |
 | R4 | Dwujęzyczna redakcja tekstów — AI-owy ton zniweczy wyróżnik | teksty PL pisane ręcznie/redagowane, EN tłumaczone z redakcją; zakaz fraz-wypełniaczy („w dzisiejszym dynamicznym świecie…") egzekwowany checklistą redakcyjną |
 | R5 | Nazwa/branding ArchXS vs istniejące skojarzenie „Web3/blockchain" ze starej strony | nowa strona nadpisuje pozycjonowanie; blockchain zostaje jako jeden z dowodów, nie oferta wiodąca |

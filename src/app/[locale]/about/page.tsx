@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { BreadcrumbJsonLd, FounderJsonLd } from "@/components/seo/json-ld";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 import { Container, PageHeader } from "@/components/layout-primitives";
 import { SITE_CONFIG } from "@/lib/constants";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
@@ -36,7 +36,6 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <>
-      <FounderJsonLd locale={locale as "pl" | "en"} />
       <BreadcrumbJsonLd
         locale={locale}
         items={[

@@ -1,18 +1,22 @@
 ---
-title: "Design documentation generated from one file, for a designer who still signs it"
-summary: "How to generate a building permit package for industrial plants, from the site analysis and an IFC model to drawings, the formal path and the design volumes, so that a licensed designer checks it rather than redoes it, with every figure traced to a legal text, a datasheet or a declared assumption."
+title: "Building permit design generated from one file and checked by a designer"
+seoTitle: "Generating a building permit design with AI"
+summary: "The generator assembles an industrial building permit design from one project file, so that a licensed designer checks it and every figure points to a regulation or a declared assumption."
+seoDescription: "This case study shows how a building permit design generator fetches legal texts from the official API and ties every figure to a tested source."
 sector: "Manufacturing group, capital investment and plant construction"
 period: "2026"
+date: "2026-10-25"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
   - label: "Input"
-    value: "One project file plus legal texts fetched from the official legislation API"
-  - label: "Distillery pilot"
-    value: "173 requirements met, 62 gaps, 0 errors; all 41 open items external"
-  - label: "Plant types"
-    value: "Distillery, biogas plant, rendering halls, storage hall"
-  - label: "Evidence"
-    value: "778 tests, five independent reviews before handover"
+    value: "One project file and legal texts fetched from the Sejm's ELI API"
+  - label: "First pilot package"
+    value: "173 requirements met, 62 gaps, no errors; all 41 open items depend on outside parties"
+  - label: "Time to handover"
+    value: "Eleven days from the first commit to a package for the designers"
+  - label: "Verification"
+    value: "778 tests and five independent reviews before handover"
 capabilities:
   - "Applied AI"
   - "Business processes"
@@ -32,84 +36,90 @@ order: 6
 
 ## Context
 
-A manufacturing group was preparing several capital projects at once: a grain distillery on an
-existing plant site, two rendering halls and a small agricultural biogas plant. Each of them needs a
-building permit design, meaning a site development plan, an architectural and construction design, a
-technical design, the formal path of decisions and agreements, and the calculations behind all of it.
-In Poland the form of that documentation is set by regulation, and a licensed designer signs it and
-carries the liability.
+A manufacturing group was preparing several capital projects at once, each involving an industrial
+building of a different type. Each of them needs a building permit design, which consists of a site
+development plan, an architectural and construction design, a technical design, the formal path of
+decisions and agreements, and the calculations on which all of it rests. In Poland the form of that
+documentation is set by regulation, and a licensed designer signs it and carries the liability for it.
 
 ## Problem
 
-Design offices bill this work by volume, and most of the volume is not design. It is reading a local
-zoning plan, establishing which decisions are needed and in what order, carrying room programmes into
-drawings, checking distances between buildings against fire regulations, and assembling the same facts
-into a dozen documents that have to agree with one another. When one parameter changes, that agreement
-is maintained by hand, and that is where it breaks.
+Design offices bill this work by the volume of documentation, although most of that volume consists of
+tasks other than design: reading the local zoning plan, establishing which decisions are needed and in what
+order, carrying the room programme into drawings, checking distances between buildings against fire
+regulations, and assembling the same facts into a dozen documents that have to agree with one another. When
+one parameter changes, that agreement is maintained by hand, and that is the stage at which most errors
+arise.
 
-The obvious AI answer, a model that drafts the documentation, fails on the property that matters most.
-A design package is read by people looking for the paragraph each statement rests on. A model that cites
-building regulations from memory produces paragraph numbers that look right, and a design volume with
-one invented citation is worse than a blank page, because the reviewer can no longer trust the rest of
-it.
+A language model drafting the documentation fails the requirement that matters most in this field. A
+design package is read by people looking for the paragraph on which each statement rests. A model that
+cites building regulations from memory produces paragraph numbers that look plausible, and a design volume
+containing one invented citation is worse than a blank page, because the reviewer can no longer trust the
+rest of it.
 
 ## Approach
 
-I built the generator around three rules that the code enforces rather than the prompt requests. One
-source of truth: every drawing, schedule and document is produced from one project file and a knowledge
-base, outputs are never edited by hand, and changing a parameter rebuilds the whole package. Every number
-has a source: a process parameter, a distance or a requirement carries a reference to a paragraph of
-law, to literature or to a manufacturer's datasheet, or it is marked as an assumption and lands in a
-register on which the designer has to decide. Regulations come only from files: legal acts are fetched
-from the official legislation API with the date and address, each file names the consolidated text it
-comes from and the amendments published after it, and the tests find every rule's quoted fragment
-verbatim in the text of the act. Values from regulation tables live as data with their source, never as
-numbers in code.
+The generator rests on three rules that are enforced in code. Under the first, all documentation has a
+single source: every drawing, schedule and document is produced from one project file and a knowledge
+base, outputs are never edited by hand, and changing a parameter rebuilds the whole package. The second
+requires every number to have a source, so a process parameter, a distance or a requirement refers to a
+paragraph of law, to literature or to a manufacturer's datasheet, and anything without such a reference is
+marked as an assumption and entered in a register on which the designer decides. The third rule admits only
+regulations that are held in files. I fetch legal acts from the ELI API of the Polish Sejm together with the date and
+address, each file names the consolidated text it comes from and the amending acts published after it, and
+the tests find the quoted fragment of every rule verbatim in the text of the act. Values from regulation
+tables are stored as data with their source and are never written directly into the code.
 
-The core knows nothing about a particular kind of building. It handles the plot and the zoning plan, the
-massing and the IFC model, fire zones, formal triggers, documents and the completeness checklist. Plant
-knowledge lives in domain modules: a distillery with its mass and energy balance, column sizing, P&ID and
-explosion zones; a biogas plant with its substrate balance, digester sizing and gas storage matched to
-the operating windows in the grid connection agreement. A condition on the plant type inside the core is
-treated as a design error. Cross-consistency is a build gate: a room or equipment tag that appears in a
-schedule but not in the P&ID or the IFC model stops the build.
+The core of the generator holds no knowledge of any particular type of building. It handles the plot and
+the zoning plan, the massing and the IFC model, fire zones, formal triggers, documents and the completeness
+checklist. Knowledge specific to a type of building sits in domain modules, which cover among other things
+the process mass and energy balance, the sizing of the main process equipment, P&ID diagrams and explosion
+hazard zones. I treat a condition on the building type placed inside the core as a design error.
+Consistency between documents is a condition for completing the package: if a room or equipment tag
+appears in a schedule but is missing from the P&ID or the IFC model, generation stops.
 
-Missing data is never guessed. It goes to a list of open items stating which document it blocks and who
-has to supply it. Paid standards are not reproduced either; a result that needs one is marked as such and
-left to the designer.
+Every missing piece of information goes to a list of open items stating which document it blocks and who
+has to supply it, so the generator fills nothing in by guesswork. It does not reproduce the content of paid
+standards either, and a result that depends on such a standard is marked accordingly and left for the
+designer to decide.
 
-Around the generator sits a web application that takes an employee through seven stages, with checks
-that come with ready fixes and a preview of their effect before anything is saved. Its copilot takes
-numbers from the generator, regulations from the legal files and procedures from versioned skills, and
-proposes changes as cards to approve. The same skills, reviewer subagents and hooks ship as a Claude Code
-plugin, with evaluation cases such as citing the law without relying on memory.
+The generator works together with a web application that takes an employee through seven stages and
+offers, with each check, a ready fix together with a preview of its effect before anything is saved. The
+assistant built into the application takes numbers from the generator, regulations from the legal files
+and procedures from versioned instruction sets, which Claude Code calls skills, and proposes changes as
+cards for approval. The same instruction sets, reviewing subagents and hooks are available as a Claude Code
+plugin together with evaluation cases that check, for example, whether a regulation is cited from its file
+without relying on the model's memory.
 
-Before handing anything over I ran an audit of the package and of the generator itself: five independent
-reviews, each confirming its findings in the code, the legal text or the output file. It found what a
-designer would have found, among others a module building that failed the zoning check while still
-feeding the package summary, a utilities balance check that could never fail, and fire road and distance
-rules applied too narrowly. The fixes went in before the handover, not after it.
+Before handing the package over I ran an audit of its content and of the generator itself, made up of five
+independent reviews, each of which confirmed its findings in the code, in the legal text or in the output
+file. The audit found what a designer would have found, among others a building belonging to one of the
+modules that failed the plot conditions while still feeding the package summary, a utilities balance check
+that by definition could never report an error, and fire road and distance rules applied too narrowly. All
+the fixes were made before the package reached the designers.
 
 ## Outcome
 
-The distillery pilot reached the designers eleven days after the first commit, as a complete package:
-drawings held to the standard of an approved permit design used as the reference, an IFC model with a 3D
-preview, technical descriptions and a verification report. It stands at 173 requirements met, 62 gaps and
-no errors, with 41 open items, every one of them waiting on someone outside the project, such as the grid
-operator, the road authority or a geotechnical survey. The rendering halls and the biogas plant run
-through the same core, and the biogas plant's technical data and schedule of works are meant to feed the
-loan documentation the group prepares for its bank.
+The package for the first pilot building reached the designers eleven days after the first commit and
+contained drawings at the level of an approved permit design used as the reference, an IFC model with a 3D
+preview, technical descriptions and a verification report. The report shows 173 requirements met, 62 gaps
+and no errors, with 41 open items, each of which depends on a party outside the project, such as the grid
+operator, the road authority or the geotechnical survey contractor. The remaining buildings pass through
+the same core, and the technical data and schedule of works for one of them are intended to feed the loan
+documentation being prepared for the bank.
 
-The limits are part of the design. The generator does not sign anything and does not replace the
-designer's judgement; it moves their work from assembling to checking. It cannot apply a standard it does
-not hold, and its legal knowledge is exactly as current as the last fetch.
+The generator signs nothing and does not replace the designer's judgement, because its purpose is to move
+the designer's work from assembling the documentation to checking it. It does not apply standards whose
+content it does not hold, and its knowledge of the regulations is current as of the last time the acts
+were fetched.
 
 ## What it taught me
 
-The useful boundary for AI in a regulated discipline is not the model's accuracy but the source of each
-statement. Once every number and every citation has to point at a file, most of what a model would be
-tempted to invent has nowhere to go, and what remains is visible as an assumption.
+In a regulated discipline the useful boundary for AI lies where the question about the source of each
+statement begins, not where the model's accuracy ends. Once every number and every citation has to point at
+a file, most of what a model might invent has nowhere to go, and whatever remains is visible as an
+assumption.
 
-The second lesson is about auditing your own output before someone else does. The reviews found errors
-the tests had not, because the tests checked what I had thought of, while the audit read the package the
-way its first reader would.
+The project also showed the value of checking one's own output before somebody else does. The reviews found
+errors the tests had missed, because the tests checked what I had anticipated, while the audit read the
+package the way its first reader would.

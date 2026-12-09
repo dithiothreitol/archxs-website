@@ -1,124 +1,135 @@
 ---
-title: "AI proposes, the human decides, a pattern, not a disclaimer"
-description: "AI proposes and a human decides is an architectural pattern built from deterministic gates and verification, not a cautious sentence at the end of a proposal."
+title: "AI proposes, the human decides: an architectural pattern"
+seoTitle: "AI proposes, the human decides: AI oversight"
+description: "“AI proposes, the human decides” is an architectural pattern: the model submits a proposal, and a person or deterministic code approves the change of state."
+seoDescription: "The essay shows how to separate a model's proposal from the decision with deterministic gates, evidence checks and a human gate, and what that costs."
 takeaways:
-  - "A decision is the moment state changes, so the architectural question is which component performs it, not whether the system contains a model."
-  - "The model supplies judgement, the tooling supplies evidence: every claim a model makes about a source is checked in code against a quotation located in that source."
-  - "The human gate belongs where an action leaves the organisation or bears on an individual person, not everywhere."
-  - "The principle has a price: it is slower, more expensive to design, less impressive in a demo, and a gate without an owner manufactures the appearance of accountability."
+  - "A decision is the moment state changes, so the architectural question concerns the component that performs that change."
+  - "The model supplies judgement and the tooling supplies evidence: every claim a model makes about a source is checked in code against a located quotation."
+  - "The human gate is needed where an action leaves the organisation or bears on an individual person."
+  - "The principle slows work down, raises the cost of design and looks weaker in a demonstration, and a gate without an owner creates only the appearance of accountability."
 date: "2026-05-12"
+updated: "2026-12-09"
 topic: "Applied AI"
+practice:
+  - "applied-ai"
+  - "enterprise-architecture"
 readingMinutes: 6
 ---
 
-In a production system a language model is entitled to propose. The decision is taken by a person, or by
-deterministic code sitting next to the model. This is not a legal caveat appended at the end of a project
-but an architectural pattern: I separate generating a hypothesis from approving it, because only then
-can I point to who answers for the outcome, and reconstruct afterwards why the decision took the shape
-it did.
+The principle “AI proposes, the human decides” means that in a production system a language model may only
+propose, while a person or deterministic code next to the model approves each change of state. It is an
+architectural pattern that separates a hypothesis from its approval, so that responsibility for the outcome
+can be assigned and the decision reconstructed later.
 
-The principle runs consistently through the eight or so systems I keep in production. What follows is
-what it amounts to in code, and what it costs.
+The principle is not a legal caveat appended at the end of a project but a design decision I apply
+consistently across the eight or so systems I keep in production. What follows describes what it amounts to
+in code and what it costs.
 
-## What deciding actually means
+## What a decision means in a system with a model
 
 A decision is the moment state changes: an invoice is coded, a candidate moves to the next stage, a
-formulation is released, a production plan reaches the shop floor. The architectural question is which component performs that change of state.
+formulation is released, and a production plan reaches the shop floor. The architectural question therefore
+concerns the component that performs that change of state, because the mere presence of a model in the
+system settles nothing.
 
-In the feed label verifier, conformance with FEDIAF and EU Regulation 767/2009, the model reads the
-label and proposes a reading. The thresholds the verdict rests on are computed by Python:
-deterministically, on figures that are afterwards visible in the log. I do not ask the model whether the
-protein content falls within tolerance. I ask what figure is printed there, and I compute the tolerance
-myself.
+In a label compliance verifier, which checks a product's composition and labelling against industry
+guidelines and EU law, the model reads the label and proposes a reading. Python code deterministically
+computes the thresholds on which the verdict rests, and the figures used in the calculation are afterwards
+visible in the log. I ask the model only what content of a declared ingredient is printed on the label, and I
+compute myself whether it falls within tolerance.
 
-In production planning the decision-maker is an OR-Tools CP-SAT solver. The language model is a copilot:
-it translates constraints out of the planner's language, explains why one variant is worse, prepares a
-comparison. The schedule itself comes out of the solver, and a person approves it. The solver has two
-properties an LLM does not have and will not acquire: given the same data it returns the same result, and
-it can state that no solution exists.
+In production planning an OR-Tools CP-SAT solver takes the decision, while the language model acts as an
+assistant: it translates constraints expressed in the planner's language, explains why one variant is worse,
+and prepares a comparison. The schedule itself comes out of the solver, and a person approves it. The solver
+has two properties a language model does not have and will not acquire: given the same data it returns the
+same result, and it can state that no solution exists.
 
-That is the heart of the division of labour. The model is good at reading input nobody has standardised.
-It is bad at guaranteeing that tomorrow the same input yields the same output. A deterministic component
-alongside the model is the answer to the second half of that sentence.
+The division of labour follows from the fact that the model reads input nobody has standardised well but
+cannot guarantee that the same input will yield the same output tomorrow. A deterministic component working
+alongside the model compensates for that second weakness.
 
 ## How I know a proposal is not invented
 
-The label verifier has five layers of integrity control, and none of them is cosmetic. Confidence scoring
-of HIGH/MED/LOW determines the onward path. Figures are read a second time, independently, and
-cross-compared, a divergence is a signal, not two numbers to average. Thresholds are computed by code,
-not by the model. The human-in-the-loop step escalates automatically, so low confidence does not settle
-quietly. And at the end there is a test set of manually verified labels, the only way to establish after
-a prompt or model change that nothing has broken.
+The label verifier has five layers of integrity control, each with a distinct function. Confidence scoring
+on a three-level HIGH/MED/LOW scale determines the onward path of a document. Figures are read a second time,
+independently of the first reading, and cross-compared; I treat a divergence as a signal to investigate and
+never average it out. Code computes the thresholds on which the verdict depends, and the human-in-the-loop
+step escalates automatically, so low confidence never goes unnoticed. The final layer is a test set of
+manually verified labels, which alone makes it possible to establish after a prompt or model change that
+nothing has stopped working.
 
-In the enterprise architecture toolchain the same thought has a shorter form: **the model supplies
-judgement, the tooling supplies evidence**. Every claim the model makes about ArchiMate semantics or
-about the content of a source is checked in code against a quotation located in that source; a fact
-register and a coverage measure follow from it. The reason is mundane: a hallucinated citation is the
-most dangerous failure mode in architecture documentation, because it looks exactly like work done well.
+In the enterprise architecture toolchain the same idea takes a shorter form: **the model supplies judgement,
+the tooling supplies evidence**. Every claim the model makes about ArchiMate semantics or about the content of
+a source is checked in code against a quotation located in that source, which produces a fact register and a
+measure of its coverage. The reason is mundane: a fabricated citation is the most dangerous failure mode in
+architecture documentation, because it looks the same as work done well.
 
-The public model evaluation arena, [ticbottoe.lol](https://ticbottoe.lol), takes this to its conclusion.
-Models and humans play turn-based games on a single Elo ladder, and every ranked game is replayed and
-validated server-side by a shared engine: illegal moves, false winners, impossible timings and duplicates
-are rejected. Not even a model's claim to have won is taken on trust.
+The public model evaluation arena [ticbottoe.lol](https://ticbottoe.lol) applies the principle in its fullest
+form. Models and humans play turn-based games there on a single Elo ladder, and every ranked game is replayed
+and validated server-side by a shared engine that rejects illegal moves, false winners, impossible timings
+and duplicates. The server does not accept even a model's claim to have won a game without checking it.
 
-## Where the human sits
+## Where the human stands in the process
 
-The human gate does not sit everywhere. It sits where an action leaves the organisation, or where it
-bears on an individual person.
+I place the human gate where an action leaves the organisation or bears on an individual person.
 
-In the document workflow system, invoice coding is AI-suggested and never auto-applied. Before anything
-reaches a model, personal data is redacted, because the question of whether the model is accurate is
-separate from the question of what I actually sent outside the company. In the export expansion engine a
-person approves every outbound communication; AI does not send correspondence to a public authority and
-does not rule on compliance.
+In the document workflow system the model only suggests how an invoice should be coded, and the coding is
+never applied automatically. Before any content reaches the model, the system removes personal data from it,
+because the question of whether the model is accurate is separate from the question of what was actually
+sent outside the company. In the export expansion engine a person approves every outbound communication, and
+AI neither sends correspondence to public authorities nor rules on compliance.
 
-In the recruitment system the prohibition on automatic rejections is written into the architecture rather
-than into a policy document. Scoring follows an explicit rubric, every assessment carries `rationale` and
-`evidence_quote` fields, and candidate transitions land in an append-only audit log. It is designed
-against EU AI Act Annex III, recruitment is a high-risk system there, with a DPIA and 6/24-month
-retention. The order is worth noting, though: the regulation compels what you need anyway in order to
-tell a candidate why their application changed status. An organisation that cannot answer that question
-does not have a system; it has a results generator.
+In the recruitment system the prohibition on automatic rejections is written into the architecture.
+Candidates are scored against an explicit rubric, every assessment carries `rationale` and `evidence_quote`
+fields, and every change in a candidate's status is written to an append-only audit log. I designed the
+system against Annex III of the EU AI Act, which classifies recruitment as high-risk, and the design includes
+a data protection impact assessment (DPIA) and retention periods of 6 and 24 months. The regulation thereby
+compels elements that are needed anyway to tell a candidate why their application changed status. An
+organisation that cannot give that answer receives results from its system that it is unable to justify.
 
 ## When the model may not even propose
 
-There is a stronger version of the principle: the model does not propose the artefact, only its
-appearance. In the furniture CAD tool, layout variants always originate from a parametric model, and AI
-is responsible for styling alone. It is never plain image generation, because an image cannot be cut into
-panels. A handsome render that a beam saw cannot produce is not a proposal; it is a cost.
+The principle has a stronger variant in which the model proposes only the appearance of an artefact. In the
+furniture CAD tool, layout variants always originate from a parametric model, and AI is responsible for
+styling alone. The tool never relies on plain image generation, because an image cannot be cut into panels.
+A render that a beam saw cannot produce represents nothing more than a cost.
 
-The rule holds more widely than furniture. If a model's output is to reach a process that will execute
-it, the model has to produce a representation that process can accept: parameters, a row in a table, XML
-validated against an XSD. Free text is convenient in a demo and expensive in integration.
+The rule also applies beyond furniture: if a model's output is to reach a process that will execute it, the
+model has to produce a representation that process can accept, such as parameters, a row in a table, or XML
+validated against an XSD. Free text looks good in a demonstration, but integrating it into a process is
+expensive.
 
 ## What the principle costs
 
-It costs, and it is worth saying so plainly.
+The first cost is a slower pace of work, because every gate requires design: someone has to decide what
+escalates, to whom, within what time, and what happens when nobody responds. A gate without an owner and
+without a defined response time turns into a queue that grows unnoticed.
 
-The arrangement is slower, because every gate is design work: what escalates, to whom, within what time, and what happens when
-nobody responds. A gate without an owner and without a response time is a queue that grows quietly.
+The cost of design rises as well, while the cost of inference stays small. The model is the cheap part of the
+budget, and most of the money goes on the verification layers, the test sets, personal data redaction, the
+audit log and cost monitoring, all of which remain invisible on screen.
 
-It is more expensive to design, though not to run. The model is the cheap part of the budget. The
-expensive parts are the verification layers, the test sets, PII redaction, the audit log and cost
-observability, everything that is not visible on screen.
+The arrangement also looks weaker in a demonstration, because the formula “AI proposes, you approve” is less
+impressive than full automation, and the difference only becomes apparent at the first error nobody can
+explain.
 
-It also looks less impressive, because AI proposes and you approve reads weaker in a demo than full automation, and the
-difference only surfaces at the first error nobody can explain.
+The principle has its own failure mode as well: a gate that everyone passes through by reflex is worse than
+no gate, because it creates the appearance of accountability. A reviewer approving two hundred items a day is
+not in practice reviewing them. In that situation the scope has to be narrowed, part of the decision moved
+into deterministic code, or the process acknowledged as not ready.
 
-The principle has its own failure mode as well: a gate everyone clicks through by reflex is worse than no
-gate, because it manufactures the appearance of accountability. A reviewer approving two hundred items a
-day is not reviewing. At that point you either narrow the scope, or move part of the decision into
-deterministic code, or admit the process is not ready.
+## When not to apply the principle
 
-## When not to apply it
+The principle has no justification where an error is cheap and reversible and the recipient of the output is
+a person who reads it anyway, for example a draft text, a summary for personal use, or a code suggestion in
+an editor where the compiler and the tests act as the gate. The same holds where volume turns review into a
+fiction; it is then better to narrow the scope than to keep a gate that exists only on paper. Finally, the
+principle is unnecessary where deterministic code alone suffices, because some of the tasks for which a
+model is proposed today are rules that somebody once failed to write down.
 
-It makes no sense where an error is cheap and reversible and the consumer of the output is a person who
-reads it anyway: a draft, a summary for personal use, a code suggestion in an editor where the compiler
-and the tests are the gate. It makes no sense where volume turns review into fiction, better to narrow
-the scope than to keep a gate on paper. And it makes no sense where deterministic code alone would do: a
-fair share of the tasks a model is proposed for today are rules somebody once forgot to write down.
-
-Trust in a model is cheap as long as the output is good; the price becomes visible only when it is bad.
-So the question worth asking about a system with AI in it is where in that system an error stops and who will notice. If the answer is the name of a component or a specific
-role, the plan is ready. If the answer is that the model is good, there is no architecture yet, there is
-a demo.
+Trust in a model costs nothing while the output is good, and its price becomes visible only when the output
+is wrong. For that reason the question of where in the system an error is stopped, and who will notice it,
+matters more in assessing a system with AI than the question of how often the model is wrong. If the answer
+names a component or a specific role, the plan is ready. If the answer amounts to saying that the model is
+good, the system has no architecture yet and remains at the demonstration stage.

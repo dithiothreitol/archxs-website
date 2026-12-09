@@ -1,16 +1,20 @@
 ---
 title: "Computer vision that has to work where there is no signal"
-summary: "How to run detection and species identification entirely on a phone, offline in the forest, with a confidence figure that is calibrated rather than decorative and the lookalike species shown beside every result."
+summary: "Grzybiarz is an application in which mushroom detection and species identification are to run entirely on the phone, without signal in the forest, with calibrated confidence and lookalikes shown beside every result."
+seoTitle: "Offline mushroom identification on a phone"
+seoDescription: "I describe a mushroom identification app that works without signal, with calibrated confidence, toxic lookalike pairs and protection of foraging spots."
 sector: "Own products, mobile and computer vision"
 period: "2026–2027"
+date: "2026-08-08"
+updated: "2026-12-09"
 disclosure: "public"
 metrics:
   - label: "Reference data"
-    value: "125 species, 130 toxic lookalike pairs"
+    value: "125 species and 130 toxic lookalike pairs"
   - label: "Offline requirement"
     value: "Inference, maps and database on the phone"
   - label: "State"
-    value: "In development, subsystems shipped"
+    value: "In development, some subsystems running"
 capabilities:
   - "Applied AI"
   - "Cybersecurity & identity"
@@ -29,81 +33,81 @@ order: 28
 
 ## Context
 
-Grzybiarz is my own product: a mobile application that helps a forager spot fruiting bodies
-in forest litter, and assists in identifying a species by comparing it against the toxic
-species it can be confused with. It is under development, with a launch targeted for autumn
-2027; several subsystems are finished and running, and the on-device vision pipeline is the
-part still being closed.
+Grzybiarz is my own product: a mobile application that helps a forager spot fruiting bodies in forest
+litter and supports species identification by comparison with the toxic species it can be confused with.
+The application is under development, and I have planned its launch for autumn 2027. Several subsystems
+are finished and running, and the on-device vision pipeline remains to be completed.
 
 ## Problem
 
-Two constraints shape everything, and both are unusual.
+The product's architecture is shaped above all by two unusual constraints. The first arises because there
+is no mobile signal at all in the forest, so a product that needs a server in order to answer is useless
+in the place where it is used. Inference, the map, the species database and the entire session record must
+therefore reside on the phone.
 
-The forest has no mobile signal at all, and the accurate word is none rather than poor: the moment the product needs a
-server to answer, it is useless exactly where it is used. So inference, the map, the species
-reference and the whole session record have to live on the phone.
+The second constraint is that the required level of accuracy is set by the domain. Several edible species
+have lookalikes that differ in details a single photograph may not capture at all, and that difference is
+significant. This rules out the typical structure of a consumer AI feature, in which a model returns its
+most probable result with a percentage beside it and the interface allows that percentage to stand in for
+knowledge.
 
-The second constraint is that the accuracy bar is set by the domain rather than by taste.
-Several edible species have lookalikes that differ in details a single photograph may not
-even capture, and the difference matters. That rules out the ordinary shape of a consumer AI
-feature, in which a model returns its best guess with a percentage next to it and the
-interface lets the percentage stand in for knowledge.
-
-There is a third constraint that only appears once foragers are involved. Nobody shares where they pick mushrooms. A social feature that publishes locations is a feature nobody will switch
-on, and one that quietly publishes them is a betrayal.
+The third constraint follows from the habits of foragers, who do not disclose where they pick mushrooms.
+Nobody would switch on a social feature that publishes locations, and a feature that published them
+without the user's knowledge would be an abuse of the user's trust.
 
 ## Approach
 
-The product is positioned as an assistant, not an oracle, and that is enforced in the
-architecture rather than in a disclaimer. Every identification is shown with a calibrated
-confidence, alongside the toxic species it can be confused with and the morphological checks
-that separate them, dig up the stem base and look for a volva, check the gill colour. The
-reference data is built for exactly this: about a hundred and twenty-five species and a
-hundred and thirty confusion pairs, each with the distinguishing features written out and a
-severity marking so the most serious ones are treated differently in the interface. The model
-narrows the question; the person answers it, holding the mushroom.
+The product is designed as an assistant that supports a person's decision, and that role is enforced by
+the architecture instead of by a disclaimer. Every identification is presented with a calibrated
+confidence, alongside the toxic species it can be confused with and the morphological features that tell
+them apart, such as a volva revealed by digging up the stem base, or the colour of the gills. I prepared
+the reference data with this task in mind: it covers about one hundred and twenty-five species and one
+hundred and thirty pairs of confusable species, each with its distinguishing features described and a
+severity marking, so that the interface treats the most dangerous confusions differently. The model
+narrows the question, and the answer is given by the person holding the mushroom.
 
-Calibration is treated as a feature: temperature scaling, an explicit reject option and
-out-of-distribution detection, so that "I do not know" is a first-class output rather than
-a low bar on a chart. A photograph of something the model never trained on has to fail
-loudly, not land on the nearest species.
+I treat calibration as a separate product function, comprising temperature scaling, an explicit reject
+option and out-of-distribution detection, so that the answer "I do not know" is a fully valid result
+instead of a low bar on a chart. A photograph of an object the model never saw in training has to be
+clearly rejected and must not be assigned to the nearest species.
 
-The on-device pipeline produced the most instructive engineering result. Quantising the
-detector to INT8 would have halved the model, and it does not work here: the head emits
-boxes, confidences and mask coefficients concatenated into one tensor, so they share a
-quantisation scale. The pixel-valued boxes force a step of roughly 2.5, and every confidence
-in the zero-to-one range then rounds to zero. That was measured on the exported graph, not
-assumed, and the answer was to ship fp32 with a smaller backbone rather than a quantised
-model that returns nothing.
+The most instructive engineering result came from work on the on-device pipeline. Quantising the detector
+to INT8 would halve the size of the model, but in this case it does not work, because the model's head
+outputs bounding boxes, confidences and mask coefficients concatenated into a single tensor, so they share
+one quantisation scale. Box coordinates expressed in pixels force a step of about 2.5, and every confidence
+in the range from zero to one is then rounded to zero. I measured this on the exported graph instead of
+assuming it, and as a result I chose an fp32 model with a smaller backbone in place of a quantised model
+that returns no results at all.
 
-Privacy was designed around what foragers actually do. There are no accounts: identity is
-anonymous, with a recovery code hashed with Argon2id and burned on first use, implemented as
-a Keycloak SPI so the backend still has one identity provider rather than a homemade one.
-GPS is stripped from photo EXIF before the file is stored. A find shared publicly is jittered
-by up to two hundred metres server-side and reduced to an H3 hex cell, so the community map
-shows where the season is running without showing anyone's spot.
+I designed privacy protection around the actual habits of foragers. The application requires no accounts,
+because identity is anonymous, and the recovery code is hashed with Argon2id and invalidated after its
+first use. I implemented this mechanism as a Keycloak SPI, so that the backend still relies on a single
+identity provider instead of a home-made solution. GPS data are removed from the photo's EXIF metadata
+before the file is saved. A find that is shared publicly is randomly shifted on the server by up to two
+hundred metres and reduced to an H3 cell, so the community map shows how the season is progressing without
+revealing anyone's spots.
 
 ## Outcome
 
-What is finished and running: the foraging session subsystem with GPS tracking, background
-capture and personal records; fully offline Polish maps through MapLibre and PMTiles; the
-local database; the community backend on Quarkus with anonymous authentication; and about
-thirty cross-platform screens shared between the mobile and web applications. Around eleven
-hundred TypeScript tests and a Java test suite cover it.
+The following elements are finished and running: the foraging session subsystem with GPS tracking,
+background capture and personal records, maps of Poland that work fully offline through MapLibre and
+PMTiles, the local database, the community backend on Quarkus with anonymous authentication, and about
+thirty cross-platform screens shared by the mobile and web applications. These elements are covered by
+nearly eleven hundred TypeScript tests and a test suite on the Java side.
 
-What is not finished, and should be said plainly, is the part the product is named for. The
-detector and classifier are integrated and building on device, the export toolchain is
-decided, and the frame-rate acceptance measurement on physical hardware is still outstanding.
-A vision feature that has not been measured on a real phone in real light is a plan, not a
-capability.
+The part from which the product takes its name remains unfinished: the detector and classifier are
+integrated and build on the device, the export toolchain has been chosen, and the acceptance measurement
+of frames per second on physical hardware is still ahead of me. A vision feature that has not been measured
+on a real phone in real lighting conditions remains a plan and does not yet constitute a working
+capability of the product.
 
 ## What it taught me
 
-In a domain where the user makes the final call, the useful question is not how to raise
-accuracy but what the system does when it is unsure. An abstention that is designed,
-calibrated and visible is worth more than several points of top-1 accuracy, because the
-user's decision is the one that matters and the interface either supports it or replaces it.
+In a domain in which the user makes the final decision, the most important question concerns how the
+system behaves under uncertainty. A designed, calibrated and visible abstention is worth more than several
+points of top-1 accuracy, because what matters is the user's decision, and the interface can either
+support it or replace it.
 
-The second lesson is narrower and cost me time: quantisation is not a setting. It is a
-numerical decision about a specific graph, and it has to be measured on that graph. Mine
-failed for a reason nothing in the documentation would have warned me about.
+A narrower lesson, which took me a long time to learn, concerns quantisation. It is a numerical decision
+about a specific graph and has to be measured on that same graph, because my attempt failed for a reason
+that no documentation warned about.

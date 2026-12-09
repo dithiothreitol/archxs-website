@@ -1,18 +1,22 @@
 ---
-title: "Dokumentacja projektowa z jednego pliku, dla projektanta, który nadal ją podpisuje"
-summary: "Jak generować projekt budowlany obiektu przemysłowego, od analizy działki i modelu IFC po rysunki, ścieżkę formalną i tomy, tak żeby projektant z uprawnieniami go sprawdzał, a nie robił od nowa, a każda liczba prowadziła do tekstu przepisu, karty producenta albo jawnego założenia."
+title: "Projekt budowlany generowany z jednego pliku i sprawdzany przez projektanta"
+seoTitle: "Generowanie projektu budowlanego z pomocą AI"
+summary: "Generator składa projekt budowlany obiektu przemysłowego z jednego pliku tak, aby projektant z uprawnieniami go sprawdzał, a każda liczba wskazywała przepis albo jawne założenie."
+seoDescription: "Studium pokazuje, jak generator projektu budowlanego pobiera przepisy z API ELI Sejmu i wiąże każdą liczbę ze źródłem sprawdzanym testami."
 sector: "Grupa produkcyjna, inwestycje i budowa zakładów"
 period: "2026"
+date: "2026-10-25"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Wejście"
+  - label: "Dane wejściowe"
     value: "Jeden plik projektu i teksty przepisów pobrane z API ELI Sejmu"
-  - label: "Pilot gorzelni"
-    value: "173 wymagania spełnione, 62 braki, 0 błędów; wszystkie 41 pozycji otwartych zewnętrzne"
-  - label: "Typy obiektów"
-    value: "Gorzelnia, biogazownia, hale renderingu, hala magazynowa"
-  - label: "Dowody"
-    value: "778 testów, pięć niezależnych przeglądów przed przekazaniem"
+  - label: "Pierwszy pakiet pilotażowy"
+    value: "173 wymagania spełnione, 62 braki, zero błędów; wszystkie 41 pozycji otwartych zależy od podmiotów zewnętrznych"
+  - label: "Czas do przekazania"
+    value: "Jedenaście dni od pierwszego commitu do pakietu dla projektantów"
+  - label: "Weryfikacja"
+    value: "778 testów i pięć niezależnych przeglądów przed przekazaniem"
 capabilities:
   - "Applied AI"
   - "Procesy biznesowe"
@@ -32,82 +36,89 @@ order: 6
 
 ## Kontekst
 
-Grupa produkcyjna przygotowywała jednocześnie kilka inwestycji: gorzelnię zbożową na terenie
-istniejącego zakładu, dwie hale renderingu i małą biogazownię rolniczą. Każda z nich potrzebuje
-projektu budowlanego, czyli projektu zagospodarowania terenu, projektu architektoniczno-budowlanego,
-projektu technicznego, ścieżki decyzji i uzgodnień oraz obliczeń, na których to wszystko stoi. Formę tej
-dokumentacji określa rozporządzenie, a podpisuje ją i odpowiada za nią projektant z uprawnieniami.
+Grupa produkcyjna przygotowywała jednocześnie kilka inwestycji w obiekty przemysłowe różnych typów. Każda
+z nich wymaga projektu budowlanego, na który składają się projekt zagospodarowania terenu, projekt
+architektoniczno-budowlany, projekt techniczny, ścieżka decyzji i uzgodnień oraz obliczenia stanowiące
+podstawę całej dokumentacji. Formę tej dokumentacji określa rozporządzenie, a podpisuje ją i odpowiada za
+nią projektant z uprawnieniami.
 
 ## Problem
 
-Biura projektowe rozliczają tę pracę objętością, a większość tej objętości nie jest projektowaniem. To
-czytanie planu miejscowego, ustalanie, jakie decyzje są potrzebne i w jakiej kolejności, przenoszenie
-programu pomieszczeń na rysunki, sprawdzanie odległości między budynkami według przepisów
-przeciwpożarowych i składanie tych samych faktów w kilkanaście dokumentów, które muszą się ze sobą
-zgadzać. Gdy zmienia się jeden parametr, tę zgodność utrzymuje się ręcznie, i właśnie tam się ona sypie.
+Biura projektowe rozliczają tę pracę według objętości dokumentacji, choć większa jej część polega na
+czynnościach innych niż projektowanie: na czytaniu miejscowego planu zagospodarowania przestrzennego,
+ustalaniu, jakie decyzje są potrzebne i w jakiej kolejności, przenoszeniu programu pomieszczeń na rysunki,
+sprawdzaniu odległości między budynkami według przepisów przeciwpożarowych oraz składaniu tych samych
+faktów w kilkanaście dokumentów, które muszą być ze sobą zgodne. Gdy zmienia się jeden parametr, zgodność
+tę utrzymuje się ręcznie i właśnie na tym etapie powstaje najwięcej błędów.
 
-Oczywista odpowiedź z użyciem AI, model piszący dokumentację, zawodzi na własności najważniejszej.
-Projekt czytają ludzie, którzy szukają paragrafu, na którym opiera się każde zdanie. Model cytujący
-warunki techniczne z pamięci podaje numery paragrafów, które wyglądają poprawnie, a tom z jednym
-zmyślonym odwołaniem jest gorszy od pustej kartki, bo sprawdzający przestaje ufać całej reszcie.
+Model językowy piszący dokumentację nie spełnia wymagania, które w tej dziedzinie jest najważniejsze.
+Projekt czytają osoby szukające paragrafu, na którym opiera się każde zdanie. Model cytujący warunki
+techniczne z pamięci podaje numery paragrafów, które wyglądają wiarygodnie, a tom zawierający jedno
+zmyślone odwołanie jest gorszy od pustej kartki, ponieważ sprawdzający przestaje ufać pozostałej treści.
 
 ## Podejście
 
-Generator zbudowałem wokół trzech zasad, które egzekwuje kod, a nie prośba w prompcie. Jedno źródło
-prawdy: każdy rysunek, zestawienie i dokument powstaje z jednego pliku projektu i bazy wiedzy, wyników
-nie edytuje się ręcznie, a zmiana parametru przebudowuje cały pakiet. Żadnej liczby bez źródła: parametr
-procesu, odległość czy wymóg ma odwołanie do paragrafu przepisu, literatury albo karty producenta, albo
-jest oznaczony jako założenie i trafia do rejestru, w którym decyzję podejmuje projektant. Przepisy tylko
-z plików: akty pobieram z API ELI Sejmu z datą i adresem, każdy plik wskazuje tekst jednolity, z którego
-pochodzi, i akty zmieniające wydane po nim, a testy odnajdują cytowany fragment każdej reguły dosłownie w
-tekście aktu. Wartości z tabel przepisów żyją jako dane ze źródłem, nigdy jako liczby wpisane w kod.
+Generator opiera się na trzech zasadach, które są egzekwowane w kodzie. Zgodnie z pierwszą z nich cała
+dokumentacja ma jedno źródło: każdy rysunek, zestawienie i dokument powstaje z jednego pliku projektu i
+bazy wiedzy, wyników nie edytuje się ręcznie, a zmiana parametru przebudowuje cały pakiet. Druga zasada
+wymaga, aby każda liczba miała źródło, więc parametr procesu, odległość czy wymóg odwołuje się do paragrafu
+przepisu, do literatury albo do karty producenta, a w przeciwnym razie jest oznaczony jako założenie i
+trafia do rejestru, w którym decyzję podejmuje projektant. Trzecia zasada dopuszcza wyłącznie przepisy
+pobrane wcześniej do plików. Akty prawne pobieram z API ELI Sejmu wraz z datą i adresem, każdy plik wskazuje tekst
+jednolity, z którego pochodzi, oraz wydane po nim akty zmieniające, a testy odnajdują cytowany fragment
+każdej reguły dosłownie w tekście aktu. Wartości z tabel zawartych w przepisach są przechowywane jako dane
+ze wskazaniem źródła i nigdy nie są wpisywane bezpośrednio w kod.
 
-Rdzeń nie wie nic o konkretnym typie obiektu. Obsługuje działkę i plan miejscowy, bryłę i model IFC,
-strefy pożarowe, wyzwalacze formalne, dokumenty i listę kontrolną kompletności. Wiedza o zakładzie żyje w
-modułach branżowych: gorzelnia z bilansem masy i energii, doborem kolumn, P&ID i strefami zagrożenia
-wybuchem; biogazownia z bilansem substratów, doborem komór i magazynem gazu dopasowanym do okien pracy z
-umowy przyłączeniowej. Warunek na typ obiektu wewnątrz rdzenia traktuję jako błąd projektu. Spójność
-krzyżowa jest bramką builda: oznaczenie pomieszczenia albo urządzenia, które występuje w zestawieniu, a
-nie ma go w P&ID albo w modelu IFC, zatrzymuje generowanie.
+Rdzeń generatora nie zawiera wiedzy o żadnym konkretnym typie obiektu. Obsługuje działkę i plan
+miejscowy, bryłę i model IFC, strefy pożarowe, wyzwalacze formalne, dokumenty oraz listę kontrolną
+kompletności. Wiedza właściwa dla danego typu obiektu znajduje się w modułach branżowych, które obejmują
+między innymi bilans masy i energii procesu, dobór głównych urządzeń technologicznych, schematy P&ID oraz
+strefy zagrożenia wybuchem. Warunek zależny od typu obiektu umieszczony w rdzeniu traktuję jako błąd
+projektowy. Spójność między dokumentami jest warunkiem ukończenia pakietu: jeśli oznaczenie pomieszczenia
+albo urządzenia występuje w zestawieniu, ale brakuje go w schemacie P&ID albo w modelu IFC, generowanie
+zostaje zatrzymane.
 
-Brakujących danych generator nie zgaduje. Trafiają na listę pozycji otwartych z informacją, który dokument
-blokują i kto ma je dostarczyć. Płatnych norm również nie odtwarza; wynik, który jej wymaga, zostaje tak
-oznaczony i czeka na projektanta.
+Każda brakująca informacja trafia na listę pozycji otwartych wraz ze wskazaniem dokumentu, który blokuje,
+i osoby, która ma ją dostarczyć, więc generator niczego nie uzupełnia domysłami. Nie odtwarza również
+treści płatnych norm, a wynik, który wymaga takiej normy, zostaje odpowiednio oznaczony i czeka na decyzję
+projektanta.
 
-Wokół generatora działa aplikacja webowa, która prowadzi pracownika przez siedem etapów, z kontrolami
-mającymi gotowe poprawki i podgląd skutków przed zapisem. Jej copilot bierze liczby z generatora, przepisy
-z plików aktów, a procedury z wersjonowanych skilli, i proponuje zmiany jako karty do zatwierdzenia. Te
-same skille, subagenci recenzujący i hooki są dostępne jako plugin Claude Code, z przypadkami ewaluacji
-takimi jak cytowanie przepisu bez sięgania do pamięci.
+Z generatorem współpracuje aplikacja internetowa, która prowadzi pracownika przez siedem etapów i przy
+każdej kontroli proponuje gotową poprawkę wraz z podglądem jej skutków przed zapisem. Asystent wbudowany w
+aplikację pobiera liczby z generatora, przepisy z plików aktów, a procedury z wersjonowanych zestawów
+instrukcji, które w Claude Code noszą nazwę skills, i proponuje zmiany w postaci kart do zatwierdzenia. Te
+same zestawy instrukcji, recenzujące subagenty i hooki są udostępnione jako wtyczka Claude Code razem z
+przypadkami ewaluacyjnymi, które sprawdzają na przykład, czy przepis jest cytowany z pliku bez odwoływania
+się do pamięci modelu.
 
-Przed przekazaniem czegokolwiek przeprowadziłem audyt pakietu i samego generatora: pięć niezależnych
-przeglądów, z których każdy potwierdzał ustalenia w kodzie, w tekście aktu albo w pliku wynikowym.
-Znalazł to, co znalazłby projektant, między innymi budynek modułu, który nie spełniał warunków działki, a
-nadal zasilał podsumowanie pakietu, kontrolę bilansu mediów, która z definicji nie mogła wykazać błędu, i
-zbyt wąsko stosowane przepisy o drogach pożarowych i odległościach. Poprawki weszły przed przekazaniem,
-nie po nim.
+Przed przekazaniem pakietu przeprowadziłem audyt jego treści i samego generatora, złożony z pięciu
+niezależnych przeglądów, z których każdy potwierdzał swoje ustalenia w kodzie, w tekście aktu albo w pliku
+wynikowym. Audyt wykrył to, co wykryłby projektant, między innymi budynek należący do jednego z modułów,
+który nie spełniał warunków działki, a mimo to zasilał podsumowanie pakietu, kontrolę bilansu mediów,
+która z definicji nie mogła wykazać błędu, oraz zbyt wąsko stosowane przepisy o drogach pożarowych i
+odległościach. Wszystkie poprawki zostały wprowadzone przed przekazaniem pakietu projektantom.
 
 ## Rezultat
 
-Pilot gorzelni trafił do projektantów jedenaście dni po pierwszym commicie jako kompletny pakiet: rysunki
-w klasie zatwierdzonego projektu budowlanego przyjętego za wzorzec, model IFC z podglądem 3D, opisy
-techniczne i raport weryfikacji. Stan to 173 wymagania spełnione, 62 braki i zero błędów, przy 41
-pozycjach otwartych, z których każda czeka na kogoś spoza projektu, na przykład na gestora sieci, zarządcę
-drogi albo badania geotechniczne. Hale renderingu i biogazownia przechodzą przez ten sam rdzeń, a dane
-techniczne i harmonogram robót biogazowni mają zasilać dokumentację kredytową, którą grupa przygotowuje
-dla banku.
+Pakiet dla pierwszego obiektu pilotażowego trafił do projektantów jedenaście dni po pierwszym commicie i
+obejmował rysunki na poziomie zatwierdzonego projektu budowlanego przyjętego za wzorzec, model IFC z
+podglądem 3D, opisy techniczne oraz raport weryfikacji. Raport wykazuje 173 spełnione wymagania, 62 braki
+i zero błędów przy 41 pozycjach otwartych, z których każda zależy od podmiotu spoza projektu, na przykład
+od gestora sieci, zarządcy drogi albo wykonawcy badań geotechnicznych. Pozostałe obiekty przechodzą przez
+ten sam rdzeń, a dane techniczne i harmonogram robót jednego z nich mają zasilać dokumentację kredytową
+przygotowywaną dla banku.
 
-Ograniczenia są częścią projektu. Generator niczego nie podpisuje i nie zastępuje osądu projektanta;
-przesuwa jego pracę ze składania na sprawdzanie. Nie zastosuje normy, której nie ma, a jego wiedza o
-przepisach jest dokładnie tak aktualna jak ostatnie pobranie.
+Generator niczego nie podpisuje i nie zastępuje osądu projektanta, ponieważ jego zadaniem jest przesunięcie
+pracy projektanta ze składania dokumentacji na jej sprawdzanie. Nie stosuje norm, których treści nie
+posiada, a jego wiedza o przepisach jest aktualna na dzień ostatniego pobrania aktów.
 
 ## Wnioski
 
-Użyteczna granica dla AI w dziedzinie regulowanej nie przebiega tam, gdzie kończy się dokładność modelu,
-tylko tam, gdzie zaczyna się pytanie o źródło każdego zdania. Gdy każda liczba i każde odwołanie musi
-wskazywać plik, większość tego, co model miałby ochotę wymyślić, nie ma dokąd trafić, a to, co zostaje,
-jest widoczne jako założenie.
+W dziedzinie regulowanej użyteczna granica dla AI przebiega tam, gdzie pojawia się pytanie o źródło
+każdego zdania, a nie tam, gdzie kończy się dokładność modelu. Gdy każda liczba i każde odwołanie musi
+wskazywać plik, większość tego, co model mógłby wymyślić, nie ma gdzie trafić, a to, co pozostaje, jest
+widoczne jako założenie.
 
-Drugi wniosek dotyczy sprawdzania własnego wyniku, zanim zrobi to ktoś inny. Przeglądy znalazły błędy,
-których nie złapały testy, bo testy sprawdzały to, o czym pomyślałem, a audyt czytał pakiet tak, jak
-przeczyta go pierwszy odbiorca.
+Projekt pokazał również wartość sprawdzenia własnego wyniku, zanim zrobi to ktoś inny. Przeglądy wykryły
+błędy, których nie wychwyciły testy, ponieważ testy sprawdzały to, co przewidziałem, a audyt czytał pakiet
+tak, jak przeczyta go pierwszy odbiorca.

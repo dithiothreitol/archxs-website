@@ -1,18 +1,22 @@
 ---
-title: "A packing engine that declines to report the savings it was hired to prove"
-summary: "How to choose shipping cartons from a validated three-dimensional arrangement instead of a volume comparison, and why the reports stop one step short of the financial claim everybody expected them to make."
-sector: "E-commerce fulfilment, food manufacturing"
+title: "A carton selection engine that does not report unconfirmed savings"
+seoTitle: "Shipping carton selection with 3D validation"
+summary: "Shipping cartons are chosen only from a validated three-dimensional arrangement, and the reports stop short of the financial claim the project was expected to make."
+seoDescription: "This case study shows how to select cartons from a validated 3D arrangement and why the reports withhold savings figures until measurements are confirmed."
+sector: "Manufacturing company, e-commerce order fulfilment"
 period: "2026"
+date: "2026-09-17"
+updated: "2026-12-09"
 disclosure: "anonymised"
 metrics:
-  - label: "Benchmark"
-    value: "386 complete geometric plans from 400 orders, 544 parcels"
+  - label: "Validation sample"
+    value: "386 complete geometric plans for 400 real orders, 544 parcels in total"
   - label: "Validation"
-    value: "Independent validator: collisions, support, transmitted load, mass"
+    value: "Independent validator for collisions, support, transmitted load and mass"
   - label: "Status vocabulary"
     value: "Six outcomes, each tied to a distinct cause"
   - label: "Write safety"
-    value: "Simulated by default, real writes gated on four conditions"
+    value: "Simulated by default, with real writes requiring four conditions"
 capabilities:
   - "Business processes"
   - "Physical AI"
@@ -31,99 +35,86 @@ order: 17
 
 ## Context
 
-A warehouse ships several hundred orders a day, and until this project the choice of
-carton was made by whoever was packing. The two questions put to me were whether
-software could propose the carton, and whether the cartons actually used could be
-recorded well enough to reconcile consumption against stock.
+In a dispatch warehouse fulfilling e-commerce orders, the choice of carton for each order used to rest with
+whoever was packing. Two questions were put to me: whether software could propose the carton, and whether
+the cartons actually used could be recorded accurately enough to reconcile consumption against stock.
 
 ## Problem
 
-The tempting shortcut in carton selection is volumetric. Add up the volume of the goods,
-compare it against the internal volume of the box, and accept anything that fits with a
-margin. It is wrong often enough to matter, and the way it fails is unpleasant: the
-operator discovers the mistake holding the goods, halfway through a shift, with the
-packing slip already printed.
+Choosing a carton by volume alone means adding up the volume of the goods, comparing it with the internal
+volume of the box and accepting any carton in which the goods fit with a margin. The method is wrong often
+enough to matter in practice, and its errors are particularly disruptive, because the operator discovers
+them holding the goods, partway through a shift, with the packing slip already printed.
 
-The second problem is commercial rather than technical. A project like this is approved
-on the promise of savings, and the easiest number to produce is cubic decimetres
-eliminated against a nominal courier tariff. That number is arithmetic performed on
-assumptions, and it becomes a claim about money only once the products have been
-measured, the cartons have been measured, the operating rules have been adopted by the
-warehouse and the tariff has been confirmed. Every one of those was outstanding while
-the engine was being built.
+A further difficulty is commercial, since a project of this kind is approved on the promise of savings, and
+the easiest number to produce is the cubic decimetres eliminated, priced at a nominal courier tariff. That
+number is arithmetic performed on assumptions, and it becomes a claim about money only once the products
+and cartons have been measured, the warehouse has adopted the operating rules and the tariff has been
+confirmed. None of those four conditions was met while the engine was being built.
 
 ## Approach
 
-No path in the system accepts a carton on volume. Every item carries an identity taken
-from its order line, appears exactly once in the result, and comes back with a position
-and an orientation, so the output is an arrangement that can be drawn rather than a
-verdict that something ought to fit.
+No path in the system accepts a carton on the basis of volume. Every item carries an identity taken from
+its order line, appears exactly once in the result and comes back with a position and an orientation, so
+the output is an arrangement that can be drawn, not a verdict that something ought to fit.
 
-A validator written separately from the solver then checks that arrangement
-independently: boundaries, collisions between items, permitted orientations, support
-beneath each item, load transmitted through the stack, and the mass of each finished
-parcel including its packaging. Soft products provide no support for anything above
-them, and trays lie flat on their thin edge. Units are handled so that rounding always
-works against acceptance: input arrives in centimetres and kilograms, the model and the
-validator work in whole millimetres and grams, product dimensions and masses round up,
-carton interiors round down.
+A validator written independently of the solver then checks that arrangement for boundaries, collisions
+between items, permitted orientations, support beneath each item, the load transmitted through the stack
+and the mass of each finished parcel including its packaging. Soft products provide no support for anything
+placed above them, and trays are laid flat on their thin edge. I handle units so that rounding always works
+against acceptance: input arrives in centimetres and kilograms, the model and the validator work in whole
+millimetres and grams, and product dimensions and masses are rounded up while carton interiors are rounded
+down.
 
-The status vocabulary carries more weight than it looks. A result marked ready means a
-complete validated plan on approved data and rules, and it says nothing about
-optimality. Two statuses describe what a human has to supply, one for review and one for
-missing measurements. The remaining three separate a demonstrated physical constraint
-from an exhausted search and from a timeout, and keeping them apart matters because only
-one of the three gets better when the solver gets better. Collapsing them into a single
-failure would hide the distinction between a box that cannot work and a box I stopped
-looking for.
+The status vocabulary is an important part of the system's interface, and the ready status means a complete
+validated plan based on approved data and rules, which says nothing about optimality. Two statuses describe
+what a person has to supply, one indicating a need for review and the other missing measurements. The
+remaining three separate a demonstrated physical constraint from an exhausted search and from a timeout,
+and keeping them apart matters because only one of those outcomes improves as the solver improves. Merging
+them into a single failure category would hide the difference between a carton in which no arrangement is
+possible and a carton I stopped searching for.
 
-Approval runs over WhatsApp, where the operator receives the proposal with a link to an
-interactive preview on the phone, which shows the arrangement in three dimensions
-alongside top, front and side views, reveals whole layers on demand, names the products,
-counts the parcels already inspected and keeps the decision bar fixed on screen. At the
-station the operator confirms the carton code for each parcel individually; changing a
-carton or the way goods are split requires a reason and a fresh validation, and only
-completing the session records consumption. Corrections, returns and damage create their
-own events instead of editing history.
+Approval runs over WhatsApp: the operator receives the proposal with a link to an interactive preview on the
+phone, which shows the arrangement in three dimensions alongside top, front and side views, reveals whole
+layers on demand, names the products, counts the parcels already inspected and keeps the decision bar
+permanently on screen. At the packing station the operator confirms the carton code for each parcel
+separately; changing a carton or the way the goods are split requires a reason and a fresh validation, and
+consumption is recorded only when the session is completed. Corrections, returns and damage are recorded as
+separate events, so the history itself stays unchanged.
 
-Writing back to the order platform is disabled by default, and turning it on requires
-four separate things to line up: an explicit commit flag on the command, a live-enabled
-setting in configuration, a verified pagination flag proving the reader has seen
-complete pages, and a credential holding the writer role. Reader and writer credentials
-are kept apart, an HTTP 200 is not treated as success until the status field inside the
-response body has been read, and manual or unrecognised entries in the carton field are
-protected from overwriting. Where a response is lost, the next attempt reconciles
-against the platform before it writes, because a lost response says nothing about
-whether the write landed. Idempotency is keyed on the session and the parcel rather than
-on the carton code, since two parcels in one order legitimately use the same box.
-Closing a session, recording consumption and queueing the outbound write happen in one
+Writing back to the order platform is disabled by default, and enabling it requires four conditions to be
+met: an explicit commit flag on the command, a setting in the configuration that permits live mode, a
+verified pagination flag proving that the reader has seen complete pages, and a credential holding the
+writer role. Reader and writer credentials are kept separately, an HTTP 200 response counts as success only
+once the status field in the response body has been read, and manual or unrecognised entries in the carton
+field are protected from being overwritten. When a response is lost, the next attempt first reconciles its
+state with the platform, because a lost response says nothing about whether the write took effect. I build
+the idempotency key from the session and parcel identifiers, since two parcels in one order may legitimately
+use the same carton. Closing a session, recording consumption and queueing the outbound write happen in one
 database transaction, so a network failure cannot erase a physical fact.
 
 ## Outcome
 
-On the first four hundred real orders the engine produced 386 complete geometric plans,
-14 results flagged for missing data, and 544 parcels in total. All 386 carry the review
-status, because the products, the cartons and the policy have not yet been physically
-measured and confirmed, and the reports say so in those words. The twenty-kilogram
-parcel limit and the seventy-percent support rule are configurable operating rules that
-the warehouse has to adopt; the software does not settle legal requirements on anybody's
-behalf.
+On a validation sample made up of the first four hundred real orders, the engine produced 386 complete
+geometric plans, 14 results flagged for missing data and 544 parcels in total. All 386 plans carry the
+review status, because the products, the cartons and the rules have not yet been physically measured and
+confirmed, and the reports state this explicitly. The twenty-kilogram parcel limit and the seventy-percent
+support requirement are configurable operating rules that the warehouse has to adopt, and the software does
+not settle legal requirements on anybody's behalf.
 
-The engine, the operator station, the approval route and the HTTPS preview run on a
-server, and the integration with the carton catalogue is deployed and enabled with the
-owner's agreement. The reports state processing times and status distributions, and they
-stop there. A figure for money saved will exist once the measurements are accepted, and
-not before.
+The engine, the operator station, the approval route and the preview served over HTTPS run on a server, and
+the integration with the carton catalogue is deployed and enabled with the owner's agreement. The reports
+give processing times and status distributions and contain no estimate of savings, which will appear only
+once the measurements have been accepted.
 
 ## What it taught me
 
-The status a system returns is part of its interface, and a vocabulary that
-distinguishes causes gives an operations team something to act on. Knowing that a plan
-needs a measurement, rather than that it failed, turns a software output into a task
-somebody can pick up.
+The status a system returns is part of its interface, and a vocabulary that distinguishes causes gives an
+operations team a basis for further action. Knowing that a plan needs a measurement turns a software output
+into a concrete task that somebody can take on.
 
-The second lesson is about the number a project is expected to produce. Reporting a
-saving that rests on unconfirmed measurements would have been easy, defensible in a
-slide and impossible to stand behind in a review six months later. Naming which figures
-are evidence and which are still assumptions costs a little enthusiasm at the start and
-buys the credibility of every number that follows.
+A separate lesson concerns the number a project is expected to produce. Reporting savings based on
+unconfirmed measurements would have been easy and would have looked good on a slide, but it could not have
+been defended in a review six months later. Separating the figures that are evidence from those that are
+still assumptions costs some enthusiasm at the start and builds the credibility of every figure that
+follows.
