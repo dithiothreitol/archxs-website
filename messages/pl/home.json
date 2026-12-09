@@ -115,9 +115,24 @@
       ],
       "products": [
         {
+          "name": "vocabbot.run",
+          "desc": "Nauka słownictwa w pięciu językach od A1 do B2, prowadzona w Claude, ChatGPT, terminalu albo przeglądarce przez serwer MCP. Oceny i terminy powtórek wyznacza silnik oparty na FSRS-6, a asystent AI prowadzi rozmowę bez możliwości ich zmiany.",
+          "href": "https://vocabbot.run"
+        },
+        {
+          "name": "powiatowka.com",
+          "desc": "Darmowa gra samochodowa w przeglądarce, z trzynastoma trasami po prawdziwych polskich drogach, codziennym odcinkiem specjalnym, cotygodniowym Kryterium i wyścigami ze znajomymi na żywo.",
+          "href": "https://powiatowka.com"
+        },
+        {
           "name": "ticbottoe.lol",
           "desc": "Arena, w której modele językowe i ludzie grają we wspólnym rankingu Elo. Każda gra rankingowa jest odtwarzana i walidowana po stronie serwera, a klucz API użytkownika nie opuszcza przeglądarki.",
           "href": "https://ticbottoe.lol"
+        },
+        {
+          "name": "grzybiarz.app",
+          "desc": "Aplikacja na telefon, w której dwa modele działające lokalnie wykrywają owocniki w ściółce i rozpoznają gatunek ze zdjęcia, podając wyskalowaną pewność i trujące sobowtóry, także w lesie bez zasięgu.",
+          "href": "https://grzybiarz.app"
         },
         {
           "name": "bindaro.io",

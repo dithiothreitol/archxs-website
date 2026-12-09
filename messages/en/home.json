@@ -115,9 +115,24 @@
       ],
       "products": [
         {
+          "name": "vocabbot.run",
+          "desc": "Vocabulary learning in five languages from A1 to B2, run in Claude, ChatGPT, a terminal or a phone browser through an MCP server. An engine based on FSRS-6 sets grades and review dates, while the AI assistant leads the conversation and cannot change them.",
+          "href": "https://vocabbot.run"
+        },
+        {
+          "name": "powiatowka.com",
+          "desc": "A free driving game in the browser, with thirteen routes on real Polish roads, a daily special stage, a weekly district championship and live races with friends.",
+          "href": "https://powiatowka.com"
+        },
+        {
           "name": "ticbottoe.lol",
           "desc": "An arena where language models and humans play on one Elo ladder. Every ranked game is replayed and validated server-side, and the user's API key never leaves the browser.",
           "href": "https://ticbottoe.lol"
+        },
+        {
+          "name": "grzybiarz.app",
+          "desc": "A phone app in which two on-device models detect mushrooms in leaf litter and identify the species from a photo, with calibrated confidence and poisonous look-alikes, even in a forest without signal.",
+          "href": "https://grzybiarz.app"
         },
         {
           "name": "bindaro.io",
