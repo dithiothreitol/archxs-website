@@ -1,0 +1,109 @@
+---
+title: "Nauka pięciu języków w Claude, ChatGPT i przeglądarce telefonu"
+summary: "VocabBot to otwarty program do nauki słownictwa: ponad 28 tysięcy haseł, pięć języków od A1 do B2 i powtórki w terminach, które wyznacza algorytm FSRS-6. Sesja zaczęta w telefonie toczy się dalej w rozmowie z Claude'em, od tej samej karty."
+seoTitle: "Nauka słownictwa w Claude, ChatGPT i przeglądarce"
+seoDescription: "Opisuję VocabBota, otwarty program do nauki pięciu języków od A1 do B2: ponad 28 tysięcy haseł, powtórki według FSRS-6 i sesja na każdym urządzeniu."
+sector: "Produkty własne, open source"
+period: "2026"
+date: "2026-12-26"
+updated: "2026-12-26"
+disclosure: "public"
+metrics:
+  - label: "Kursy"
+    value: "28 671 haseł w pięciu językach, od A1 do B2"
+  - label: "Miejsca nauki"
+    value: "Claude, ChatGPT, Codex, przeglądarka i terminal, ze wspólnym planem powtórek"
+  - label: "Jakość kursów"
+    value: "98,8% poprawnych haseł w próbie 1200"
+  - label: "Weryfikacja"
+    value: "361 testów, terminy powtórek zgodne z biblioteką py-fsrs"
+capabilities:
+  - "Applied AI"
+  - "Wytwarzanie oprogramowania"
+stack:
+  - "Python 3.10+, silnik na bibliotece standardowej"
+  - "FSRS-6"
+  - "MCP (Model Context Protocol), OAuth 2.1"
+  - "Agent Skills, plugin Claude Code i Codex"
+  - "SQLite, Docker, Caddy"
+  - "CEFR-J, Wikisłownik, Tatoeba, wordfreq"
+  - "Claude Sonnet 5.5 w przeglądzie kursów"
+  - "pytest, mypy, licencja Apache-2.0"
+order: 26
+---
+
+## Kontekst
+
+VocabBot to otwarty program, który uczy słownictwa angielskiego, niemieckiego, hiszpańskiego,
+francuskiego i włoskiego. Kursy dla osób mówiących po polsku prowadzą od poziomu A1 do B2 i mają razem 28
+671 haseł. Nauka odbywa się w rozmowie z Claude'em lub ChatGPT, w przeglądarce telefonu albo w terminalu.
+Sesja zaczęta na jednym urządzeniu toczy się dalej na innym, od tej samej karty.
+
+Przebieg dnia jest wzorowany na kursach słownictwa SuperMemo. Uczeń powtarza słowa zaplanowane na dziś,
+poznaje nowe i na koniec utrwala te, przy których się pomylił.
+
+## Problem
+
+Asystent AI ma wiele cech dobrego nauczyciela: objaśni słowo, poda przykład i pomoże wymyślić
+skojarzenie. Prowadzenie całego kursu wymaga jeszcze trzech rzeczy: stałych zasad oceniania, pamięci
+o tysiącach kart i kalendarza powtórek na wiele miesięcy.
+
+Drugie wyzwanie to nauka kilku języków jednocześnie. W kursach VocabBota 46% pojęć wspólnych dla
+hiszpańskiego i włoskiego ma prawie tę samą formę. Takie podobieństwo może pomagać w nauce i może
+prowadzić do pomyłek, dlatego program powinien je rozpoznawać.
+
+Zależało mi też na tym, żeby cały kurs był otwarty, razem z danymi. Każde źródło musiało mieć licencję,
+która pozwala na publikację.
+
+## Podejście
+
+Zbudowałem jeden silnik, z którego korzystają wszystkie miejsca nauki. Silnik wybiera kartę, ocenia
+wpisaną odpowiedź według reguł danego języka i planuje następną powtórkę algorytmem FSRS-6. Dzięki temu
+ocena „prawie” za brakujący akcent znaczy to samo w czacie, w telefonie i w terminalu. Asystent AI
+dostaje gotowe oceny i terminy, więc może skupić się na objaśnianiu słów.
+
+Każda odpowiedź trafia do dziennika, do którego silnik tylko dopisuje kolejne wiersze. Odtworzenie
+dziennika daje stan wszystkich kart i to wystarcza, żeby połączyć naukę z kilku urządzeń w jeden plan.
+Polecenie `replay` oblicza z tego samego zapisu, jak trafnie harmonogram przewidywał odpowiedzi
+konkretnego ucznia.
+
+Silnik wymaga tylko Pythona 3.10 lub nowszego, bez dodatkowych pakietów. Razem z kursami mieści się
+w jednym pliku i w tej postaci jest częścią wtyczki do Claude Code i Codexa.
+
+Uczeń może poznawać podobne słowa z kilku języków razem, całymi rodzinami. Hiszpańskie „-ción”, włoskie
+„-zione” i francuskie „-tion” pojawiają się wtedy obok siebie, z wyróżnionymi różnicami. Program
+rozpoznaje też pomyłki między językami i liczy je w statystykach. Włoskie „sempre” wpisane w miejsce
+hiszpańskiego „siempre” dostaje ocenę „prawie”.
+
+Kursy powstały z otwartych danych: listy poziomów CEFR-J, Wikisłownika, zbioru zdań Tatoeba i danych
+o częstości słów. Claude Sonnet 5.5 przejrzał znaczenia i odpowiedniki wszystkich pojęć. Każda decyzja
+jest zapisana w repozytorium, dlatego kursy można zbudować od nowa i otrzymać identyczne pliki.
+
+## Rezultat
+
+VocabBot działa pod adresem [vocabbot.run](https://vocabbot.run/). Konto zakłada się z kodem zaproszenia,
+który wysyłam każdemu, kto do mnie napisze. Program do nauki w terminalu jest dostępny w PyPI. Kod
+źródłowy i kursy znajdują się w repozytorium
+[github.com/dithiothreitol/vocabbot](https://github.com/dithiothreitol/vocabbot), na licencjach
+Apache-2.0 i CC BY-SA 4.0.
+
+Prawie każde hasło (99,5%) ma zdanie przykładowe, cztery na pięć (81,5%) mają też odnośnik do nagrania
+wymowy. W próbie 1200 haseł znaczenie, odpowiednik i rodzaj były poprawne w 98,8% przypadków. Terminy
+powtórek zgadzają się z biblioteką py-fsrs z projektu Open Spaced Repetition. Kod przechodzi 361 testów
+automatycznych.
+
+Obecna wersja to wydanie kandydujące 1.0. Trwa pilotaż, czyli codzienna nauka według spisanego protokołu.
+
+Od grudnia 2026 uczeń może przy zakładaniu konta zgodzić się na udostępnienie historii powtórek do badań
+i w każdej chwili wycofać zgodę. Na tych danych sprawdzę [Nucifragę](/pl/work/nucifraga-memory-model/),
+model, który przewiduje, kiedy uczeń zapomni słowo. Buduję go specjalnie dla VocabBota.
+
+## Wnioski
+
+Projekt pokazał mi, jak wiele zyskuje asystent AI połączony ze ścisłym programem. Uczeń ma swobodną
+rozmowę oraz oceny i terminy, które za każdym razem powstają według tych samych reguł. Ten sam wzorzec
+stosuję w systemach dla firm, w których odpowiedź asystenta musi opierać się na sprawdzonych liczbach.
+
+Drugi wniosek dotyczy dziennika odpowiedzi. Jeden prosty zapis wystarczył do synchronizacji urządzeń,
+oceny harmonogramu i badań nad pamięcią. Warto zaprojektować go na samym początku, ponieważ późniejsze
+funkcje mogą z niego korzystać.

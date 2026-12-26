@@ -1,0 +1,111 @@
+---
+title: "Learning five languages in Claude, ChatGPT and a phone browser"
+summary: "VocabBot is an open program for learning vocabulary: more than 28,000 entries, five languages from A1 to B2 and reviews on dates set by the FSRS-6 algorithm. A session started on a phone can be finished in a conversation with Claude, from the same card."
+seoTitle: "Vocabulary learning in Claude, ChatGPT and browser"
+seoDescription: "I describe VocabBot, an open program for learning five languages from A1 to B2: over 28,000 entries, FSRS-6 reviews and one session on every device."
+sector: "Own products, open source"
+period: "2026"
+date: "2026-12-26"
+updated: "2026-12-26"
+disclosure: "public"
+metrics:
+  - label: "Courses"
+    value: "28,671 entries in five languages, from A1 to B2"
+  - label: "Places to learn"
+    value: "Claude, ChatGPT, Codex, a browser and a terminal, with one review plan"
+  - label: "Course quality"
+    value: "98.8% of entries correct in a sample of 1,200"
+  - label: "Verification"
+    value: "361 tests, review dates matching the py-fsrs library"
+capabilities:
+  - "Applied AI"
+  - "Software delivery"
+stack:
+  - "Python 3.10+, engine on the standard library"
+  - "FSRS-6"
+  - "MCP (Model Context Protocol), OAuth 2.1"
+  - "Agent Skills, Claude Code and Codex plugin"
+  - "SQLite, Docker, Caddy"
+  - "CEFR-J, Wiktionary, Tatoeba, wordfreq"
+  - "Claude Sonnet 5.5 for course review"
+  - "pytest, mypy, Apache-2.0 licence"
+order: 26
+---
+
+## Context
+
+VocabBot is an open program that teaches English, German, Spanish, French and Italian vocabulary. Its
+courses for Polish speakers run from level A1 to B2 and hold 28,671 entries in total. Learning takes
+place in a conversation with Claude or ChatGPT, in a phone's browser or in a terminal. A session started
+on one device continues on another from the same card.
+
+The day is modelled on the SuperMemo vocabulary courses. The learner reviews the words planned for today,
+meets new ones and finally practises those they got wrong.
+
+## Problem
+
+An AI assistant has many qualities of a good teacher: it explains a word, gives an example and helps to
+invent an association. To run a whole course it needs three more things: fixed grading rules, a memory of
+thousands of cards and a calendar of reviews for many months ahead.
+
+The second challenge is learning several languages at once. In VocabBot's courses, 46% of the concepts
+shared by Spanish and Italian have almost the same form. Such similarity can help learning and can lead
+to mix-ups, so the program should recognise it.
+
+I also wanted the whole course to be open, data included. Every source had to carry a licence that allows
+publication.
+
+## Approach
+
+I built one engine that serves every place to learn. The engine chooses the card, grades the typed answer
+by the rules of its language and plans the next review with the FSRS-6 algorithm. An "almost" for a
+missing accent therefore means the same in the chat, on the phone and in the terminal. The AI assistant
+receives ready grades and dates, so it can concentrate on explaining words.
+
+Every answer goes into a log to which the engine only appends rows. Replaying the log gives the state of
+all cards, and that is enough to join learning from several devices into one plan. From the same record
+the `replay` command calculates how accurately the schedule predicted a particular learner's answers.
+
+The engine requires only Python 3.10 or later, with no additional packages. Together with the courses it
+fits in a single file, and in this form it is part of the plugin for Claude Code and Codex.
+
+A learner can study similar words from several languages together, in whole families. The Spanish
+"-ción", the Italian "-zione" and the French "-tion" then appear side by side with the differences
+highlighted. The program also recognises mix-ups between languages and counts them in the statistics. The
+Italian "sempre" typed in place of the Spanish "siempre" is graded "almost".
+
+The courses were built from open data: the CEFR-J level lists, Wiktionary, the Tatoeba sentence
+collection and word frequency data. Claude Sonnet 5.5 reviewed the senses and equivalents of all
+concepts. Every decision is stored in the repository, so the courses can be rebuilt and come out as
+identical files.
+
+## Outcome
+
+VocabBot runs at [vocabbot.run](https://vocabbot.run/). An account is created with an invitation code,
+which I send to anyone who writes to me. The terminal program is available on PyPI. The source code and
+the courses are in the repository
+[github.com/dithiothreitol/vocabbot](https://github.com/dithiothreitol/vocabbot) under the Apache-2.0 and
+CC BY-SA 4.0 licences.
+
+An example sentence accompanies 99.5% of the entries, and 81.5% have a link to a recording of the
+pronunciation. In a sample of 1,200 entries, the sense, equivalent and gender were correct in 98.8% of
+cases. Review dates match the py-fsrs library from the Open Spaced Repetition project. The code passes
+361 automated tests.
+
+The current version is a release candidate for 1.0. A pilot is under way, which means daily learning
+under a written protocol.
+
+Since December 2026 a learner creating an account can agree to share their review history for research
+and can withdraw that consent at any time. I will use these data to test
+[Nucifraga](/en/work/nucifraga-memory-model/), a model that predicts when a learner will forget a word. I
+am building it specifically for VocabBot.
+
+## What it taught me
+
+The project showed me how much an AI assistant gains when it is connected to a precise program. The
+learner has a free conversation together with grades and dates that always follow the same rules. I use
+the same pattern in business systems where an assistant's answer has to rest on verified figures.
+
+The second lesson concerns the answer log. One simple record was enough for synchronising devices,
+evaluating the schedule and research on memory. It is worth designing at the very beginning, because
+later features can make use of it.

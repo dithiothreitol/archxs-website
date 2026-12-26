@@ -1,0 +1,107 @@
+---
+title: "Model, który przewiduje, kiedy uczeń zapomni słowo"
+summary: "Wytrenowałem model językowy, który przewiduje, kiedy uczeń zapomni słowo. Błąd jego prognoz jest o 11% mniejszy niż błąd standardowego FSRS-6, algorytmu planującego powtórki w wielu programach do nauki."
+seoTitle: "Nucifraga: model, który przewiduje zapominanie"
+seoDescription: "Opisuję model językowy, który przewiduje zapominanie słów z błędem o 11% mniejszym niż FSRS-6. Trening trwał 17 godzin na laptopie z 8 GB pamięci GPU."
+sector: "Produkty własne, model AI"
+period: "2026"
+date: "2026-12-26"
+updated: "2026-12-26"
+disclosure: "public"
+metrics:
+  - label: "Dokładność"
+    value: "Błąd o 11,1% mniejszy niż w standardowym FSRS-6 na 199 786 powtórkach nowych osób"
+  - label: "Pierwsze powtórki"
+    value: "Błąd mniejszy o 21,4%"
+  - label: "Trening"
+    value: "1,33 mln powtórek w 17 godzin na laptopie z 8 GB pamięci GPU"
+  - label: "Uruchomienie"
+    value: "Pół gigabajta, działa bez karty graficznej"
+capabilities:
+  - "Applied AI"
+  - "Wytwarzanie oprogramowania"
+stack:
+  - "Qwen3.5-0.8B-Base, LoRA"
+  - "Python, PyTorch"
+  - "GGUF, llama.cpp"
+  - "FSRS-6, GRU i LightGBM jako punkty odniesienia"
+  - "Zbiory powtórek MaiMemo i Duolingo"
+  - "Hugging Face"
+  - "Wagi CC BY-NC 4.0, kod Apache-2.0"
+order: 27
+---
+
+## Kontekst
+
+Nucifraga ocenia, jaka jest szansa, że uczeń nadal pamięta słowo. Błąd jej prognoz jest o 11% mniejszy
+niż błąd standardowego FSRS-6, czyli algorytmu, który planuje powtórki w wielu programach do nauki.
+Sprawdziłem to na prawie 200 tysiącach powtórek z chińskiej aplikacji MaiMemo, wykonanych przez osoby,
+których model wcześniej nie znał. Pierwszą wersję opublikowałem 25 grudnia 2026 na Hugging Face.
+
+Nazwa pochodzi od łacińskiej nazwy orzechówki. Ten ptak zakopuje jesienią nasiona limby w tysiącach
+miejsc i zimą odnajduje pod śniegiem cztery piąte kryjówek.
+
+## Problem
+
+Dobry program do nauki pyta o słowo tuż przed tym, zanim uczeń je zapomni. FSRS-6 wyznacza ten moment na
+podstawie wcześniejszych odpowiedzi. Trudność samego słowa również ma duże znaczenie.
+
+Dzień po nauce 85% uczniów MaiMemo pamięta angielskie słowo „waterproof” (wodoodporny). Słowo „volatile”
+(ulotny) jest trudniejsze i pamięta je tylko 28%. Standardowy FSRS-6 przewiduje dla obu słów 77%.
+Program, który rozpoznaje tę różnicę, może wcześniej wrócić do trudnego słowa i rzadziej pokazywać łatwe.
+
+Pomysł na taki model powstał podczas pracy nad [VocabBotem](/pl/work/vocabbot-language-learning-engine/),
+moim programem do nauki słownictwa.
+
+## Podejście
+
+Nucifraga korzysta z obliczeń FSRS-6 i bierze pod uwagę także samo słowo, wyniki innych uczniów
+i systematyczność nauki. Jej odpowiedzią jest krzywa zapominania, czyli szansa przypomnienia sobie słowa
+w każdym kolejnym dniu. Program do nauki odczytuje z niej termin następnej powtórki.
+
+Model powstał z otwartego Qwen3.5-0.8B, który dostroiłem metodą LoRA na opisach 1,33 mln powtórek
+z Duolingo i MaiMemo. Ponad 20 tysięcy razy ocenił szanse, porównał je z odpowiedziami uczniów i poprawił
+swoje parametry. Trening trwał 17 godzin na laptopie z 8 GB pamięci graficznej.
+
+W trzeciej godzinie model zaczął nagle przewidywać gorzej. Program do treningu sam to wykrył, wrócił do
+wcześniejszego zapisu i dokończył pracę bez mojego udziału.
+
+Przed treningiem podzieliłem uczniów na stałe grupy i policzyłem wyniki istniejących metod na tych samych
+danych. Dzięki temu wyniki modelu dotyczą wyłącznie osób, których wcześniej nie widział. Przed publikacją
+sprawdziłem też, czy pliki do pobrania dają te same wyniki co model po treningu (dają, w przypadku
+wszystkich 166 liczb).
+
+## Rezultat
+
+Nucifraga przewiduje 85% dla słowa „waterproof” i 35% dla słowa „volatile”. Obie prognozy są bliższe
+rzeczywistym odpowiedziom uczniów niż 77% z FSRS-6. Model ma największą przewagę przy pierwszych
+powtórkach: jego błąd jest wtedy o 21% mniejszy niż błąd standardowego FSRS-6. Wygrywa też średnio o 3,9%
+z wersją FSRS-6 dopasowaną osobno do każdego ucznia.
+
+Najmniejsza wersja zajmuje pół gigabajta i działa bez karty graficznej, więc dane ucznia nie muszą
+opuszczać jego komputera. Ocena tysiąca kart trwa na procesorze około 3,5 minuty. Pliki, opis i przykład
+użycia są dostępne pod adresem
+[huggingface.co/nucifraga/nucifraga-0.8b-v0.1](https://huggingface.co/nucifraga/nucifraga-0.8b-v0.1).
+
+Nucifraga stanie się w VocabBocie opcją do wyboru, kiedy przewidzi odpowiedzi jego użytkowników lepiej
+niż FSRS-6. Sprawdzę to, gdy co najmniej 30 osób, które zgodziły się udostępnić historię powtórek,
+ukończy 60 dni nauki. Będą to pierwsze polskie dane dla tego modelu. Potem sprawdzę, czy pozwala
+zapamiętać więcej słów w tym samym czasie.
+
+Szczegóły dla osób z branży: błąd to log loss, wyniki i przykłady pochodzą z MaiMemo, standardowy FSRS-6
+ma parametry domyślne. Bez wyników innych uczniów przewaga nad nim wynosi 10%, nad wersją dopasowaną do
+ucznia 2,8%. W Duolingo Nucifraga wyprzedza regułę statystyczną o 0,3 do 1,3%. Drzewa decyzyjne
+(LightGBM) na tych samych danych, bez samego słowa, dają zbliżone wyniki: różnice nie przekraczają 0,8%,
+w pięciu z siedmiu porównań na korzyść drzew. Wagi modelu i oba zbiory danych mają licencję CC BY-NC 4.0.
+
+## Wnioski
+
+Mały model językowy z jednym, dobrze określonym zadaniem można wytrenować na laptopie i uzyskać wynik
+lepszy niż powszechnie używany algorytm. Najważniejsze są dane, test na nowych osobach i porównanie
+z najlepszymi istniejącymi metodami.
+
+Ten sam sposób pracy pasuje do innych zadań, w których decyzja zależy od prawdopodobieństwa i istnieje
+historia do jego sprawdzenia, na przykład do prognozowania popytu albo planowania przeglądów maszyn.
+
+Nucifraga jest początkiem gamy modeli do nauki języków, od lekkiego wariantu dla słabszych urządzeń po
+większe modele językowe.

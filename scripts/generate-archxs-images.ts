@@ -1004,6 +1004,52 @@ TECHNICAL: 16:9, axonometric, thin ink linework, one accent colour.
 ${ARCHXS_STYLE_GUIDE}`,
   },
 
+  {
+    id: "work-vocabbot",
+    outputPath: "img/work/vocabbot-language-learning-engine.png",
+    width: 1600,
+    height: 900,
+    aspectRatio: "16:9",
+    prompt: `SCENE: An axonometric drawing of a long workbench. On the left stand three
+different low consoles, each with its own shape and its own blank inset panel; from
+each of them a narrow track carrying one small blank card runs into the same sealed
+steel-blue block at the centre of the bench. Behind the consoles, five neat stacks
+of blank cards of different heights are tied to the block by thin dashed lines. The
+block has a plain cover and one circular gauge with a needle. From its right side
+a single continuous paper strip runs along the bench and hangs over the edge,
+marked with evenly spaced plain strokes. A small stamping press stands over the
+strip; its head is drafting red-orange.
+IMPORTANT: the three tracks must all end in the one block; the strip must read as
+one unbroken record that only grows longer.
+CRITICAL: the drawing carries no labels, no callouts, no lettering, no flags and no
+digits of any kind, including on the cards, the panels, the gauge and the strip.
+BACKGROUND: drafting paper, faint grid, generous empty space.
+TECHNICAL: 16:9, axonometric, thin ink linework, one accent colour.
+${ARCHXS_STYLE_GUIDE}`,
+  },
+
+  {
+    id: "work-nucifraga",
+    outputPath: "img/work/nucifraga-memory-model.png",
+    width: 1600,
+    height: 900,
+    aspectRatio: "16:9",
+    prompt: `SCENE: An axonometric drawing of twenty-six thin upright plates standing in
+one row on a long slab, each a little lower than the one before, so that their tops
+follow a falling curve that is steep at first and flatter later. Behind them stands
+a plain gridded panel with the same curve drawn as one line and a dashed horizontal
+line across it. The plate at which the curve drops below the dashed line is drafting
+red-orange; the plates before it are steel blue and the plates after it are pale.
+The front of the slab is cut open and shows five small oval hollows in a row: four
+hold a few pine seeds, one is empty and drawn with a dashed outline.
+IMPORTANT: exactly one plate is red-orange, and exactly one hollow is empty.
+CRITICAL: the drawing carries no labels, no callouts, no lettering and no digits of
+any kind, including on the panel, its grid and the plates.
+BACKGROUND: drafting paper, faint grid, generous empty space.
+TECHNICAL: 16:9, axonometric, thin ink linework, one accent colour.
+${ARCHXS_STYLE_GUIDE}`,
+  },
+
   // ── Method ──────────────────────────────────────────────────────────────
   {
     id: "method-loop",
