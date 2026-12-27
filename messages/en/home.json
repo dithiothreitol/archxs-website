@@ -116,7 +116,7 @@
       "products": [
         {
           "name": "vocabbot.run",
-          "desc": "Vocabulary learning in five languages from A1 to B2, run in Claude, ChatGPT, a terminal or a phone browser through an MCP server. An engine based on FSRS-6 sets grades and review dates, while the AI assistant leads the conversation and cannot change them.",
+          "desc": "Vocabulary learning in five languages from A1 to B2 in Claude and ChatGPT (through an MCP server), in a phone browser and in a terminal. The engine grades typed answers by fixed rules and plans reviews with the FSRS-6 algorithm. The AI assistant explains words and gives examples.",
           "href": "https://vocabbot.run"
         },
         {

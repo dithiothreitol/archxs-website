@@ -36,4 +36,4 @@ export const SHEET = {
  * `updated` is the sitemap lastmod for pages whose copy lives in messages/
  * (home, practice, method and the rest); content items carry their own dates.
  */
-export const REVISION = { rev: "2.1", date: "2026-12", updated: "2026-12-09" } as const;
+export const REVISION = { rev: "2.1", date: "2026-12", updated: "2026-12-27" } as const;
