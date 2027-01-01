@@ -38,7 +38,12 @@ export function buildAlternates(locale: string, path = "") {
  * has to carry it, not only the layout.
  */
 export function feedUrl(locale: string): string {
-  return `${SITE_CONFIG.url}/${locale}/rss.xml`;
+  return `${SITE_CONFIG.url}${feedPath(locale)}`;
+}
+
+/** Root-relative feed address for visible links. Exists in the export only, not in dev. */
+export function feedPath(locale: string): string {
+  return `/${locale}/rss.xml`;
 }
 
 function feedType(locale: string) {

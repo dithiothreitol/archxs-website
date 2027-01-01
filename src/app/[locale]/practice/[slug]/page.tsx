@@ -103,7 +103,7 @@ export default async function PracticeAreaPage({ params }: Props) {
 
             {(["reframe", "evidence", "consequence"] as const).map((key) => (
               <section key={key}>
-                <p className="sheet-label">{ts(key)}</p>
+                <h2 className="sheet-label">{ts(key)}</h2>
                 <p className="measure mt-4 text-[1.0625rem] leading-[1.75] text-foreground/90">
                   {t(key)}
                 </p>
@@ -112,7 +112,7 @@ export default async function PracticeAreaPage({ params }: Props) {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <p className="sheet-label">{ts("artifacts")}</p>
+            <h2 className="sheet-label">{ts("artifacts")}</h2>
             <ul className="mt-5 space-y-4">
               {artifacts.map((a) => (
                 <li

@@ -98,7 +98,8 @@
       "oss": [
         {
           "name": "Toolchain architektury korporacyjnej",
-          "desc": "Model architektury w repozytorium git, kompilowany do formatu ArchiMate 3.2 Open Exchange i walidowany wobec XSD Open Group, ze standardami mającymi cykl życia, dyspensami z datą wygaśnięcia i walidacją działającą jako bramka CI."
+          "desc": "Model architektury w repozytorium git, kompilowany do formatu ArchiMate 3.2 Open Exchange i walidowany wobec XSD Open Group, ze standardami mającymi cykl życia, dyspensami z datą wygaśnięcia i walidacją działającą jako bramka CI.",
+          "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
           "name": "Rozszerzenia serwera tożsamości",
@@ -110,7 +111,8 @@
         },
         {
           "name": "Asystent księgowy dla JDG",
-          "desc": "Instalowana na własnej infrastrukturze alternatywa dla usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK i ZUS DRA, z agentem LLM i około 180 testami."
+          "desc": "Instalowana na własnej infrastrukturze alternatywa dla usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK i ZUS DRA, z agentem LLM i około 180 testami.",
+          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
         }
       ],
       "products": [

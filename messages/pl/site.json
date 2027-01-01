@@ -87,6 +87,7 @@
     "contactLabel": "Kontakt",
     "closingBody": "Rozmowę o podobnym przedsięwzięciu najlepiej rozpocząć od krótkiej wiadomości na adres <email>contact@archxs.com</email>, opisującej sytuację, jej skalę i oczekiwany horyzont czasowy, na którą odpowiadam w ciągu dwóch dni roboczych.",
     "feedTitle": "ArchXS: teksty",
-    "feedDescription": "Eseje o architekturze korporacyjnej, wdrażaniu AI i wytwarzaniu oprogramowania z udziałem agentów AI."
+    "feedDescription": "Eseje o architekturze korporacyjnej, wdrażaniu AI i wytwarzaniu oprogramowania z udziałem agentów AI.",
+    "feedLink": "Kanał RSS"
   }
 }

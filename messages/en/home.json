@@ -98,7 +98,8 @@
       "oss": [
         {
           "name": "Enterprise architecture toolchain",
-          "desc": "An architecture model in a git repository, compiled to ArchiMate 3.2 Open Exchange format and validated against the Open Group XSD, with standards that have a lifecycle, dispensations with expiry dates and validation that works as a CI gate."
+          "desc": "An architecture model in a git repository, compiled to ArchiMate 3.2 Open Exchange format and validated against the Open Group XSD, with standards that have a lifecycle, dispensations with expiry dates and validation that works as a CI gate.",
+          "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
           "name": "Identity server extensions",
@@ -110,7 +111,8 @@
         },
         {
           "name": "Accounting assistant for sole traders",
-          "desc": "A self-hosted alternative to SaaS that handles Polish e-invoicing under the FA(3) schema and tax filings, with an LLM agent and around 180 tests."
+          "desc": "A self-hosted alternative to SaaS that handles Polish e-invoicing under the FA(3) schema and tax filings, with an LLM agent and around 180 tests.",
+          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
         }
       ],
       "products": [

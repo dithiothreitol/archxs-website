@@ -87,6 +87,7 @@
     "contactLabel": "Contact",
     "closingBody": "A conversation about a similar undertaking is best started with a short message to <email>contact@archxs.com</email> describing the situation, its scale and the expected time frame, to which I reply within two working days.",
     "feedTitle": "ArchXS: writing",
-    "feedDescription": "Essays on enterprise architecture, AI adoption and software delivery with AI agents."
+    "feedDescription": "Essays on enterprise architecture, AI adoption and software delivery with AI agents.",
+    "feedLink": "RSS feed"
   }
 }

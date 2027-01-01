@@ -1,10 +1,12 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
 import { PRACTICE_SLUGS } from "@/lib/routes";
 import { REVISION, SITE_CONFIG } from "@/lib/constants";
+import { feedPath } from "@/lib/seo";
 
 export async function SiteFooter() {
+  const locale = await getLocale();
   const t = await getTranslations("footer");
   const tp = await getTranslations("practice.items");
   const tn = await getTranslations("nav");
@@ -88,6 +90,15 @@ export async function SiteFooter() {
                   className="redline-mark text-muted-foreground hover:text-foreground"
                 >
                   GitHub
+                </a>
+              </li>
+              <li>
+                <a
+                  href={feedPath(locale)}
+                  type="application/rss+xml"
+                  className="redline-mark text-muted-foreground hover:text-foreground"
+                >
+                  RSS
                 </a>
               </li>
             </ul>

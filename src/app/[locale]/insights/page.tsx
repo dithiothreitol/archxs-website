@@ -6,7 +6,7 @@ import { Container, PageHeader } from "@/components/layout-primitives";
 import { Reveal } from "@/components/reveal";
 import { Link } from "@/i18n/navigation";
 import { getInsights } from "@/lib/content";
-import { buildAlternates, buildOpenGraph } from "@/lib/seo";
+import { buildAlternates, buildOpenGraph, feedPath } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -44,7 +44,20 @@ export default async function InsightsPage({ params }: Props) {
           { name: tn("insights"), path: "/insights" },
         ]}
       />
-      <PageHeader kicker={t("kicker")} title={t("title")} lead={t("lead")} />
+      <PageHeader
+        kicker={t("kicker")}
+        title={t("title")}
+        lead={t("lead")}
+        meta={
+          <a
+            href={feedPath(locale)}
+            type="application/rss+xml"
+            className="redline-mark font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground"
+          >
+            {tc("feedLink")} →
+          </a>
+        }
+      />
 
       <Container className="py-16 sm:py-20">
         <ul className="border-t border-border">

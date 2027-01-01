@@ -40,7 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 type Position = { claim: string; body: string; href: string };
 type MethodItem = { title: string; body: string };
 type ProofMetric = { value: string; label: string };
-type OssItem = { name: string; desc: string };
+/** `href` is set only when the repository opens without an account. */
+type OssItem = { name: string; desc: string; href?: string };
 type ProductItem = { name: string; desc: string; href: string };
 type FaqItem = { q: string; a: string };
 
@@ -264,7 +265,18 @@ export default async function HomePage({ params }: Props) {
             <ul className="mt-5 space-y-5">
               {oss.map((o) => (
                 <li key={o.name} className="border-t border-border pt-4">
-                  <p className="font-mono text-sm">{o.name}</p>
+                  {o.href ? (
+                    <a
+                      href={o.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="redline-mark font-mono text-sm"
+                    >
+                      {o.name} ↗
+                    </a>
+                  ) : (
+                    <p className="font-mono text-sm">{o.name}</p>
+                  )}
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     {o.desc}
                   </p>

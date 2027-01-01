@@ -41,7 +41,6 @@ export function ContactForm() {
         body: data,
       });
       setState(res.ok ? "sent" : "error");
-      if (res.ok) event.currentTarget.reset();
     } catch {
       setState("error");
     }

@@ -136,7 +136,8 @@
       "oss": [
         {
           "name": "Toolchain architektury korporacyjnej",
-          "desc": "Cykl define → document → govern → maintain z modelem w repozytorium git. Narzędzie obejmuje własny DSL, kompilator do formatu ArchiMate 3.2 Open Exchange walidowanego wobec XSD Open Group, opis architektury zgodny ze strukturą ISO/IEC/IEEE 42010, standardy z cyklem życia, dyspensy z datą wygaśnięcia oraz walidator zwracający kod błędu w pipeline."
+          "desc": "Cykl define → document → govern → maintain z modelem w repozytorium git. Narzędzie obejmuje własny DSL, kompilator do formatu ArchiMate 3.2 Open Exchange walidowanego wobec XSD Open Group, opis architektury zgodny ze strukturą ISO/IEC/IEEE 42010, standardy z cyklem życia, dyspensy z datą wygaśnięcia oraz walidator zwracający kod błędu w pipeline.",
+          "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
           "name": "Rozszerzenia serwera tożsamości",
@@ -148,11 +149,13 @@
         },
         {
           "name": "Asystent księgowy dla jednoosobowych działalności",
-          "desc": "Instalowana na własnej infrastrukturze alternatywa dla księgowych usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK_V7M i JPK_EWP, ZUS DRA i PIT-28, z kalendarzem terminów, rozpoznawaniem tekstu w dokumentach kosztowych i agentem obsługiwanym z czatu. Narzędzie jest udostępnione na licencji MIT i ma około 180 testów."
+          "desc": "Instalowana na własnej infrastrukturze alternatywa dla księgowych usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK_V7M i JPK_EWP, ZUS DRA i PIT-28, z kalendarzem terminów, rozpoznawaniem tekstu w dokumentach kosztowych i agentem obsługiwanym z czatu. Narzędzie jest udostępnione na licencji MIT i ma około 180 testów.",
+          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
         },
         {
           "name": "Arena ewaluacji modeli językowych",
-          "desc": "Publiczne narzędzie do porównywania modeli w zadaniach wieloturowych, ze wspólnym rankingiem Elo dla modeli i ludzi, serwerową walidacją każdej gry rankingowej, telemetrią kosztu i czasu każdego ruchu oraz rankingiem halucynacji. Klucz API użytkownika nie opuszcza przeglądarki."
+          "desc": "Publiczne narzędzie do porównywania modeli w zadaniach wieloturowych, ze wspólnym rankingiem Elo dla modeli i ludzi, serwerową walidacją każdej gry rankingowej, telemetrią kosztu i czasu każdego ruchu oraz rankingiem halucynacji. Klucz API użytkownika nie opuszcza przeglądarki.",
+          "href": "https://github.com/dithiothreitol/tic-bot-toe"
         }
       ],
       "writingTitle": "Teksty",

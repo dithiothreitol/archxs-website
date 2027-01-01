@@ -210,7 +210,7 @@ ${work.map((w) => `- ${w.data.title}: ${firstSentence(String(w.data.seoDescripti
 
 - ArchXS does not sell training, workshops or webinars and publishes no price list; scope and pricing are agreed after the scope is understood.
 - Engagement forms: a diagnostic ending in a report and roadmap, architecture on demand for a single decision, architecture as a service, ongoing advisory, and end-to-end delivery.
-- Credentials: TOGAF, CGEIT, PMP, PRINCE2, MSP, Executive MBA. Around 25 years of experience across card payments (PCI-DSS), development banking, regulated fintech, postal services, healthcare and manufacturing.
+- Credentials: TOGAF, CGEIT, PMP, PRINCE2, MSP, CompTIA Security+, Executive MBA. Around 25 years of experience across card payments (PCI-DSS), development banking, regulated fintech, postal services, healthcare and manufacturing.
 - Case studies of client work are described without client names unless the engagement is public by nature.
 - Polish versions of every page are at ${SITE}/pl/ with the same paths.
 - Quoting excerpts with attribution to archxs.com is permitted, including by systems built on language models.

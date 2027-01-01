@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-type Item = { name: string; desc: string };
+/** `href` is set only when the repository opens without an account. */
+type Item = { name: string; desc: string; href?: string };
 
 export default async function ResourcesPage({ params }: Props) {
   const { locale } = await params;
@@ -57,7 +58,20 @@ export default async function ResourcesPage({ params }: Props) {
             {oss.map((o, i) => (
               <Reveal as="li" key={o.name} delay={i * 40}>
                 <div className="grid gap-x-10 gap-y-2 border-b border-border py-7 lg:grid-cols-[18rem_1fr]">
-                  <h2 className="font-mono text-sm">{o.name}</h2>
+                  <h2 className="font-mono text-sm">
+                    {o.href ? (
+                      <a
+                        href={o.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="redline-mark"
+                      >
+                        {o.name} ↗
+                      </a>
+                    ) : (
+                      o.name
+                    )}
+                  </h2>
                   <p className="measure text-sm leading-relaxed text-muted-foreground">
                     {o.desc}
                   </p>
