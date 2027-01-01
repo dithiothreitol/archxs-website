@@ -90,8 +90,8 @@
     "proof": {
       "label": "Dowody",
       "title": "Kod i produkty dostępne publicznie.",
-      "lead": "Na dowody pracy składają się kod, który można przeczytać, i produkty, z których można skorzystać w sieci.",
-      "ossLabel": "Otwarte narzędzia",
+      "lead": "Na dowody pracy składają się kod, który można przeczytać, i produkty, z których można skorzystać w sieci. Kod dwóch rozwiązań z obszaru tożsamości nie jest publiczny, dlatego podaję tylko ich zakres.",
+      "ossLabel": "Narzędzia",
       "productsLabel": "Produkty w sieci",
       "credLabel": "Certyfikacje",
       "ossLink": "Repozytoria",
@@ -102,23 +102,23 @@
           "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
+          "name": "Asystent księgowy dla JDG",
+          "desc": "Instalowana na własnej infrastrukturze alternatywa dla usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK i ZUS DRA, z agentem LLM i około 180 testami.",
+          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
+        },
+        {
           "name": "Rozszerzenia serwera tożsamości",
           "desc": "Własne SPI dla Keycloak 26 obsługujące uwierzytelnianie podpisem kryptograficznym (EIP-191) z jednorazowym nonce, OTP i passkeys."
         },
         {
-          "name": "@archxs/keycloak-wagmi",
-          "desc": "Pakiet npm na licencji MIT, czyli konektor portfeli EVM zarządzanych przez dostawcę tożsamości, z obsługą EIP-1193 i kont inteligentnych ERC-4337."
-        },
-        {
-          "name": "Asystent księgowy dla JDG",
-          "desc": "Instalowana na własnej infrastrukturze alternatywa dla usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK i ZUS DRA, z agentem LLM i około 180 testami.",
-          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
+          "name": "Konektor portfela dla wagmi",
+          "desc": "Łączy aplikację z portfelem EVM, którym zarządza dostawca tożsamości, z obsługą EIP-1193 i kont inteligentnych ERC-4337."
         }
       ],
       "products": [
         {
           "name": "vocabbot.run",
-          "desc": "Nauka słownictwa w pięciu językach od A1 do B2 w Claude i ChatGPT (przez serwer MCP), w przeglądarce telefonu i w terminalu. Silnik ocenia wpisane odpowiedzi według stałych reguł i planuje powtórki algorytmem FSRS-6. Asystent AI objaśnia słowa i podaje przykłady.",
+          "desc": "Nauka słownictwa języków obcych od A1 do B2 w Claude i ChatGPT (przez serwer MCP), w przeglądarce telefonu i w terminalu. Silnik ocenia wpisane odpowiedzi według stałych reguł i planuje powtórki algorytmem FSRS-6. Asystent AI objaśnia słowa i podaje przykłady.",
           "href": "https://vocabbot.run"
         },
         {

@@ -29,6 +29,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** `href` is set only when the repository opens without an account. */
 type Item = { name: string; desc: string; href?: string };
 
+function ItemList({ items }: { items: Item[] }) {
+  return (
+    <ul className="mt-8 border-t border-border">
+      {items.map((o, i) => (
+        <Reveal as="li" key={o.name} delay={i * 40}>
+          <div className="grid gap-x-10 gap-y-2 border-b border-border py-7 lg:grid-cols-[18rem_1fr]">
+            <h2 className="font-mono text-sm">
+              {o.href ? (
+                <a
+                  href={o.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="redline-mark"
+                >
+                  {o.name} ↗
+                </a>
+              ) : (
+                o.name
+              )}
+            </h2>
+            <p className="measure text-sm leading-relaxed text-muted-foreground">
+              {o.desc}
+            </p>
+          </div>
+        </Reveal>
+      ))}
+    </ul>
+  );
+}
+
 export default async function ResourcesPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -36,6 +66,7 @@ export default async function ResourcesPage({ params }: Props) {
   const t = await getTranslations("pages.resources");
   const tn = await getTranslations("nav");
   const oss = t.raw("oss") as Item[];
+  const closed = t.raw("closed") as Item[];
 
   return (
     <>
@@ -54,31 +85,7 @@ export default async function ResourcesPage({ params }: Props) {
           <p className="measure mt-4 leading-relaxed text-muted-foreground">
             {t("ossLead")}
           </p>
-          <ul className="mt-8 border-t border-border">
-            {oss.map((o, i) => (
-              <Reveal as="li" key={o.name} delay={i * 40}>
-                <div className="grid gap-x-10 gap-y-2 border-b border-border py-7 lg:grid-cols-[18rem_1fr]">
-                  <h2 className="font-mono text-sm">
-                    {o.href ? (
-                      <a
-                        href={o.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="redline-mark"
-                      >
-                        {o.name} ↗
-                      </a>
-                    ) : (
-                      o.name
-                    )}
-                  </h2>
-                  <p className="measure text-sm leading-relaxed text-muted-foreground">
-                    {o.desc}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
+          <ItemList items={oss} />
           <p className="mt-6">
             <a
               href={SITE_CONFIG.github}
@@ -88,6 +95,22 @@ export default async function ResourcesPage({ params }: Props) {
             >
               GitHub ↗
             </a>
+          </p>
+        </section>
+
+        <section className="mt-20">
+          <p className="sheet-label">{t("closedTitle")}</p>
+          <p className="measure mt-4 leading-relaxed text-muted-foreground">
+            {t("closedLead")}
+          </p>
+          <ItemList items={closed} />
+          <p className="mt-6">
+            <Link
+              href="/work/identity-web3-keycloak"
+              className="redline-mark font-mono text-[0.6875rem] uppercase tracking-[0.16em]"
+            >
+              {t("closedLink")} →
+            </Link>
           </p>
         </section>
 

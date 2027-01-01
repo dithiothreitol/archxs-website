@@ -140,14 +140,6 @@
           "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
-          "name": "Rozszerzenia serwera tożsamości",
-          "desc": "SPI dla Keycloak 26 obejmujące authenticator i credential provider do logowania podpisem kryptograficznym (EIP-191) z ochroną przed powtórzeniem żądania, OTP jako drugi czynnik, passkeys, własne szablony ekranów i dokumentację wdrożeniową."
-        },
-        {
-          "name": "@archxs/keycloak-wagmi",
-          "desc": "Pakiet npm na licencji MIT, który dostarcza konektor wagmi dla portfeli EVM zarządzanych przez dostawcę tożsamości, z implementacją EIP-1193 i obsługą kont inteligentnych (ERC-4337)."
-        },
-        {
           "name": "Asystent księgowy dla jednoosobowych działalności",
           "desc": "Instalowana na własnej infrastrukturze alternatywa dla księgowych usług SaaS, obsługująca KSeF 2.0 ze schematem FA(3), JPK_V7M i JPK_EWP, ZUS DRA i PIT-28, z kalendarzem terminów, rozpoznawaniem tekstu w dokumentach kosztowych i agentem obsługiwanym z czatu. Narzędzie jest udostępnione na licencji MIT i ma około 180 testów.",
           "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
@@ -156,8 +148,36 @@
           "name": "Arena ewaluacji modeli językowych",
           "desc": "Publiczne narzędzie do porównywania modeli w zadaniach wieloturowych, ze wspólnym rankingiem Elo dla modeli i ludzi, serwerową walidacją każdej gry rankingowej, telemetrią kosztu i czasu każdego ruchu oraz rankingiem halucynacji. Klucz API użytkownika nie opuszcza przeglądarki.",
           "href": "https://github.com/dithiothreitol/tic-bot-toe"
+        },
+        {
+          "name": "VocabBot: silnik nauki słownictwa",
+          "desc": "Jeden silnik obsługuje rozmowę z asystentem AI (przez serwer MCP), przeglądarkę i terminal. Ocenia wpisane odpowiedzi według stałych reguł i planuje powtórki algorytmem FSRS-6, a asystent objaśnia słowa i podaje przykłady. Kursy powstały z otwartych danych i znajdują się w tym samym repozytorium. Kod jest udostępniony na licencji Apache-2.0, a kursy na CC BY-SA 4.0.",
+          "href": "https://github.com/dithiothreitol/vocabbot"
+        },
+        {
+          "name": "trainctl: plan treningowy jako kod",
+          "desc": "Program wiersza poleceń i serwer MCP, które układają plan treningowy do półmaratonu lub maratonu. Plan jest plikiem YAML w repozytorium git, każda sesja wskazuje badania, z których wynika, a treningi trafiają do zegarka przez intervals.icu albo jako pliki FIT. Narzędzie nie wymaga konta ani bazy danych i jest dostępne w npm na licencji MIT.",
+          "href": "https://github.com/dithiothreitol/trainctl"
+        },
+        {
+          "name": "HouseholdBot: domowe dokumenty i terminy",
+          "desc": "Wtyczka do Claude Code i Codexa z zestawem umiejętności agenta (Agent Skills), która porządkuje pisma i rachunki, pilnuje terminów razem z ich podstawą prawną i przygotowuje projekty odpowiedzi, odwołań i wypowiedzeń. Uwzględnia przepisy Polski oraz Anglii i Walii. Agent niczego nie zapisuje, nie wysyła ani nie opłaca bez zgody domownika. Wtyczka jest udostępniona na licencji Apache-2.0.",
+          "href": "https://github.com/dithiothreitol/householdbot"
         }
       ],
+      "closedTitle": "Rozwiązania z kodem niepublicznym",
+      "closedLead": "Kodu tych rozwiązań nie publikuję, dlatego podaję ich zakres. Decyzje projektowe i ich koszt przedstawia opis realizacji.",
+      "closed": [
+        {
+          "name": "Rozszerzenia serwera tożsamości",
+          "desc": "SPI dla Keycloak 26 obejmujące authenticator i credential provider do logowania podpisem kryptograficznym (EIP-191) z ochroną przed powtórzeniem żądania, OTP jako drugi czynnik, passkeys, własne szablony ekranów i dokumentację wdrożeniową."
+        },
+        {
+          "name": "Konektor portfela dla wagmi",
+          "desc": "Konektor wagmi dla portfeli EVM zarządzanych przez dostawcę tożsamości, z implementacją EIP-1193 i obsługą kont inteligentnych (ERC-4337)."
+        }
+      ],
+      "closedLink": "Opis realizacji",
       "writingTitle": "Teksty",
       "writingLead": "Najwięcej praktycznej treści zawierają eseje, których częścią są listy kontrolne i zestawy pytań dostępne bezpośrednio w tekście."
     },

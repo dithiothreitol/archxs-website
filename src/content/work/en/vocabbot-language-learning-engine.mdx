@@ -1,22 +1,22 @@
 ---
-title: "Learning five languages in Claude, ChatGPT and a phone browser"
-summary: "VocabBot is an open program for learning vocabulary: more than 28,000 entries, five languages from A1 to B2 and reviews on dates set by the FSRS-6 algorithm. A session started on a phone can be finished in a conversation with Claude, from the same card."
+title: "Learning vocabulary in Claude, ChatGPT and a phone browser"
+summary: "VocabBot is an open program for learning foreign-language vocabulary from A1 to B2: more than 50,000 entries and reviews on dates set by the FSRS-6 algorithm. A session started on a phone can be finished in a conversation with Claude, from the same card."
 seoTitle: "Vocabulary learning in Claude, ChatGPT and browser"
-seoDescription: "I describe VocabBot, an open program for learning five languages from A1 to B2: over 28,000 entries, FSRS-6 reviews and one session on every device."
+seoDescription: "I describe VocabBot, an open program for learning vocabulary from A1 to B2: over 50,000 entries, FSRS-6 reviews and one session on every device."
 sector: "Own products, open source"
 period: "2026"
 date: "2026-12-26"
-updated: "2026-12-26"
+updated: "2027-01-01"
 disclosure: "public"
 metrics:
   - label: "Courses"
-    value: "28,671 entries in five languages, from A1 to B2"
+    value: "50,698 entries in nine languages, from A1 to B2 (December 2026)"
   - label: "Places to learn"
     value: "Claude, ChatGPT, Codex, a browser and a terminal, with one review plan"
   - label: "Course quality"
-    value: "98.8% of entries correct in a sample of 1,200"
+    value: "98.8% of entries correct in a sample of 1,200 from the first five languages"
   - label: "Verification"
-    value: "361 tests, review dates matching the py-fsrs library"
+    value: "589 tests, review dates matching the py-fsrs library"
 capabilities:
   - "Applied AI"
   - "Software delivery"
@@ -34,10 +34,13 @@ order: 26
 
 ## Context
 
-VocabBot is an open program that teaches English, German, Spanish, French and Italian vocabulary. Its
-courses for Polish speakers run from level A1 to B2 and hold 28,671 entries in total. Learning takes
-place in a conversation with Claude or ChatGPT, in a phone's browser or in a terminal. A session started
-on one device continues on another from the same card.
+VocabBot is an open program that teaches foreign-language vocabulary from level A1 to B2. As of the end
+of December 2026 it has 50,698 entries in nine languages: English, German, Spanish, French, Italian,
+European Portuguese, Norwegian (Bokmål), Greek and Ukrainian. The list of languages may still change.
+Meanings and translations are available in Polish and in English.
+
+Learning takes place in a conversation with Claude or ChatGPT, in a phone's browser or in a terminal. A
+session started on one device continues on another from the same card.
 
 The day is modelled on the SuperMemo vocabulary courses. The learner reviews the words planned for today,
 meets new ones and finally practises those they got wrong.
@@ -87,10 +90,11 @@ the courses are in the repository
 [github.com/dithiothreitol/vocabbot](https://github.com/dithiothreitol/vocabbot) under the Apache-2.0 and
 CC BY-SA 4.0 licences.
 
-An example sentence accompanies 99.5% of the entries, and 81.5% have a link to a recording of the
-pronunciation. In a sample of 1,200 entries, the sense, equivalent and gender were correct in 98.8% of
-cases. Review dates match the py-fsrs library from the Open Spaced Repetition project. The code passes
-361 automated tests.
+An example sentence accompanies 99.7% of the entries, and 63.5% have a link to a recording of the
+pronunciation; speech synthesis reads the rest. In a sample of 1,200 entries from the first five
+languages, the sense, equivalent and gender were correct in 98.8% of cases. No native speaker has read
+the Norwegian, Greek and Ukrainian courses yet. Review dates match the py-fsrs library from the Open
+Spaced Repetition project. The code passes 589 automated tests.
 
 The current version is a release candidate for 1.0. A pilot is under way, which means daily learning
 under a written protocol.

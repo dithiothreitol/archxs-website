@@ -90,8 +90,8 @@
     "proof": {
       "label": "Evidence",
       "title": "Publicly available code and products.",
-      "lead": "The evidence of the work consists of code that can be read and products that can be used online.",
-      "ossLabel": "Open tooling",
+      "lead": "The evidence of the work consists of code that can be read and products that can be used online. The code of the two identity solutions is not public, so only their scope is given.",
+      "ossLabel": "Tooling",
       "productsLabel": "Live products",
       "credLabel": "Credentials",
       "ossLink": "Repositories",
@@ -102,23 +102,23 @@
           "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
+          "name": "Accounting assistant for sole traders",
+          "desc": "A self-hosted alternative to SaaS that handles Polish e-invoicing under the FA(3) schema and tax filings, with an LLM agent and around 180 tests.",
+          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
+        },
+        {
           "name": "Identity server extensions",
           "desc": "Custom SPI for Keycloak 26 supporting authentication by cryptographic signature (EIP-191) with a single-use nonce, OTP and passkeys."
         },
         {
-          "name": "@archxs/keycloak-wagmi",
-          "desc": "An MIT-licensed npm package providing a connector for EVM wallets managed by the identity provider, with support for EIP-1193 and ERC-4337 smart accounts."
-        },
-        {
-          "name": "Accounting assistant for sole traders",
-          "desc": "A self-hosted alternative to SaaS that handles Polish e-invoicing under the FA(3) schema and tax filings, with an LLM agent and around 180 tests.",
-          "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
+          "name": "Wallet connector for wagmi",
+          "desc": "Connects an application to an EVM wallet managed by the identity provider, with support for EIP-1193 and ERC-4337 smart accounts."
         }
       ],
       "products": [
         {
           "name": "vocabbot.run",
-          "desc": "Vocabulary learning in five languages from A1 to B2 in Claude and ChatGPT (through an MCP server), in a phone browser and in a terminal. The engine grades typed answers by fixed rules and plans reviews with the FSRS-6 algorithm. The AI assistant explains words and gives examples.",
+          "desc": "Foreign-language vocabulary from A1 to B2 in Claude and ChatGPT (through an MCP server), in a phone browser and in a terminal. The engine grades typed answers by fixed rules and plans reviews with the FSRS-6 algorithm. The AI assistant explains words and gives examples.",
           "href": "https://vocabbot.run"
         },
         {

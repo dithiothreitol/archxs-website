@@ -27,7 +27,7 @@
     },
     "resources": {
       "title": "Materiały",
-      "description": "Otwarte narzędzia i materiały, w tym toolchain architektury korporacyjnej, rozszerzenia Keycloak, asystent księgowy dla JDG i arena ewaluacji modeli językowych."
+      "description": "Otwarte narzędzia i materiały: toolchain architektury korporacyjnej, asystent księgowy dla JDG, arena ewaluacji modeli językowych, VocabBot i trainctl."
     },
     "about": {
       "title": "O praktyce",

@@ -140,14 +140,6 @@
           "href": "https://github.com/dithiothreitol/ea-skills"
         },
         {
-          "name": "Identity server extensions",
-          "desc": "SPI for Keycloak 26 comprising an authenticator and credential provider for sign-in by cryptographic signature (EIP-191) with replay protection, OTP as a second factor, passkeys, custom screen templates and deployment documentation."
-        },
-        {
-          "name": "@archxs/keycloak-wagmi",
-          "desc": "An MIT-licensed npm package that provides a wagmi connector for EVM wallets managed by the identity provider, implementing EIP-1193 and supporting smart accounts (ERC-4337)."
-        },
-        {
           "name": "Accounting assistant for sole traders",
           "desc": "A self-hosted alternative to accounting SaaS that handles Polish e-invoicing under the FA(3) schema, JPK filings, social-security and income-tax returns, with a deadline calendar, text recognition for expense documents and a chat-driven agent. It is released under the MIT licence and has around 180 tests.",
           "href": "https://github.com/dithiothreitol/jdg-ksiegowy"
@@ -156,8 +148,36 @@
           "name": "Language-model evaluation arena",
           "desc": "A public tool for comparing models on multi-turn tasks, with one Elo ladder for models and humans, server-side validation of every ranked game, cost and latency telemetry for every move and a hallucination ranking. The user's API key never leaves the browser.",
           "href": "https://github.com/dithiothreitol/tic-bot-toe"
+        },
+        {
+          "name": "VocabBot: a vocabulary engine",
+          "desc": "One engine serves a conversation with an AI assistant (through an MCP server), a browser and a terminal. It grades typed answers by fixed rules and plans reviews with the FSRS-6 algorithm, while the assistant explains words and gives examples. The courses were built from open data and are in the same repository. The code is released under the Apache-2.0 licence and the courses under CC BY-SA 4.0.",
+          "href": "https://github.com/dithiothreitol/vocabbot"
+        },
+        {
+          "name": "trainctl: a training plan as code",
+          "desc": "A command-line program and an MCP server that build a training plan for a half marathon or a marathon. The plan is a YAML file in a git repository, every session cites the research it follows from, and workouts reach the watch through intervals.icu or as FIT files. The tool needs no account and no database and is available on npm under the MIT licence.",
+          "href": "https://github.com/dithiothreitol/trainctl"
+        },
+        {
+          "name": "HouseholdBot: household paperwork and deadlines",
+          "desc": "A plugin for Claude Code and Codex with a set of Agent Skills that files letters and bills, tracks deadlines together with their legal basis and drafts replies, appeals and cancellations. It covers the rules of Poland and of England and Wales. The agent writes, sends and pays nothing without a household member's consent. The plugin is released under the Apache-2.0 licence.",
+          "href": "https://github.com/dithiothreitol/householdbot"
         }
       ],
+      "closedTitle": "Solutions whose code is not public",
+      "closedLead": "I do not publish the code of these solutions, so the entries give their scope. The case description presents the design decisions and what they cost.",
+      "closed": [
+        {
+          "name": "Identity server extensions",
+          "desc": "SPI for Keycloak 26 comprising an authenticator and credential provider for sign-in by cryptographic signature (EIP-191) with replay protection, OTP as a second factor, passkeys, custom screen templates and deployment documentation."
+        },
+        {
+          "name": "Wallet connector for wagmi",
+          "desc": "A wagmi connector for EVM wallets managed by the identity provider, implementing EIP-1193 and supporting smart accounts (ERC-4337)."
+        }
+      ],
+      "closedLink": "Case description",
       "writingTitle": "Writing",
       "writingLead": "Most of the practical material is in the essays, which include checklists and question sets directly in the text."
     },

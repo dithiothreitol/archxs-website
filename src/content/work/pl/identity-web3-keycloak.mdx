@@ -3,16 +3,16 @@ title: "Logowanie podpisem kryptograficznym bez rezygnacji z korporacyjnego IdP"
 summary: "Uwierzytelnianie podpisem Ethereum dodałem do Keycloaka tak, aby zachować role, MFA, audyt i federację, które zapewnia dostawca tożsamości klasy korporacyjnej."
 seoTitle: "Logowanie portfelem Ethereum w Keycloaku przez SPI"
 seoDescription: "Opisuję, jak własne SPI Keycloaka dodają logowanie podpisem EIP-191 bez drugiego rejestru użytkowników, z zachowaniem MFA, passkeys, ról i federacji."
-sector: "Produkty własne, open source"
+sector: "Produkty własne"
 period: "2025–2026"
 date: "2026-08-03"
-updated: "2026-12-09"
+updated: "2027-01-01"
 disclosure: "public"
 metrics:
   - label: "Zakres rozszerzenia"
     value: "Własne SPI zamiast konfiguracji"
   - label: "Część kliencka"
-    value: "Publikowany pakiet npm (MIT)"
+    value: "Własny konektor wagmi zgodny z EIP-1193"
   - label: "Powtarzalność"
     value: "Dwa niezależne systemy z własnym SPI"
 capabilities:
@@ -71,9 +71,9 @@ staje się długiem technicznym.
 
 Po stronie klienta problem miał odwrotny charakter, ponieważ aplikacja webowa oczekuje portfela zgodnego
 z EIP-1193, podczas gdy w tym przypadku portfel nie pochodzi z rozszerzenia przeglądarki, ponieważ jako
-portfel osadzony i powierniczy jest zarządzany przez IdP. Dlatego opublikowałem na licencji MIT pakiet npm `@archxs/keycloak-wagmi`,
-czyli konektor wagmi v3, który wobec aplikacji zachowuje się jak zwykły portfel, a wewnętrznie korzysta
-z sesji Keycloaka. Pakiet obsługuje również ERC-4337, czyli konta zrealizowane jako smart kontrakty.
+portfel osadzony i powierniczy jest zarządzany przez IdP. Dlatego napisałem własny konektor wagmi v3,
+który wobec aplikacji zachowuje się jak zwykły portfel, a wewnętrznie korzysta z sesji Keycloaka.
+Konektor obsługuje również ERC-4337, czyli konta zrealizowane jako smart kontrakty.
 
 W aplikacji mobilnej zastosowałem pełny przepływ Authorization Code z PKCE S256 przez
 `expo-auth-session`, z tokenami przechowywanymi w `expo-secure-store`, dedykowanym klientem publicznym
@@ -88,8 +88,8 @@ na wszystkie systemy, które z niego korzystają.
 
 Rozwiązanie opiera się na własnych SPI, a to samo podejście zostało powtórzone w drugim, niezależnym
 systemie, z odrębnymi realmami i dostawcami w repozytorium, co pokazuje, że nie był to jednorazowy
-eksperyment. Warstwa kliencka jest publicznie dostępna jako pakiet npm na licencji MIT, a repozytoria
-znajdują się pod adresem [github.com/dithiothreitol](https://github.com/dithiothreitol).
+eksperyment. Kod rozszerzeń i konektora nie jest publiczny, dlatego ten opis ogranicza się do architektury
+i podjętych decyzji.
 
 Własne SPI ma jednak istotne ograniczenie, ponieważ wiąże rozwiązanie z wersją Keycloaka, więc każda
 aktualizacja wymaga testu kompatybilności i nie sprowadza się do wymiany obrazu. Ostatnia aktualizacja,

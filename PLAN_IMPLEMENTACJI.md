@@ -92,7 +92,7 @@ myślenia, który chce mieć po swojej stronie. Słowa zakazane w copy: „oferu
 
 ### 2.3 Cyberbezpieczeństwo i tożsamość cyfrowa
 - Architektura bezpieczeństwa, IAM (Keycloak/OIDC na poziomie SPI, nie konfiguracji), MFA/passkeys, multi-tenant security (RLS, ABAC), audyt append-only (hash-chain), bezpieczeństwo łańcucha dostaw (SBOM, cosign, skan CI), compliance: RODO/DPIA, eIDAS, EU AI Act, PCI-DSS (tło płatnicze).
-- Dowody: własne rozszerzenia Keycloak (web3 auth EIP-191, OTP, passkeys — publiczne repo), pakiet npm `@archxs/keycloak-wagmi` (ERC-4337/embedded wallets), architektura zaufania z niezaufanym klientem (tic-bot-toe: serwerowa walidacja każdej gry, BYOK).
+- Dowody: własne rozszerzenia Keycloak (web3 auth EIP-191, OTP, passkeys) i konektor wagmi (ERC-4337/embedded wallets), oba z kodem niepublicznym (decyzja właściciela z 01.01.2027), architektura zaufania z niezaufanym klientem (tic-bot-toe: serwerowa walidacja każdej gry, BYOK).
 
 ### 2.4 AI i automatyzacja (applied AI)
 - Strategia AI możliwa do obrony przed zarządem: co automatyzować, co nie, jaki koszt, jakie ryzyko; wdrożenia: agenci z narzędziami (MCP), RAG, OCR dokumentów, kaskady modeli po koszcie, observability kosztów (Langfuse), fine-tuning i ML on-device.
@@ -161,7 +161,7 @@ Każda strona w dwóch locale: `/{pl|en}/...` (localePrefix `always` w trybie st
 3. **Obszary praktyki** — 5 kart (§2.1–2.5), każda z linkiem do podstrony i jednym dowodem.
 4. **Metoda** — 3–4 zasady praktyki z „/method" (wyróżnik anty-AI-slop: konkretne, autorskie zasady zamiast ogólników).
 5. **Wybrane realizacje** — 3 najmocniejsze case'y (Kryptoznaczek, core banking, platforma AI w produkcji) + link do /work.
-6. **Proof-of-work** — pasek: open source (ea-skills, jdg-ksiegowy, keycloak-wagmi), żywe produkty (ticbottoe.lol, bindaro.io), certyfikacje (TOGAF, CGEIT, PMP, PRINCE2, MSP) — bez nazwiska, jako atrybuty praktyki.
+6. **Proof-of-work** — pasek: open source (ea-skills, jdg-ksiegowy), żywe produkty (ticbottoe.lol, bindaro.io), certyfikacje (TOGAF, CGEIT, PMP, PRINCE2, MSP) — bez nazwiska, jako atrybuty praktyki.
 7. **Insights teaser** — 3 ostatnie artykuły.
 8. **FAQ** (6–8 pytań, JSON-LD FAQPage — sekcja krytyczna dla GEO).
 9. **Zakończenie „Porozmawiajmy"** — jedna spokojna sekcja: 2 zdania zaproszenia, booking Cal.com, e-mail contact@archxs.com. Bez formularza-ściany, bez „wyceń swój projekt".

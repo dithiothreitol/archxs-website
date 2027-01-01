@@ -27,7 +27,7 @@
     },
     "resources": {
       "title": "Resources",
-      "description": "Open tooling and materials, including an enterprise architecture toolchain, Keycloak extensions, an accounting assistant and an LLM evaluation arena."
+      "description": "Open tooling and materials: an enterprise architecture toolchain, an accounting assistant, an LLM evaluation arena, VocabBot and trainctl."
     },
     "about": {
       "title": "The practice",

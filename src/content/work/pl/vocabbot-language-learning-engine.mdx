@@ -1,22 +1,22 @@
 ---
-title: "Nauka pięciu języków w Claude, ChatGPT i przeglądarce telefonu"
-summary: "VocabBot to otwarty program do nauki słownictwa: ponad 28 tysięcy haseł, pięć języków od A1 do B2 i powtórki w terminach, które wyznacza algorytm FSRS-6. Sesja zaczęta w telefonie toczy się dalej w rozmowie z Claude'em, od tej samej karty."
+title: "Nauka słownictwa w Claude, ChatGPT i przeglądarce telefonu"
+summary: "VocabBot to otwarty program do nauki słownictwa języków obcych od A1 do B2: ponad 50 tysięcy haseł i powtórki w terminach, które wyznacza algorytm FSRS-6. Sesja zaczęta w telefonie toczy się dalej w rozmowie z Claude'em, od tej samej karty."
 seoTitle: "Nauka słownictwa w Claude, ChatGPT i przeglądarce"
-seoDescription: "Opisuję VocabBota, otwarty program do nauki pięciu języków od A1 do B2: ponad 28 tysięcy haseł, powtórki według FSRS-6 i sesja na każdym urządzeniu."
+seoDescription: "Opisuję VocabBota, otwarty program do nauki słownictwa od A1 do B2: ponad 50 tysięcy haseł, powtórki według FSRS-6 i sesja na każdym urządzeniu."
 sector: "Produkty własne, open source"
 period: "2026"
 date: "2026-12-26"
-updated: "2026-12-26"
+updated: "2027-01-01"
 disclosure: "public"
 metrics:
   - label: "Kursy"
-    value: "28 671 haseł w pięciu językach, od A1 do B2"
+    value: "50 698 haseł w dziewięciu językach, od A1 do B2 (grudzień 2026)"
   - label: "Miejsca nauki"
     value: "Claude, ChatGPT, Codex, przeglądarka i terminal, ze wspólnym planem powtórek"
   - label: "Jakość kursów"
-    value: "98,8% poprawnych haseł w próbie 1200"
+    value: "98,8% poprawnych haseł w próbie 1200 z pierwszych pięciu języków"
   - label: "Weryfikacja"
-    value: "361 testów, terminy powtórek zgodne z biblioteką py-fsrs"
+    value: "589 testów, terminy powtórek zgodne z biblioteką py-fsrs"
 capabilities:
   - "Applied AI"
   - "Wytwarzanie oprogramowania"
@@ -34,10 +34,13 @@ order: 26
 
 ## Kontekst
 
-VocabBot to otwarty program, który uczy słownictwa angielskiego, niemieckiego, hiszpańskiego,
-francuskiego i włoskiego. Kursy dla osób mówiących po polsku prowadzą od poziomu A1 do B2 i mają razem 28
-671 haseł. Nauka odbywa się w rozmowie z Claude'em lub ChatGPT, w przeglądarce telefonu albo w terminalu.
-Sesja zaczęta na jednym urządzeniu toczy się dalej na innym, od tej samej karty.
+VocabBot to otwarty program, który uczy słownictwa języków obcych od poziomu A1 do B2. Stan z końca
+grudnia 2026 to 50 698 haseł w dziewięciu językach: angielskim, niemieckim, hiszpańskim, francuskim,
+włoskim, portugalskim w odmianie europejskiej, norweskim (bokmål), greckim i ukraińskim. Lista języków
+może się jeszcze zmienić. Znaczenia i tłumaczenia są dostępne po polsku i po angielsku.
+
+Nauka odbywa się w rozmowie z Claude'em lub ChatGPT, w przeglądarce telefonu albo w terminalu. Sesja
+zaczęta na jednym urządzeniu toczy się dalej na innym, od tej samej karty.
 
 Przebieg dnia jest wzorowany na kursach słownictwa SuperMemo. Uczeń powtarza słowa zaplanowane na dziś,
 poznaje nowe i na koniec utrwala te, przy których się pomylił.
@@ -87,10 +90,11 @@ który wysyłam każdemu, kto do mnie napisze. Program do nauki w terminalu jest
 [github.com/dithiothreitol/vocabbot](https://github.com/dithiothreitol/vocabbot), na licencjach
 Apache-2.0 i CC BY-SA 4.0.
 
-Prawie każde hasło (99,5%) ma zdanie przykładowe, cztery na pięć (81,5%) mają też odnośnik do nagrania
-wymowy. W próbie 1200 haseł znaczenie, odpowiednik i rodzaj były poprawne w 98,8% przypadków. Terminy
-powtórek zgadzają się z biblioteką py-fsrs z projektu Open Spaced Repetition. Kod przechodzi 361 testów
-automatycznych.
+Prawie każde hasło (99,7%) ma zdanie przykładowe, a 63,5% ma też odnośnik do nagrania wymowy; pozostałe
+czyta synteza mowy. W próbie 1200 haseł z pierwszych pięciu języków znaczenie, odpowiednik i rodzaj były
+poprawne w 98,8% przypadków. Kursów norweskiego, greckiego i ukraińskiego nie przeczytała jeszcze osoba,
+dla której to język ojczysty. Terminy powtórek zgadzają się z biblioteką py-fsrs z projektu Open Spaced
+Repetition. Kod przechodzi 589 testów automatycznych.
 
 Obecna wersja to wydanie kandydujące 1.0. Trwa pilotaż, czyli codzienna nauka według spisanego protokołu.
 

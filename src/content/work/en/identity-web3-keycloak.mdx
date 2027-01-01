@@ -3,16 +3,16 @@ title: "Cryptographic-signature login without giving up the corporate IdP"
 summary: "I added Ethereum signature authentication to Keycloak in a way that keeps the roles, MFA, audit trail and federation that an enterprise-grade identity provider supplies."
 seoTitle: "Ethereum wallet login in Keycloak with custom SPI"
 seoDescription: "I show how custom Keycloak SPIs add EIP-191 signature login without a second user register while keeping MFA, passkeys, roles and federation."
-sector: "Own products, open source"
+sector: "Own products"
 period: "2025–2026"
 date: "2026-08-03"
-updated: "2026-12-09"
+updated: "2027-01-01"
 disclosure: "public"
 metrics:
   - label: "Extension depth"
     value: "Custom SPI instead of configuration"
   - label: "Client side"
-    value: "Published npm package (MIT)"
+    value: "Purpose-built wagmi connector, EIP-1193 compliant"
   - label: "Repeatability"
     value: "Two independent systems on custom SPI"
 capabilities:
@@ -70,10 +70,9 @@ environment becomes technical debt.
 
 On the client side the problem was the reverse, because a web application expects a wallet compliant with
 EIP-1193, whereas here the wallet does not come from a browser extension, since it is an embedded,
-custodial wallet managed by the IdP. I therefore published the npm package `@archxs/keycloak-wagmi` under the MIT licence,
-a wagmi v3 connector that behaves towards the application like an ordinary wallet while using the
-Keycloak session internally. The package also supports ERC-4337, that is accounts implemented as smart
-contracts.
+custodial wallet managed by the IdP. I therefore wrote a wagmi v3 connector of my own, which behaves
+towards the application like an ordinary wallet while using the Keycloak session internally. The
+connector also supports ERC-4337, that is accounts implemented as smart contracts.
 
 In the mobile application I used the full Authorization Code flow with PKCE S256 through
 `expo-auth-session`, with tokens stored in `expo-secure-store`, a dedicated public client and a return to
@@ -88,8 +87,8 @@ every system that relies on it.
 
 The solution rests on custom SPIs, and the same approach was repeated in a second, independent system
 with its own realms and providers in the repository, which shows that it was not a one-off experiment.
-The client layer is publicly available as an MIT-licensed npm package, and the repositories are at
-[github.com/dithiothreitol](https://github.com/dithiothreitol).
+The code of the extensions and the connector is not public, so this description is limited to the
+architecture and the decisions behind it.
 
 Custom SPIs do have a significant limitation, because they tie the solution to the Keycloak version, so
 every upgrade requires a compatibility test and cannot be reduced to swapping an image. The most recent
