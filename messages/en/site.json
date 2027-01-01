@@ -3,11 +3,11 @@
     "site": {
       "title": "ArchXS: IT architecture and enterprise AI delivery",
       "description": "Architecture advisory and software delivery with AI agents, covering enterprise architecture, business processes, security and AI systems running in production.",
-      "keywords": "enterprise architecture, architecture advisory, architecture on demand, architecture as a service, enterprise AI adoption, AI agents, agentic software engineering, AI-assisted software delivery, human-in-the-loop, AI governance, EU AI Act, business process automation, cybersecurity architecture, digital identity, Keycloak SPI, KSeF, ISA-95, MES, APS, physical AI, blockchain, IT governance, architecture review"
+      "keywords": "enterprise architecture, architecture advisory, architecture on demand, architecture as a service, enterprise AI adoption, AI agents, agentic AI architecture, MCP, AI security, prompt injection, agentic software engineering, AI-assisted software delivery, human-in-the-loop, AI governance, EU AI Act, business process automation, cybersecurity architecture, digital identity, Keycloak SPI, KSeF, ISA-95, MES, APS, physical AI, blockchain, IT governance, architecture review"
     },
     "practice": {
       "title": "Practice areas: architecture, security and AI",
-      "description": "Seven practice areas: enterprise architecture, business processes, cybersecurity and identity, applied AI, physical AI, blockchain and software delivery."
+      "description": "Nine practice areas, including enterprise architecture, agentic AI architecture, AI security, physical AI, blockchain and software delivery."
     },
     "work": {
       "title": "Work and case studies",

@@ -54,7 +54,7 @@
     },
     "practiceIntro": {
       "label": "Obszary praktyki",
-      "title": "Siedem rodzajów problemów, którymi zajmowałem się wystarczająco długo, aby znać miejsca, w których rozwiązania zwykle zawodzą.",
+      "title": "Dziewięć rodzajów problemów, którymi zajmowałem się wystarczająco długo, aby znać miejsca, w których rozwiązania zwykle zawodzą.",
       "lead": "Każdy obszar opisuję według tego samego schematu: jak na niego patrzę, co zbudowałem i co z tego wynika. Podaję przy tym nazwy standardów i liczby, ponieważ ogólnikowe sformułowania nie pozwalają nikogo rozliczyć.",
       "evidenceLabel": "Dowód"
     },
@@ -160,7 +160,7 @@
       "items": [
         {
           "q": "Czym zajmuje się ArchXS?",
-          "a": "ArchXS zajmuje się doradztwem architektonicznym i wytwarzaniem oprogramowania w siedmiu obszarach: architektury korporacyjnej, procesów biznesowych i ich automatyzacji, cyberbezpieczeństwa i tożsamości cyfrowej, applied AI, physical AI na hali produkcyjnej, blockchaina i Web3 oraz wytwarzania oprogramowania z udziałem agentów AI. W praktyce oznacza to trzy rodzaje pracy: ocenę stanu obecnego wraz z propozycją kierunku, prowadzenie decyzji technologicznych przez dłuższy czas albo budowę systemu i przekazanie go zespołowi klienta."
+          "a": "ArchXS zajmuje się doradztwem architektonicznym i wytwarzaniem oprogramowania w dziewięciu obszarach: architektury korporacyjnej, procesów biznesowych i ich automatyzacji, cyberbezpieczeństwa i tożsamości cyfrowej, applied AI, architektury systemów agentowych, bezpieczeństwa systemów AI i agentów, physical AI na hali produkcyjnej, blockchaina i Web3 oraz wytwarzania oprogramowania z udziałem agentów AI. W praktyce oznacza to trzy rodzaje pracy: ocenę stanu obecnego wraz z propozycją kierunku, prowadzenie decyzji technologicznych przez dłuższy czas albo budowę systemu i przekazanie go zespołowi klienta."
         },
         {
           "q": "Czym jest architektura na żądanie?",

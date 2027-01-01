@@ -177,6 +177,68 @@ TECHNICAL: 16:9, axonometric, thin ink linework, one accent colour.
 ${ARCHXS_STYLE_GUIDE}`,
   },
   {
+    id: "agentic-architecture",
+    outputPath: "img/practice/agentic-architecture.png",
+    width: 1600,
+    height: 900,
+    aspectRatio: "16:9",
+    prompt: `SCENE: An axonometric drawing of a small track junction laid out on a
+drafting table as a precise working model. One small flat carriage stands on the
+single track at the left and carries a loose ball of fine interconnected lattice.
+In front of the carriage the track divides through a ladder of switch points into
+five branches, and each branch ends at its own separate instrument block of a
+clearly different shape: a card drawer, a balance scale, a small press, a sealed
+tank and a plain cabinet. Five thin straight rods run side by side from one rigid
+interlocking frame with a row of five identical levers, standing beside the track,
+to the switch points, so that the frame decides which branches can be entered. On
+one branch a barrier bar is lowered across the rails just before its block, and that
+bar is the single drafting red-orange element in the drawing. Along the front edge
+of the table a narrow paper strip runs through a small plain recorder block and
+carries evenly spaced plain strokes.
+FILLS: a coloured engineering plate, not a bare outline drawing. The lever frame,
+the sealed tank and the recorder block are flat muted steel blue; the carriage, the
+card drawer, the press, the base of the scale and the cabinet are flat warm grey;
+the sleepers are pale warm grey; the rails and the lattice ball are ink line only.
+IMPORTANT: the lattice ball must look loose and organic, while the track, the rods
+and the lever frame must look rigid and mechanical; the carriage can only go where
+the rails go. Every rod ends exactly at the frame and at a switch point; there are
+no loose, unfinished or stray lines. No locomotive, no robots, no faces, nothing
+sci-fi.
+CRITICAL: the drawing carries no labels, no callouts, no lettering and no digits of
+any kind, including on the levers, the scale, the recorder and the strip.
+BACKGROUND: warm cream drafting paper, faint grid, generous empty space.
+TECHNICAL: 16:9, axonometric, thin ink linework, one accent colour.
+${ARCHXS_STYLE_GUIDE}`,
+  },
+  {
+    id: "ai-security",
+    outputPath: "img/practice/ai-security.png",
+    width: 1600,
+    height: 900,
+    aspectRatio: "16:9",
+    prompt: `SCENE: An axonometric drawing of a sealed inspection chamber standing on a
+drafting table: a rigid rectangular enclosure with flat clear panes and bolted
+edges, one corner of its frame shown in section with hatched cut faces. Inside it
+a loose ball of fine interconnected lattice rests on a low stand, and only two
+small simple hand tools lie next to it. On the left a pass-through box with two
+doors is built into the wall of the enclosure. A single row of blank document
+sheets leads up to it, and one sheet lies held inside the box between the two
+closed doors; a small second slip of paper is clipped to the back of that sheet.
+On the right a narrow outlet slot is closed by one plain hand-operated latch, and
+that latch is the single drafting red-orange element in the drawing. Well outside
+the enclosure, clearly beyond its reach, stands a small upright board with a row of
+plain keys hanging on hooks.
+IMPORTANT: the enclosure must read as completely closed, and the keys must clearly
+hang outside it, with no line and no opening connecting them to the inside. No
+gloves, no hands, no figures, no padlocks, no shields, nothing sci-fi.
+CRITICAL: the drawing carries no labels, no callouts, no lettering and no digits of
+any kind, including on the sheets, the slip and the keys.
+BACKGROUND: drafting paper, faint grid, generous empty space.
+TECHNICAL: 16:9, axonometric with a hatched section, thin ink linework, one accent
+colour.
+${ARCHXS_STYLE_GUIDE}`,
+  },
+  {
     id: "physical-ai",
     outputPath: "img/practice/physical-ai.png",
     width: 1600,

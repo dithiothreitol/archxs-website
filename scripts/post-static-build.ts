@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { PRACTICE_SLUGS } from "../src/lib/routes";
 
 const OUT = path.join(process.cwd(), "out");
 const CONTENT = path.join(process.cwd(), "src", "content");
@@ -35,16 +36,6 @@ const WORK_REDIRECTS: Record<string, string> = {
   "feed-compliance-deterministic-core": "formulation-compliance-deterministic-core",
   "pet-marketplace-between-purchases": "marketplace-between-purchases",
 };
-
-const PRACTICE_SLUGS = [
-  "enterprise-architecture",
-  "business-process-automation",
-  "cybersecurity-identity",
-  "applied-ai",
-  "physical-ai",
-  "blockchain-web3",
-  "software-delivery",
-] as const;
 
 function fail(message: string): never {
   console.error(`post-static-build: ${message}`);
@@ -165,12 +156,13 @@ const llms = `# ArchXS
 
 > ArchXS is an advisory and engineering practice based in Poland, built on an
 > architecture-on-demand method: architectural effort is matched to the risk of each decision,
-> and the rest of the effort goes into building working systems. It covers seven areas:
+> and the rest of the effort goes into building working systems. It covers nine areas:
 > enterprise architecture, business processes and their automation, cybersecurity and digital
-> identity, applied AI, physical AI, blockchain, and software delivery. Software is delivered
-> with AI coding agents in one-person product teams, with each system's knowledge kept in its
-> repository and every change approved by the system's owner. Working languages: Polish and
-> English. Contact: contact@archxs.com
+> identity, applied AI, the architecture of agentic AI systems, the security of AI systems and
+> agents, physical AI, blockchain, and software delivery. Software is delivered with AI coding
+> agents in one-person product teams, with each system's knowledge kept in its repository and
+> every change approved by the system's owner. Working languages: Polish and English.
+> Contact: contact@archxs.com
 
 ## The method: architecture on demand
 

@@ -64,8 +64,13 @@ listing, sitemap or hreflang cluster.
 Site copy (navigation, home page, practice areas, legal pages) lives in
 `messages/{locale}/*.json`, split by concern so edits stay reviewable.
 
-Adding a practice area means adding a slug to `src/lib/routes.ts` and the
-matching block to both `messages/*/practice.json` files.
+Adding a practice area means adding a slug to `src/lib/routes.ts`, the matching
+block to both `messages/*/practice.json` files and the figure
+`public/img/practice/<slug>.webp`. Case studies join an area through its `short`
+label in `capabilities`, essays through the slug in `practice`. The number and
+names of the areas are also written out in `messages/*/home.json` (section title
+and first FAQ answer), in `messages/*/site.json` and in the `llms.txt` header in
+`scripts/post-static-build.ts`.
 
 ## Illustrations
 

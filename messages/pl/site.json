@@ -3,11 +3,11 @@
     "site": {
       "title": "ArchXS: architektura IT i wdrożenia AI w przedsiębiorstwie",
       "description": "Doradztwo architektoniczne i wytwarzanie oprogramowania z udziałem agentów AI w obszarach architektury korporacyjnej, procesów, bezpieczeństwa i wdrożeń AI.",
-      "keywords": "architektura korporacyjna, doradztwo architektoniczne, architektura na żądanie, architecture as a service, wdrożenie AI w firmie, agenci AI, wytwarzanie oprogramowania z agentami AI, agentic software engineering, human-in-the-loop, AI governance, EU AI Act, automatyzacja procesów biznesowych, cyberbezpieczeństwo, tożsamość cyfrowa, Keycloak, KSeF, ISA-95, MES, APS, physical AI, blockchain, governance IT, przegląd architektury"
+      "keywords": "architektura korporacyjna, doradztwo architektoniczne, architektura na żądanie, architecture as a service, wdrożenie AI w firmie, agenci AI, architektura systemów agentowych, MCP, bezpieczeństwo systemów AI, prompt injection, wytwarzanie oprogramowania z agentami AI, agentic software engineering, human-in-the-loop, AI governance, EU AI Act, automatyzacja procesów biznesowych, cyberbezpieczeństwo, tożsamość cyfrowa, Keycloak, KSeF, ISA-95, MES, APS, physical AI, blockchain, governance IT, przegląd architektury"
     },
     "practice": {
       "title": "Obszary praktyki: architektura, bezpieczeństwo i AI",
-      "description": "Siedem obszarów praktyki: architektura korporacyjna, procesy biznesowe, cyberbezpieczeństwo, applied AI, physical AI, blockchain i wytwarzanie oprogramowania."
+      "description": "Dziewięć obszarów praktyki, w tym architektura korporacyjna, architektura systemów agentowych, bezpieczeństwo AI, physical AI i wytwarzanie oprogramowania."
     },
     "work": {
       "title": "Realizacje i studia przypadków",

@@ -54,7 +54,7 @@
     },
     "practiceIntro": {
       "label": "Practice areas",
-      "title": "Seven kinds of problem I have worked on long enough to know where solutions usually fail.",
+      "title": "Nine kinds of problem I have worked on long enough to know where solutions usually fail.",
       "lead": "Each area is described in the same way: how I look at it, what I have built, and what follows from it. The descriptions name standards and give numbers, because general statements leave nobody accountable.",
       "evidenceLabel": "Evidence"
     },
@@ -160,7 +160,7 @@
       "items": [
         {
           "q": "What does ArchXS do?",
-          "a": "ArchXS provides architecture advisory and software delivery across seven areas: enterprise architecture, business processes and their automation, cybersecurity and digital identity, applied AI, physical AI on the plant floor, blockchain and Web3, and software delivery with AI agents. In practice this means three kinds of work: assessing the current state and proposing a direction, steering technology decisions over a longer period, or building a system and handing it over to the client's team."
+          "a": "ArchXS provides architecture advisory and software delivery across nine areas: enterprise architecture, business processes and their automation, cybersecurity and digital identity, applied AI, the architecture of agentic AI systems, the security of AI systems and agents, physical AI on the plant floor, blockchain and Web3, and software delivery with AI agents. In practice this means three kinds of work: assessing the current state and proposing a direction, steering technology decisions over a longer period, or building a system and handing it over to the client's team."
         },
         {
           "q": "What is architecture on demand?",
